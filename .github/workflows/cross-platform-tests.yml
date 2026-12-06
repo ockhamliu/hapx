@@ -1,0 +1,119 @@
+name: Cross-Platform Tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      linux:
+        description: Run tests on Linux
+        required: true
+        type: boolean
+        default: true
+      macos:
+        description: Run tests on macOS
+        required: true
+        type: boolean
+        default: true
+      windows:
+        description: Run tests on Windows
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  select-platforms:
+    name: Prepare test matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - name: Generate matrix from selected platforms
+        id: matrix
+        shell: bash
+        env:
+          LINUX: ${{ inputs.linux }}
+          MACOS: ${{ inputs.macos }}
+          WINDOWS: ${{ inputs.windows }}
+        run: |
+          if [[ "$LINUX" != "true" && "$MACOS" != "true" && "$WINDOWS" != "true" ]]; then
+            echo "::error::Select at least one platform."
+            exit 1
+          fi
+
+          entries=()
+          if [[ "$LINUX" == "true" ]]; then
+            entries+=('{"os":"ubuntu-latest","platform":"linux","label":"Linux"}')
+          fi
+          if [[ "$MACOS" == "true" ]]; then
+            entries+=('{"os":"macos-latest","platform":"macos","label":"macOS"}')
+          fi
+          if [[ "$WINDOWS" == "true" ]]; then
+            entries+=('{"os":"windows-latest","platform":"windows","label":"Windows"}')
+          fi
+
+          matrix="{\"include\":[$(IFS=,; echo "${entries[*]}")]}"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "Selected platform matrix: $matrix"
+
+  test:
+    name: Test on ${{ matrix.label }}
+    needs: select-platforms
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.select-platforms.outputs.matrix) }}
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_TERM_COLOR: always
+      RUST_BACKTRACE: "1"
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Free up disk space on Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/local/lib/android
+          sudo rm -rf /opt/ghc
+          sudo rm -rf /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force || true
+          sudo apt-get clean
+          df -h
+
+      - name: Install the pinned Rust toolchain
+        shell: bash
+        run: |
+          toolchain="$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)"
+          if [[ -z "$toolchain" ]]; then
+            echo "::error::rust-toolchain.toml does not define a channel."
+            exit 1
+          fi
+          rustup toolchain install "$toolchain" --profile minimal
+
+      - name: Show Rust toolchain details
+        shell: bash
+        run: |
+          rustup show active-toolchain
+          cargo --version
+          rustc --version
+
+      - name: Cache Cargo dependencies and build outputs
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      - name: Run the workspace test suite
+        run: cargo test --workspace --locked --no-fail-fast --jobs 2
