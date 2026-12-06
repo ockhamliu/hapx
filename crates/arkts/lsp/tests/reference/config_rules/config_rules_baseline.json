@@ -1,0 +1,985 @@
+{
+  "reference": {
+    "arch": "arm64",
+    "command": "HAPX_CONFIG_RULES_ORACLE=1 HAPX_DEVECO_ROOT=<Contents> cargo test -p arkts-lsp --test oracle_config_rules",
+    "devecoVersion": "26.0.0.851",
+    "moduleCheckModuleSha256": "85ac44d502cf190f8e9999c56c1df98f09e8b2e77df8ecac5a5ca0e63281cfce",
+    "nodeVersion": "v24.14.1",
+    "platform": "darwin",
+    "sdkPkgSha256": "285eded3340dc45d56395792eea52cbc60cfb62cfcb7abed923a0505fac05724",
+    "startupConfigSha256": "a37dc15cdadd81a160b1ec4c975a7be2c602e7aca27ed1f0ad986e41b798feb2",
+    "validateUtilSha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b",
+    "versionConstSha256": "b782cfa8f1487964af27085e3f10c20717b20cb712a1e5baff0941fb57951b33"
+  },
+  "rules": [
+    {
+      "cases": [
+        {
+          "driver": "modelVersionCheck",
+          "id": "model-version-equality/equal",
+          "intent": "valid",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "modelVersionCheck",
+          "id": "model-version-equality/unequal",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "INCONSISTENT_MODEL_VERSION",
+          "tokens": [
+            "INCONSISTENT_MODEL_VERSION"
+          ]
+        },
+        {
+          "driver": "modelVersionCheck",
+          "id": "model-version-equality/textual-boundary",
+          "intent": "boundary",
+          "outcome": "fail",
+          "token": "INCONSISTENT_MODEL_VERSION",
+          "tokens": [
+            "INCONSISTENT_MODEL_VERSION"
+          ]
+        }
+      ],
+      "id": "model-version-equality",
+      "method": "ValidateUtil.modelVersionCheck",
+      "phase": "build"
+    },
+    {
+      "cases": [
+        {
+          "driver": "modelVersionCheck",
+          "id": "model-version-supported/current",
+          "intent": "valid",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "modelVersionCheck",
+          "id": "model-version-supported/below-minimum",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "UNSUPPORTED_MODEL_VERSION_OF_HVIGOR",
+          "tokens": [
+            "UNSUPPORTED_MODEL_VERSION_OF_HVIGOR"
+          ]
+        },
+        {
+          "driver": "modelVersionCheck",
+          "id": "model-version-supported/above-current",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "UNSUPPORTED_MODEL_VERSION_OF_HVIGOR",
+          "tokens": [
+            "UNSUPPORTED_MODEL_VERSION_OF_HVIGOR"
+          ]
+        },
+        {
+          "driver": "modelVersionCheck",
+          "id": "model-version-supported/at-minimum",
+          "intent": "boundary",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        }
+      ],
+      "id": "model-version-supported",
+      "method": "ValidateUtil.modelVersionCheck",
+      "phase": "build"
+    },
+    {
+      "cases": [
+        {
+          "driver": "integrationVersionCheck",
+          "id": "compile-sdk-version-supported/supported",
+          "intent": "valid",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "integrationVersionCheck",
+          "id": "compile-sdk-version-supported/unsupported",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "UNSUPPORTED_COMPILESDKVERSION",
+          "tokens": [
+            "UNSUPPORTED_COMPILESDKVERSION"
+          ]
+        },
+        {
+          "driver": "integrationVersionCheck",
+          "id": "compile-sdk-version-supported/openharmony-unsupported",
+          "intent": "applicability",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "integrationVersionCheck",
+          "id": "compile-sdk-version-supported/at-both-minima",
+          "intent": "boundary",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        }
+      ],
+      "id": "compile-sdk-version-supported",
+      "method": "ValidateUtil.integrationVersionCheck",
+      "phase": "build"
+    },
+    {
+      "cases": [
+        {
+          "driver": "integrationVersionCheck",
+          "id": "compatible-sdk-version-minimum/equal",
+          "intent": "valid",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "integrationVersionCheck",
+          "id": "compatible-sdk-version-minimum/below",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "UNSUPPORTED_COMPATIBLESDKVERSION",
+          "tokens": [
+            "UNSUPPORTED_COMPATIBLESDKVERSION"
+          ]
+        },
+        {
+          "driver": "integrationVersionCheck",
+          "id": "compatible-sdk-version-minimum/atomic-at-minimum",
+          "intent": "boundary",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "integrationVersionCheck",
+          "id": "compatible-sdk-version-minimum/atomic-below",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "UNSUPPORTED_COMPATIBLESDKVERSION",
+          "tokens": [
+            "UNSUPPORTED_COMPATIBLESDKVERSION"
+          ]
+        }
+      ],
+      "id": "compatible-sdk-version-minimum",
+      "method": "ValidateUtil.integrationVersionCheck",
+      "phase": "build"
+    },
+    {
+      "cases": [
+        {
+          "driver": "integrationVersionCheck",
+          "id": "openharmony-requires-compile-sdk/missing",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "OPENHARMONY_WITHOUT_COMPILESDKVERSION",
+          "tokens": [
+            "OPENHARMONY_WITHOUT_COMPILESDKVERSION"
+          ]
+        },
+        {
+          "driver": "integrationVersionCheck",
+          "id": "openharmony-requires-compile-sdk/present",
+          "intent": "valid",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "integrationVersionCheck",
+          "id": "openharmony-requires-compile-sdk/harmonyos-not-applicable",
+          "intent": "applicability",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        }
+      ],
+      "id": "openharmony-requires-compile-sdk",
+      "method": "ValidateUtil.integrationVersionCheck",
+      "phase": "build"
+    },
+    {
+      "cases": [
+        {
+          "driver": "apiConfigurationCheck",
+          "id": "compatible-sdk-version-required/missing",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "NO_COMPATIBLESDKVERSION",
+          "tokens": [
+            "NO_COMPATIBLESDKVERSION"
+          ]
+        },
+        {
+          "driver": "apiConfigurationCheck",
+          "id": "compatible-sdk-version-required/present",
+          "intent": "valid",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "apiConfigurationCheck",
+          "id": "compatible-sdk-version-required/second-product-only",
+          "intent": "boundary",
+          "outcome": "fail",
+          "token": "NO_COMPATIBLESDKVERSION",
+          "tokens": [
+            "NO_COMPATIBLESDKVERSION"
+          ]
+        }
+      ],
+      "id": "compatible-sdk-version-required",
+      "method": "ValidateUtil.apiConfigurationCheck",
+      "phase": "build"
+    },
+    {
+      "cases": [
+        {
+          "driver": "apiConfigurationCheck",
+          "id": "openharmony-requires-compile-sdk-field/openharmony-missing",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "NO_COMPILESDKVERSION_IN_OPENHARMONY",
+          "tokens": [
+            "NO_COMPILESDKVERSION_IN_OPENHARMONY"
+          ]
+        },
+        {
+          "driver": "apiConfigurationCheck",
+          "id": "openharmony-requires-compile-sdk-field/numeric-compatible-missing",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "NO_COMPILESDKVERSION_IN_OPENHARMONY",
+          "tokens": [
+            "NO_COMPILESDKVERSION_IN_OPENHARMONY"
+          ]
+        },
+        {
+          "driver": "apiConfigurationCheck",
+          "id": "openharmony-requires-compile-sdk-field/harmonyos-string",
+          "intent": "applicability",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "apiConfigurationCheck",
+          "id": "openharmony-requires-compile-sdk-field/present",
+          "intent": "valid",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        }
+      ],
+      "id": "openharmony-requires-compile-sdk-field",
+      "method": "ValidateUtil.apiConfigurationCheck",
+      "phase": "build"
+    },
+    {
+      "cases": [
+        {
+          "driver": "apiCompatibleCheck",
+          "id": "fa-compatible-sdk-minimum/above",
+          "intent": "valid",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "apiCompatibleCheck",
+          "id": "fa-compatible-sdk-minimum/below",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "FA_COMPATIBLESDKVERSION",
+          "tokens": [
+            "FA_COMPATIBLESDKVERSION"
+          ]
+        },
+        {
+          "driver": "apiCompatibleCheck",
+          "id": "fa-compatible-sdk-minimum/at-minimum",
+          "intent": "boundary",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "apiCompatibleCheck",
+          "id": "fa-compatible-sdk-minimum/stage-not-applicable",
+          "intent": "applicability",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        }
+      ],
+      "id": "fa-compatible-sdk-minimum",
+      "method": "ValidateUtil.apiCompatibleCheck",
+      "phase": "build"
+    },
+    {
+      "cases": [
+        {
+          "driver": "apiCompatibleCheck",
+          "id": "stage-compatible-sdk-minimum/above",
+          "intent": "valid",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "apiCompatibleCheck",
+          "id": "stage-compatible-sdk-minimum/below",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "STAGE_COMPATIBLESDKVERSION",
+          "tokens": [
+            "STAGE_COMPATIBLESDKVERSION"
+          ]
+        },
+        {
+          "driver": "apiCompatibleCheck",
+          "id": "stage-compatible-sdk-minimum/at-minimum",
+          "intent": "boundary",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "apiCompatibleCheck",
+          "id": "stage-compatible-sdk-minimum/fa-not-applicable",
+          "intent": "applicability",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        }
+      ],
+      "id": "stage-compatible-sdk-minimum",
+      "method": "ValidateUtil.apiCompatibleCheck",
+      "phase": "build"
+    },
+    {
+      "cases": [
+        {
+          "driver": "hosApiMatrixCheck",
+          "id": "hos-api-compatibility-matrix/allowed",
+          "intent": "valid",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "hosApiMatrixCheck",
+          "id": "hos-api-compatibility-matrix/below",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "API_COMPATIBLESDKVERSION",
+          "tokens": []
+        },
+        {
+          "driver": "hosApiMatrixCheck",
+          "id": "hos-api-compatibility-matrix/openharmony",
+          "intent": "applicability",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "hosApiMatrixCheck",
+          "id": "hos-api-compatibility-matrix/unknown-compile",
+          "intent": "unknown",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        }
+      ],
+      "id": "hos-api-compatibility-matrix",
+      "method": "ValidateUtil.hosApiMatrixCheck",
+      "phase": "build"
+    },
+    {
+      "cases": [
+        {
+          "driver": "validateLocalDependency",
+          "id": "local-dependency-inside-module/inside",
+          "intent": "valid",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "validateLocalDependency",
+          "id": "local-dependency-inside-module/escape",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "THE_LOCAL_DEPENDENCY_BELOW_IN_MODULE_%S_IS_INVALID",
+          "tokens": [
+            "THE_LOCAL_DEPENDENCY_BELOW_IN_MODULE_%S_IS_INVALID"
+          ]
+        },
+        {
+          "driver": "validateLocalDependency",
+          "id": "local-dependency-inside-module/dev-dependency",
+          "intent": "applicability",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "validateLocalDependency",
+          "id": "local-dependency-inside-module/check-disabled",
+          "intent": "applicability",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        }
+      ],
+      "id": "local-dependency-inside-module",
+      "method": "ValidateUtil.validateLocalDependency",
+      "phase": "build"
+    },
+    {
+      "cases": [
+        {
+          "driver": "validateTargetCustomizeResources",
+          "id": "target-customize-resource-path/exists",
+          "intent": "valid",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "validateTargetCustomizeResources",
+          "id": "target-customize-resource-path/missing",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "INVALID_TARGETS_RESOURCE",
+          "tokens": [
+            "INVALID_TARGETS_RESOURCE"
+          ]
+        },
+        {
+          "driver": "validateTargetCustomizeResources",
+          "id": "target-customize-resource-path/trailing-space",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "INVALID_TARGETS_RESOURCE",
+          "tokens": [
+            "INVALID_TARGETS_RESOURCE"
+          ]
+        },
+        {
+          "driver": "validateTargetCustomizeResources",
+          "id": "target-customize-resource-path/second-item",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "INVALID_TARGETS_RESOURCE",
+          "tokens": [
+            "INVALID_TARGETS_RESOURCE"
+          ]
+        },
+        {
+          "driver": "validateTargetCustomizeResources",
+          "id": "target-customize-resource-path/two-present",
+          "intent": "boundary",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        }
+      ],
+      "id": "target-customize-resource-path",
+      "method": "ValidateUtil.validateTargetCustomizeResources",
+      "phase": "build"
+    },
+    {
+      "cases": [
+        {
+          "driver": "validateHybridDeviceTypes",
+          "id": "hybrid-device-types/mixed",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "INCONSISTENT_DEVICE_TYPES",
+          "tokens": [
+            "INCONSISTENT_DEVICE_TYPES"
+          ]
+        },
+        {
+          "driver": "validateHybridDeviceTypes",
+          "id": "hybrid-device-types/rich",
+          "intent": "valid",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "validateHybridDeviceTypes",
+          "id": "hybrid-device-types/lite",
+          "intent": "valid",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "validateHybridDeviceTypes",
+          "id": "hybrid-device-types/empty",
+          "intent": "boundary",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        }
+      ],
+      "id": "hybrid-device-types",
+      "method": "ValidateUtil.validateHybridDeviceTypes",
+      "phase": "build"
+    },
+    {
+      "cases": [
+        {
+          "driver": "validateHybridDeviceTypes",
+          "id": "mini-system-device-types-unequal/two-lite",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "UNEQUAL_MINI_SYSTEM_DEVICE_TYPES",
+          "tokens": [
+            "UNEQUAL_MINI_SYSTEM_DEVICE_TYPES"
+          ]
+        },
+        {
+          "driver": "validateHybridDeviceTypes",
+          "id": "mini-system-device-types-unequal/one-lite",
+          "intent": "valid",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "validateHybridDeviceTypes",
+          "id": "mini-system-device-types-unequal/two-rich",
+          "intent": "valid",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "validateHybridDeviceTypes",
+          "id": "mini-system-device-types-unequal/empty",
+          "intent": "boundary",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        }
+      ],
+      "id": "mini-system-device-types-unequal",
+      "method": "ValidateUtil.validateHybridDeviceTypes",
+      "phase": "build"
+    },
+    {
+      "cases": [
+        {
+          "driver": "validateFALiteDevice",
+          "id": "fa-lite-device-types/fa-lite",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "FA_MINI_SYSTEM_DEVICE_TYPES",
+          "tokens": [
+            "FA_MINI_SYSTEM_DEVICE_TYPES"
+          ]
+        },
+        {
+          "driver": "validateFALiteDevice",
+          "id": "fa-lite-device-types/fa-rich",
+          "intent": "valid",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "validateFALiteDevice",
+          "id": "fa-lite-device-types/stage-not-applicable",
+          "intent": "applicability",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        }
+      ],
+      "id": "fa-lite-device-types",
+      "method": "ValidateUtil.validateFALiteDevice",
+      "phase": "build"
+    },
+    {
+      "cases": [
+        {
+          "driver": "validateContainsDefault",
+          "id": "default-product-required/empty",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "NO_DEFAULT_PRODUCT",
+          "tokens": [
+            "NO_DEFAULT_PRODUCT"
+          ]
+        },
+        {
+          "driver": "validateContainsDefault",
+          "id": "default-product-required/no-default",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "NO_DEFAULT_PRODUCT",
+          "tokens": [
+            "NO_DEFAULT_PRODUCT"
+          ]
+        },
+        {
+          "driver": "validateContainsDefault",
+          "id": "default-product-required/default",
+          "intent": "valid",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "validateContainsDefault",
+          "id": "default-product-required/default-second",
+          "intent": "boundary",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        }
+      ],
+      "id": "default-product-required",
+      "method": "ValidateUtil.validateContainsDefault",
+      "phase": "build"
+    },
+    {
+      "cases": [
+        {
+          "driver": "validateDuplicatedName",
+          "id": "unique-module-and-product-names/modules-case-insensitive",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "UNEQUAL_NAMES",
+          "tokens": [
+            "UNEQUAL_NAMES"
+          ]
+        },
+        {
+          "driver": "validateDuplicatedName",
+          "id": "unique-module-and-product-names/unique",
+          "intent": "valid",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "validateDuplicatedName",
+          "id": "unique-module-and-product-names/products-exact",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "UNEQUAL_NAMES",
+          "tokens": [
+            "UNEQUAL_NAMES"
+          ]
+        },
+        {
+          "driver": "validateDuplicatedName",
+          "id": "unique-module-and-product-names/product-case-is-not-a-duplicate",
+          "intent": "boundary",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "validateDuplicatedName",
+          "id": "unique-module-and-product-names/both",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "UNEQUAL_NAMES",
+          "tokens": [
+            "UNEQUAL_NAMES"
+          ]
+        }
+      ],
+      "id": "unique-module-and-product-names",
+      "method": "ValidateUtil.validateDuplicatedName",
+      "phase": "build"
+    },
+    {
+      "cases": [
+        {
+          "driver": "isDefaultCheck",
+          "id": "single-default-card/two-forms",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "ONLY_DEFAULT_CARD",
+          "tokens": [
+            "ONLY_DEFAULT_CARD"
+          ]
+        },
+        {
+          "driver": "isDefaultCheck",
+          "id": "single-default-card/one-form",
+          "intent": "valid",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "isDefaultCheck",
+          "id": "single-default-card/none",
+          "intent": "boundary",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        }
+      ],
+      "id": "single-default-card",
+      "method": "ValidateUtil.isDefaultCheck",
+      "phase": "build"
+    },
+    {
+      "cases": [
+        {
+          "driver": "checkUpdateEnable",
+          "id": "update-enabled-fields/missing-both",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "WHEN_UPDATEENABLED_EXISTS_UPDATEDURATION_AND_SCHEDULEUPDATETIME_ARE_NOT_EMPTY",
+          "tokens": [
+            "WHEN_UPDATEENABLED_EXISTS_UPDATEDURATION_AND_SCHEDULEUPDATETIME_ARE_NOT_EMPTY"
+          ]
+        },
+        {
+          "driver": "checkUpdateEnable",
+          "id": "update-enabled-fields/scheduled",
+          "intent": "valid",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "checkUpdateEnable",
+          "id": "update-enabled-fields/duration",
+          "intent": "valid",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "checkUpdateEnable",
+          "id": "update-enabled-fields/disabled-not-applicable",
+          "intent": "applicability",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        }
+      ],
+      "id": "update-enabled-fields",
+      "method": "ValidateUtil.checkUpdateEnable",
+      "phase": "build"
+    },
+    {
+      "cases": [
+        {
+          "driver": "checkStartupPath",
+          "id": "startup-src-entry-absolute/absolute",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "STARTUP_SRCENTRY_IS_ABSOLUTE",
+          "tokens": [
+            "STARTUP_SRCENTRY_IS_ABSOLUTE"
+          ]
+        },
+        {
+          "driver": "checkStartupPath",
+          "id": "startup-src-entry-absolute/relative",
+          "intent": "valid",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "checkStartupPath",
+          "id": "startup-src-entry-absolute/config-entry",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "STARTUP_SRCENTRY_IS_ABSOLUTE",
+          "tokens": [
+            "STARTUP_SRCENTRY_IS_ABSOLUTE"
+          ]
+        },
+        {
+          "driver": "checkStartupPath",
+          "id": "startup-src-entry-absolute/relative-config-entry",
+          "intent": "boundary",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        }
+      ],
+      "id": "startup-src-entry-absolute",
+      "method": "ProcessStartupConfig.checkStartupPath",
+      "phase": "build"
+    },
+    {
+      "cases": [
+        {
+          "driver": "checkStartupPath",
+          "id": "startup-src-entry-suffix/ets",
+          "intent": "valid",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "checkStartupPath",
+          "id": "startup-src-entry-suffix/json",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "STARTUP_SRCENTRY_SUFFIX",
+          "tokens": [
+            "STARTUP_SRCENTRY_SUFFIX"
+          ]
+        },
+        {
+          "driver": "checkStartupPath",
+          "id": "startup-src-entry-suffix/no-extension",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "STARTUP_SRCENTRY_SUFFIX",
+          "tokens": [
+            "STARTUP_SRCENTRY_SUFFIX"
+          ]
+        },
+        {
+          "driver": "checkStartupPath",
+          "id": "startup-src-entry-suffix/uppercase",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "STARTUP_SRCENTRY_SUFFIX",
+          "tokens": [
+            "STARTUP_SRCENTRY_SUFFIX"
+          ]
+        },
+        {
+          "driver": "checkStartupPath",
+          "id": "startup-src-entry-suffix/ts",
+          "intent": "boundary",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        }
+      ],
+      "id": "startup-src-entry-suffix",
+      "method": "ProcessStartupConfig.checkStartupPath",
+      "phase": "build"
+    },
+    {
+      "cases": [
+        {
+          "driver": "checkStartupPath",
+          "id": "startup-src-entry-inside-module/outside",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "STARTUP_SRCENTRY_MODULE_FILE",
+          "tokens": [
+            "STARTUP_SRCENTRY_MODULE_FILE"
+          ]
+        },
+        {
+          "driver": "checkStartupPath",
+          "id": "startup-src-entry-inside-module/inside",
+          "intent": "valid",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "checkStartupPath",
+          "id": "startup-src-entry-inside-module/prefix-sibling",
+          "intent": "boundary",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        }
+      ],
+      "id": "startup-src-entry-inside-module",
+      "method": "ProcessStartupConfig.checkStartupPath",
+      "phase": "build"
+    },
+    {
+      "cases": [
+        {
+          "driver": "checkStartupPath",
+          "id": "startup-src-entry-exists/present",
+          "intent": "valid",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "checkStartupPath",
+          "id": "startup-src-entry-exists/missing",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "STARTUP_SRCENTRY_FILE_EXIST",
+          "tokens": [
+            "STARTUP_SRCENTRY_FILE_EXIST"
+          ]
+        },
+        {
+          "driver": "checkStartupPath",
+          "id": "startup-src-entry-exists/directory",
+          "intent": "boundary",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        }
+      ],
+      "id": "startup-src-entry-exists",
+      "method": "ProcessStartupConfig.checkStartupPath",
+      "phase": "build"
+    },
+    {
+      "cases": [
+        {
+          "driver": "checkResReferenceConfig",
+          "id": "startup-profile-file-exists/present",
+          "intent": "valid",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        },
+        {
+          "driver": "checkResReferenceConfig",
+          "id": "startup-profile-file-exists/missing",
+          "intent": "invalid",
+          "outcome": "fail",
+          "token": "STARTUP_CONFIG_FILE_NOT_EXIST",
+          "tokens": [
+            "STARTUP_CONFIG_FILE_NOT_EXIST"
+          ]
+        },
+        {
+          "driver": "checkResReferenceConfig",
+          "id": "startup-profile-file-exists/not-a-profile",
+          "intent": "applicability",
+          "outcome": "pass",
+          "token": null,
+          "tokens": []
+        }
+      ],
+      "id": "startup-profile-file-exists",
+      "method": "ProcessStartupConfig.checkResReferenceConfig",
+      "phase": "startup"
+    }
+  ],
+  "schemaVersion": 1
+}

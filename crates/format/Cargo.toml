@@ -1,0 +1,21 @@
+[package]
+name = "hapx-format"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Deterministic, IO-free document algebra and renderer shared by hapx formatter backends"
+
+[lints]
+workspace = true
+
+# No runtime dependencies at all: the document algebra, the renderer and the
+# budget model are plain Rust. Language backends (`arkts/format`, config, XML)
+# depend on this crate; nothing here may depend on a language, an LSP type, the
+# CLI, DevEco or the filesystem.
+
+[dev-dependencies]
+# The versioned DevEco corpus loader, report seam and opt-in oracle.
+hapx-format-test-support = { path = "test-support" }
+# Property tests for the algebra's invariants. Already in the workspace lock.
+proptest = "1.11"

@@ -1,0 +1,1 @@
+{ "pattern": [ { "name": "phone", "value": "^1[0-9]{10}$" } ] }

@@ -1,0 +1,1 @@
+{ "plural": [ { "name": "count_of", "value": { "one": "%d item", "other": "%d items" } } ] }

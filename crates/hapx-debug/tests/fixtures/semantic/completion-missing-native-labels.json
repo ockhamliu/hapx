@@ -1,0 +1,172 @@
+{
+  "fixture": "completion-missing-native-labels",
+  "caseId": "656753c906dd27a0",
+  "method": "textDocument/completion",
+  "file": "entry/src/main/ets/view/DemoComponent.ets",
+  "projectRoot": "/workspace/project",
+  "params": {
+    "context": {
+      "triggerKind": 1
+    },
+    "position": {
+      "character": 28,
+      "line": 207
+    },
+    "textDocument": {
+      "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+    }
+  },
+  "encoding": "utf-16",
+  "officialEncoding": "utf-16",
+  "native": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "Center",
+        "kind": 20,
+        "label": "Center"
+      }
+    ]
+  },
+  "official": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "data": {
+          "declarations": [],
+          "isMemberCompletion": true,
+          "languageId": "sample.apptool.ets",
+          "name": "TopStart",
+          "offset": 5652,
+          "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+        },
+        "insertText": "TopStart",
+        "kind": 20,
+        "label": "TopStart",
+        "priority": 0,
+        "sortText": "0"
+      },
+      {
+        "data": {
+          "declarations": [],
+          "isMemberCompletion": true,
+          "languageId": "sample.apptool.ets",
+          "name": "Top",
+          "offset": 5652,
+          "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+        },
+        "insertText": "Top",
+        "kind": 20,
+        "label": "Top",
+        "priority": 0,
+        "sortText": "1"
+      },
+      {
+        "data": {
+          "declarations": [],
+          "isMemberCompletion": true,
+          "languageId": "sample.apptool.ets",
+          "name": "TopEnd",
+          "offset": 5652,
+          "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+        },
+        "insertText": "TopEnd",
+        "kind": 20,
+        "label": "TopEnd",
+        "priority": 0,
+        "sortText": "2"
+      },
+      {
+        "data": {
+          "declarations": [],
+          "isMemberCompletion": true,
+          "languageId": "sample.apptool.ets",
+          "name": "Start",
+          "offset": 5652,
+          "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+        },
+        "insertText": "Start",
+        "kind": 20,
+        "label": "Start",
+        "priority": 0,
+        "sortText": "3"
+      },
+      {
+        "data": {
+          "declarations": [],
+          "isMemberCompletion": true,
+          "languageId": "sample.apptool.ets",
+          "name": "Center",
+          "offset": 5652,
+          "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+        },
+        "insertText": "Center",
+        "kind": 20,
+        "label": "Center",
+        "priority": 0,
+        "sortText": "4"
+      },
+      {
+        "data": {
+          "declarations": [],
+          "isMemberCompletion": true,
+          "languageId": "sample.apptool.ets",
+          "name": "End",
+          "offset": 5652,
+          "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+        },
+        "insertText": "End",
+        "kind": 20,
+        "label": "End",
+        "priority": 0,
+        "sortText": "5"
+      },
+      {
+        "data": {
+          "declarations": [],
+          "isMemberCompletion": true,
+          "languageId": "sample.apptool.ets",
+          "name": "BottomStart",
+          "offset": 5652,
+          "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+        },
+        "insertText": "BottomStart",
+        "kind": 20,
+        "label": "BottomStart",
+        "priority": 0,
+        "sortText": "6"
+      },
+      {
+        "data": {
+          "declarations": [],
+          "isMemberCompletion": true,
+          "languageId": "sample.apptool.ets",
+          "name": "Bottom",
+          "offset": 5652,
+          "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+        },
+        "insertText": "Bottom",
+        "kind": 20,
+        "label": "Bottom",
+        "priority": 0,
+        "sortText": "7"
+      },
+      {
+        "data": {
+          "declarations": [],
+          "isMemberCompletion": true,
+          "languageId": "sample.apptool.ets",
+          "name": "BottomEnd",
+          "offset": 5652,
+          "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+        },
+        "insertText": "BottomEnd",
+        "kind": 20,
+        "label": "BottomEnd",
+        "priority": 0,
+        "sortText": "8"
+      }
+    ]
+  },
+  "documentFile": "documents/sample-component.ets"
+}

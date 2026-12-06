@@ -1,0 +1,22 @@
+{
+ "fixture": "hover-empty-representation",
+ "caseId": "97985bee7f71fb70",
+ "method": "textDocument/hover",
+ "file": "entry/src/main/ets/view/DemoComponent.ets",
+ "projectRoot": "/workspace/project",
+ "params": {
+  "position": {
+   "character": 0,
+   "line": 16
+  },
+  "textDocument": {
+   "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+  }
+ },
+ "encoding": "utf-16",
+ "officialEncoding": "utf-16",
+ "native": null,
+ "official": {
+  "contents": []
+ }
+}

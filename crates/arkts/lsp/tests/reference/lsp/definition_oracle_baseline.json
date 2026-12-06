@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "reference": {
+    "devecoVersion": "26.0.0.851",
+    "devecoBundle": "DS-261.23567.138.36.2600851",
+    "standardIndexSha256": "9b189bd4e50ffbd640ff4643af855dcc527061e0b4289c78b81b66400952e535",
+    "node": "v24.14.1",
+    "date": "2026-11-09"
+  },
+  "fixtures": [
+    {
+      "id": "A1",
+      "relativePath": "entry/src/main/ets/pages/MergedVarModule.ets",
+      "source": "var state = 1;\nvar state = 2;\nfunction read() { return state; }\n",
+      "queries": [
+        {"label": "second-decl", "line": 1, "character": 5, "expected": [[0,4,0,9],[1,4,1,9]]},
+        {"label": "first-decl", "line": 0, "character": 5, "expected": [[0,4,0,9],[1,4,1,9]]},
+        {"label": "use", "line": 2, "character": 27, "expected": [[0,4,0,9],[1,4,1,9]]}
+      ]
+    },
+    {
+      "id": "A5",
+      "relativePath": "entry/src/main/ets/pages/MergedVarThree.ets",
+      "source": "var state = 1;\nvar state = 2;\nvar state = 3;\nfunction read() { return state; }\n",
+      "queries": [
+        {"label": "third-decl", "line": 2, "character": 5, "expected": [[0,4,0,9],[1,4,1,9],[2,4,2,9]]},
+        {"label": "use", "line": 3, "character": 27, "expected": [[0,4,0,9],[1,4,1,9],[2,4,2,9]]}
+      ]
+    },
+    {
+      "id": "B1",
+      "relativePath": "entry/src/main/ets/pages/ParamVsFunction.ets",
+      "source": "function f(x: number) {\n  function x() { return 2; }\n  return x;\n}\n",
+      "queries": [
+        {"label": "use", "line": 2, "character": 9, "expected": [[0,11,0,12]]},
+        {"label": "param-token", "line": 0, "character": 11, "expected": [[0,11,0,12]]},
+        {"label": "function-token", "line": 1, "character": 11, "expected": [[1,11,1,12]]}
+      ]
+    },
+    {
+      "id": "B3",
+      "relativePath": "entry/src/main/ets/pages/VarVsFunction.ets",
+      "source": "var f = 1;\nfunction f() { return 2; }\nconst read = f;\n",
+      "queries": [
+        {"label": "use", "line": 2, "character": 13, "expected": [[1,9,1,10]]},
+        {"label": "var-token", "line": 0, "character": 4, "expected": [[0,4,0,5]]},
+        {"label": "function-token", "line": 1, "character": 9, "expected": [[1,9,1,10]]}
+      ]
+    }
+  ]
+}

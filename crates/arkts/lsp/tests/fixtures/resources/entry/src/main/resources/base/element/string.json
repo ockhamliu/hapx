@@ -1,0 +1,10 @@
+{
+  // The base string table. The trailing comma and comment are deliberate:
+  // resource files are read through the tolerant JSON5 path.
+  "string": [
+    { "name": "app_name", "value": "My App" },
+    { "name": "module_desc", "value": "A description" },
+    { "name": "color_ref", "value": "$color:accent" },
+    { "name": "missing_ref", "value": "$string:not_declared" },
+  ],
+}

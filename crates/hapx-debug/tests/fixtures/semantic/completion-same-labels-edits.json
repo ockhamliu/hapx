@@ -1,0 +1,52 @@
+{
+  "fixture": "completion-same-labels-edits",
+  "caseId": "0f4b561907f8e694",
+  "method": "textDocument/completion",
+  "file": "features/sampleFeatureB/src/main/ets/catalog/components/SampleCategory.ets",
+  "projectRoot": "/workspace/project",
+  "params": {
+    "context": {
+      "triggerKind": 1
+    },
+    "position": {
+      "character": 29,
+      "line": 161
+    },
+    "textDocument": {
+      "uri": "file:///workspace/project/features/sampleFeatureB/src/main/ets/catalog/components/SampleCategory.ets"
+    }
+  },
+  "encoding": "utf-16",
+  "officialEncoding": "utf-16",
+  "native": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "MAIN_STACK",
+        "kind": 20,
+        "label": "MAIN_STACK"
+      }
+    ]
+  },
+  "official": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "data": {
+          "declarations": [],
+          "isMemberCompletion": true,
+          "languageId": "sample.apptool.ets",
+          "name": "MAIN_STACK",
+          "offset": 4521,
+          "uri": "file:///workspace/project/features/sampleFeatureB/src/main/ets/catalog/components/SampleCategory.ets"
+        },
+        "insertText": "MAIN_STACK",
+        "kind": 20,
+        "label": "MAIN_STACK",
+        "priority": 0,
+        "sortText": "0"
+      }
+    ]
+  },
+  "documentFile": "documents/sample-category.ets"
+}

@@ -1,0 +1,18 @@
+/node_modules
+/oh_modules
+/local.properties
+/.idea
+**/build
+**/target
+/.hvigor
+.cxx
+.clangd
+.clang-format
+.clang-tidy
+**/.test
+.appanalyzer
+
+# Rust libraries staged by CMake for hvigor packaging.
+/entry/libs/arm64-v8a/libentry.so
+/entry/libs/x86_64/libentry.so
+/entry/libs/armeabi-v7a/libentry.so

@@ -1,0 +1,33 @@
+[package]
+name = "hapx-config"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Lossless HarmonyOS JSON/JSON5/JSONC syntax tree and formatter backend"
+
+[lints]
+workspace = true
+
+# The shared configuration-language boundary. The lexer, parser,
+# lossless CST and semantic acceptance live here once, so the language server
+# and the formatter backend cannot grow a second parser or a dependency cycle:
+#
+#   hapx -> hapx-config -> { hapx-format, json5, serde_json, text-size }
+#   arkts-lsp -> hapx-config
+#
+# `hapx-format` is the generic, language-neutral document algebra and renderer;
+# it never depends back on this crate. The formatter module here owns the
+# configuration backend (indentation, member/array layout, comment placement,
+# semantic revalidation), while this crate's syntax module owns the grammar.
+[dependencies]
+hapx-format = { path = "../format" }
+json5 = "1.3"
+serde_json = "1.0"
+text-size = "1"
+unicode-ident = "1"
+
+[dev-dependencies]
+# The versioned DevEco corpus loader and report seam.
+hapx-format-test-support = { path = "../format/test-support" }
+proptest = "1.11"

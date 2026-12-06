@@ -1,0 +1,311 @@
+{
+ "fixtures": [
+  {
+   "file": "hover-vendor-plaintext-equivalent.json",
+   "caseId": "bd2fe8f9827758e5",
+   "rule": "hover-code-documentation-tags",
+   "expect": {
+    "class": "equivalent",
+    "reason": "unpacked-hover"
+   }
+  },
+  {
+   "file": "hover-vendor-metadata.json",
+   "caseId": "0b47543d29d9838f",
+   "rule": "hover-code-documentation-tags",
+   "expect": {
+    "class": "representational",
+    "reason": "vendor-metadata"
+   }
+  },
+  {
+   "file": "hover-code-differs.json",
+   "caseId": "e2e2eafc4c09526d",
+   "rule": "hover-code-documentation-tags",
+   "expect": {
+    "class": "substantive",
+    "reason": "code-differs"
+   },
+   "counterexampleTo": "unpacking the vendor envelope must not bless a different code signature"
+  },
+  {
+   "file": "hover-missing-native.json",
+   "caseId": "2be72e412f09536a",
+   "rule": "hover-code-documentation-tags",
+   "expect": {
+    "class": "substantive",
+    "reason": "missing-native"
+   },
+   "counterexampleTo": "an empty native hover is a gap candidate, not an empty representation"
+  },
+  {
+   "file": "hover-empty-representation.json",
+   "caseId": "97985bee7f71fb70",
+   "rule": "hover-code-documentation-tags",
+   "expect": {
+    "class": "equivalent",
+    "reason": "empty-representation"
+   }
+  },
+  {
+   "file": "hover-documentation-differs.json",
+   "caseId": "d0fdfbd872de8a35",
+   "rule": "hover-code-documentation-tags",
+   "expect": {
+    "class": "substantive",
+    "reason": "documentation-differs"
+   },
+   "counterexampleTo": "equal code does not make different documentation equal"
+  },
+  {
+   "file": "hover-multi-info.json",
+   "caseId": "f999d25b48790a12",
+   "rule": "hover-code-documentation-tags",
+   "expect": {
+    "class": "substantive",
+    "reason": "documentation-differs"
+   }
+  },
+  {
+   "file": "definition-wire-shape.json",
+   "caseId": "5b3e71daf1969237",
+   "rule": "target-identity-uri-start",
+   "expect": {
+    "class": "representational",
+    "reason": "wire-shape"
+   },
+   "expectDetail": {
+    "rangeEndDiffers": true
+   }
+  },
+  {
+   "file": "definition-uri-encoding-equivalent.json",
+   "caseId": "8fc48796b59b2221",
+   "rule": "target-identity-uri-start",
+   "expect": {
+    "class": "equivalent",
+    "reason": "same-target-identity"
+   }
+  },
+  {
+   "file": "definition-toolchain-copy.json",
+   "caseId": "38fadf8e7043764b",
+   "rule": "toolchain-installation-relative",
+   "expect": {
+    "class": "toolchain",
+    "reason": "toolchain-copy"
+   },
+   "counterexampleTo": "a different installation of the same library is not equivalence"
+  },
+  {
+   "file": "definition-toolchain-resolution.json",
+   "caseId": "2613e6bc3b86dc95",
+   "rule": "toolchain-installation-relative",
+   "expect": {
+    "class": "toolchain",
+    "reason": "toolchain-resolution"
+   }
+  },
+  {
+   "file": "definition-different-targets.json",
+   "caseId": "69dcf2f6979b3a24",
+   "rule": "target-identity-uri-start",
+   "expect": {
+    "class": "substantive",
+    "reason": "different-targets"
+   },
+   "counterexampleTo": "the same file is not the same target when the start position differs"
+  },
+  {
+   "file": "definition-missing-native.json",
+   "caseId": "8ff729145c7aa755",
+   "rule": "target-identity-uri-start",
+   "expect": {
+    "class": "substantive",
+    "reason": "missing-native"
+   }
+  },
+  {
+   "file": "definition-missing-official.json",
+   "caseId": "3179510d159bdf49",
+   "rule": "target-identity-uri-start",
+   "expect": {
+    "class": "substantive",
+    "reason": "missing-official"
+   }
+  },
+  {
+   "file": "references-uri-encoding-equivalent.json",
+   "caseId": "5b480bc2bc019282",
+   "rule": "target-identity-uri-start",
+   "expect": {
+    "class": "equivalent",
+    "reason": "same-target-identity"
+   }
+  },
+  {
+   "file": "references-different-targets.json",
+   "caseId": "5d2575daecc975fc",
+   "rule": "target-identity-uri-start",
+   "expect": {
+    "class": "substantive",
+    "reason": "different-targets"
+   },
+   "counterexampleTo": "equal target counts are not an equal target set"
+  },
+  {
+   "file": "references-missing-native.json",
+   "caseId": "1f5fb22ce74f63a2",
+   "rule": "target-identity-uri-start",
+   "expect": {
+    "class": "substantive",
+    "reason": "missing-native"
+   }
+  },
+  {
+   "file": "references-missing-official.json",
+   "caseId": "6129b9281e0b3805",
+   "rule": "target-identity-uri-start",
+   "expect": {
+    "class": "substantive",
+    "reason": "missing-official"
+   }
+  },
+  {
+   "file": "references-toolchain-resolution.json",
+   "caseId": "4606651af2d2fffc",
+   "rule": "toolchain-installation-relative",
+   "expect": {
+    "class": "toolchain",
+    "reason": "toolchain-resolution"
+   }
+  },
+  {
+   "file": "completion-same-labels-edits.json",
+   "caseId": "0f4b561907f8e694",
+   "rule": "completion-applied-edit",
+   "expect": {
+    "class": "equivalent",
+    "reason": "top20-labels-and-applied-edit"
+   }
+  },
+  {
+   "file": "completion-edit-form-unknown.json",
+   "caseId": "716799c10a57ec8f",
+   "rule": "completion-applied-edit",
+   "expect": {
+    "class": "unknown",
+    "reason": "edit-form-differs"
+   },
+   "counterexampleTo": "equal labels and equal inserted text do not make a textEdit/insertText mix equivalent"
+  },
+  {
+   "file": "completion-disjoint-labels.json",
+   "caseId": "3aa7ff51cf236550",
+   "rule": "completion-top20-labels",
+   "expect": {
+    "class": "substantive",
+    "reason": "disjoint-labels"
+   }
+  },
+  {
+   "file": "completion-missing-native-labels.json",
+   "caseId": "656753c906dd27a0",
+   "rule": "completion-top20-labels",
+   "expect": {
+    "class": "substantive",
+    "reason": "partial-missing-native-labels"
+   }
+  },
+  {
+   "file": "completion-missing-native.json",
+   "caseId": "7b8350f4c050f28c",
+   "rule": "completion-top20-labels",
+   "expect": {
+    "class": "substantive",
+    "reason": "missing-native"
+   }
+  },
+  {
+   "file": "completion-missing-official.json",
+   "caseId": "e04835bc9ae62ee7",
+   "rule": "completion-top20-labels",
+   "expect": {
+    "class": "substantive",
+    "reason": "missing-official"
+   }
+  },
+  {
+   "file": "completion-empty-representation.json",
+   "caseId": "0f450b63e3d45cd2",
+   "rule": "completion-top20-labels",
+   "expect": {
+    "class": "equivalent",
+    "reason": "empty-representation"
+   }
+  },
+  {
+   "file": "diagnostic-empty-representation.json",
+   "caseId": "95125599d89fc5a3",
+   "rule": "diagnostic-item-fields",
+   "expect": {
+    "class": "equivalent",
+    "reason": "empty-representation"
+   }
+  },
+  {
+   "file": "diagnostic-missing-native.json",
+   "caseId": "d6b84d471ff62142",
+   "rule": "diagnostic-item-fields",
+   "expect": {
+    "class": "substantive",
+    "reason": "missing-native"
+   }
+  },
+  {
+   "file": "diagnostic-missing-native-multi.json",
+   "caseId": "62872ef709c930e4",
+   "rule": "diagnostic-item-fields",
+   "expect": {
+    "class": "substantive",
+    "reason": "missing-native"
+   }
+  },
+  {
+   "file": "document-symbol-partial-missing.json",
+   "caseId": "b8d088123ef85205",
+   "rule": "symbol-key-name-file-start-line",
+   "expect": {
+    "class": "substantive",
+    "reason": "partial-missing-native"
+   },
+   "counterexampleTo": "flattening the tree does not make a subset of symbols equal"
+  },
+  {
+   "file": "workspace-symbol-empty-query.json",
+   "caseId": "287db6f0e79627a5",
+   "rule": "symbol-key-name-file-start-line",
+   "expect": {
+    "class": "substantive",
+    "reason": "empty-query-policy",
+    "detail": {
+     "hapxEntries": 256,
+     "officialEntries": 0,
+     "hapxKeys": 256,
+     "officialKeys": 0,
+     "hapxOnlyKeys": 256
+    }
+   }
+  },
+  {
+   "file": "code-action-no-positive-context.json",
+   "caseId": "5dfdc80c2800315e",
+   "rule": "code-action-applied-edit",
+   "expect": {
+    "class": "unknown",
+    "reason": "no-positive-context"
+   },
+   "counterexampleTo": "an empty answer to an empty diagnostic context is not evidence of an equivalent quickfix"
+  }
+ ]
+}

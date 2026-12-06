@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "scope": "mutation-verification",
+  "domains": [
+    "symbol-identity",
+    "type-relation",
+    "incremental-input"
+  ],
+  "mutations": [
+    {
+      "id": "A1-scope-chain-order",
+      "domain": "symbol-identity",
+      "rule": "inner scopes shadow outer ones: the chain is innermost-first",
+      "file": "crates/arkts/lsp/src/analysis/scope.rs",
+      "find": "chain.push(scope);",
+      "replace": "chain.insert(0, scope);",
+      "test": "nested_scope_navigation",
+      "expect_survive": false
+    },
+    {
+      "id": "A2-parameter-precedence",
+      "domain": "symbol-identity",
+      "rule": "a parameter owns its name inside its scope before a function declaration",
+      "file": "crates/arkts/lsp/src/features/navigation/declaration_lookup.rs",
+      "find": "if symbol.kind == SymbolKind::Parameter {",
+      "replace": "if symbol.kind != SymbolKind::Parameter {",
+      "test": "nested_scope_navigation",
+      "expect_survive": false
+    },
+    {
+      "id": "A3-local-alias-over-collect",
+      "domain": "symbol-identity",
+      "rule": "a local alias rename keeps only its own clause token and local uses",
+      "file": "crates/arkts/lsp/src/features/navigation/scan.rs",
+      "find": "|| occurrence.range == alias_range",
+      "replace": "|| true",
+      "test": "crossfile_navigation",
+      "expect_survive": false
+    },
+    {
+      "id": "A4-member-side-merge",
+      "domain": "symbol-identity",
+      "rule": "a static and an instance member of one name are separate declaration tokens",
+      "file": "crates/arkts/lsp/src/features/navigation/scan.rs",
+      "find": "let member_side = member.and_then(|(member, _)| self.member_side_of(&declaring, member));",
+      "replace": "let member_side = None;",
+      "test": "occurrence_scope",
+      "expect_survive": false,
+      "equivalent_reason": "the side filter only removes declaration-group duplicates that the token scan re-finds as uses; no targeted test's answer changed (observably equivalent for the tested shapes)"
+    },
+    {
+      "id": "B1-relation-direction",
+      "domain": "type-relation",
+      "rule": "is_assignable(source, target) asks source -> target, never the reverse",
+      "file": "crates/arkts/lsp/src/analysis/ty/assignability.rs",
+      "find": "Checker::new(types).assignable(source, target, 0)",
+      "replace": "Checker::new(types).assignable(target, source, 0)",
+      "test": "type_check",
+      "expect_survive": false
+    },
+    {
+      "id": "B2-void-return-exception",
+      "domain": "type-relation",
+      "rule": "only a void-returning target skips the return comparison",
+      "file": "crates/arkts/lsp/src/analysis/ty/assignability.rs",
+      "find": "if !self\n            .types\n            .with_data(target.ret, |ret| matches!(ret, TyData::Void))",
+      "replace": "if self\n            .types\n            .with_data(target.ret, |ret| matches!(ret, TyData::Void))",
+      "test": "type_relation_matrix",
+      "expect_survive": false
+    },
+    {
+      "id": "B3-union-target-quantifier",
+      "domain": "type-relation",
+      "rule": "a union target accepts a source that matches one member",
+      "file": "crates/arkts/lsp/src/analysis/ty/assignability.rs",
+      "find": "if let TyData::Union(members) = target_data {\n                return any_of(",
+      "replace": "if let TyData::Union(members) = target_data {\n                return all_of(",
+      "test": "type_check",
+      "expect_survive": false
+    },
+    {
+      "id": "B4-optional-property-direction",
+      "domain": "type-relation",
+      "rule": "an optional source property does not satisfy a required target property",
+      "file": "crates/arkts/lsp/src/analysis/ty/assignability.rs",
+      "find": "if source_property.optional && !target_property.optional {",
+      "replace": "if !source_property.optional && target_property.optional {",
+      "test": "type_relation_matrix",
+      "expect_survive": false
+    },
+    {
+      "id": "B5-depth-budget-off-by-one",
+      "domain": "type-relation",
+      "rule": "the depth budget degrades at 65 nested terms, 64 still decides",
+      "file": "crates/arkts/lsp/src/analysis/ty/assignability.rs",
+      "find": "depth <= MAX_ASSIGNABILITY_DEPTH && self.charge()",
+      "replace": "depth < MAX_ASSIGNABILITY_DEPTH && self.charge()",
+      "test": "type_relation_matrix",
+      "expect_survive": false
+    },
+    {
+      "id": "C1-dependency-not-recorded",
+      "domain": "incremental-input",
+      "rule": "an entry point records every input path it read",
+      "file": "crates/arkts/lsp/src/analysis/dependencies.rs",
+      "find": "self.events.fetch_add(1, Ordering::AcqRel);\n        self.read_paths\n            .lock()\n            .unwrap_or_else(std::sync::PoisonError::into_inner)\n            .insert(path_key(path));",
+      "replace": "let _ = path;",
+      "test": "query_dependencies",
+      "expect_survive": false
+    },
+    {
+      "id": "C2-path-epoch-comparison",
+      "domain": "incremental-input",
+      "rule": "a path moved after the capture makes the answer stale",
+      "file": "crates/arkts/lsp/src/analysis/dependencies.rs",
+      "find": "any(|path| epochs.path_epoch(path) > captured)",
+      "replace": "any(|path| epochs.path_epoch(path) < captured)",
+      "test": "query_dependencies",
+      "expect_survive": false
+    },
+    {
+      "id": "C3-structural-epoch-comparison",
+      "domain": "incremental-input",
+      "rule": "a structural move after the capture makes the answer stale",
+      "file": "crates/arkts/lsp/src/analysis/dependencies.rs",
+      "find": "if epochs.structural_epoch() > captured",
+      "replace": "if epochs.structural_epoch() >= captured",
+      "test": "lib",
+      "filter": "dependencies::tests::only_the_paths_an_answer_read_can_stale_it",
+      "expect_survive": false
+    },
+    {
+      "id": "C4-parse-cache-invalidation",
+      "domain": "incremental-input",
+      "rule": "a path change drops every cached parse row for that path",
+      "file": "crates/arkts/lsp/src/analysis/query.rs",
+      "find": "let doomed: Vec<Arc<ParseKey>> = match state.by_path.get(path) {\n            Some(bucket) => bucket.iter().cloned().collect(),\n            None => Vec::new(),\n        };",
+      "replace": "let doomed: Vec<Arc<ParseKey>> = Vec::new();",
+      "test": "query_cache",
+      "expect_survive": false
+    },
+    {
+      "id": "A4b-first-declaration-order",
+      "domain": "symbol-identity",
+      "rule": "the first declaration in source order wins when no parameter/function does",
+      "file": "crates/arkts/lsp/src/features/navigation/declaration_lookup.rs",
+      "find": "first.get_or_insert(symbol);",
+      "replace": "first = Some(symbol);",
+      "test": "nested_scope_navigation",
+      "expect_survive": false
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+[package]
+name = "arkts-mmap-text"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "A validated read-only mapping of a closed file, behind a safe API"
+# This crate exists for exactly one reason, stated here so a reader does not
+# have to guess: `arkts-lsp` holds itself to **no unchecked operations in its
+# production sources** (`tests/architecture/structure_guard.rs`), and both halves of a file
+# mapping — taking it, and viewing its bytes as text without re-validating them
+# on every access — are unchecked operations. Isolating them in a crate whose
+# entire public surface is a safe, validated mapping keeps the language server's
+# invariant intact and makes the unchecked code one auditable file instead of a
+# scattering of blocks in the server. owns this seam; 's read-only
+# index generation is the second consumer it is shaped for.
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+# The mapping itself. `memmap2` is already in this workspace's dependency graph
+# (through the doc index), so this adds no new crate to the build.
+memmap2 = "0.9"
+# `getrusage`, for the process page-fault line of a memory report. The same
+# reason: reading the process's own resource usage is an unchecked call.
+libc = "0.2"
+
+[dev-dependencies]
+tempfile = "3.20"

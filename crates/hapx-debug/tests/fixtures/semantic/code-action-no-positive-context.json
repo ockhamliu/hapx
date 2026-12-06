@@ -1,0 +1,31 @@
+{
+  "fixture": "code-action-no-positive-context",
+  "caseId": "5dfdc80c2800315e",
+  "method": "textDocument/codeAction",
+  "file": "entry/src/main/ets/view/DemoComponent.ets",
+  "projectRoot": "/workspace/project",
+  "params": {
+    "context": {
+      "diagnostics": [],
+      "triggerKind": 1
+    },
+    "range": {
+      "end": {
+        "character": 45,
+        "line": 16
+      },
+      "start": {
+        "character": 0,
+        "line": 16
+      }
+    },
+    "textDocument": {
+      "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+    }
+  },
+  "encoding": "utf-16",
+  "officialEncoding": "utf-16",
+  "native": [],
+  "official": [],
+  "documentFile": "documents/sample-component.ets"
+}

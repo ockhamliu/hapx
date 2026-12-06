@@ -1,0 +1,259 @@
+{
+ "fixture": "references-uri-encoding-equivalent",
+ "caseId": "5b480bc2bc019282",
+ "method": "textDocument/references",
+ "file": "entry/src/main/ets/view/DemoComponent.ets",
+ "projectRoot": "/workspace/project",
+ "params": {
+  "context": {
+   "includeDeclaration": true
+  },
+  "position": {
+   "character": 1,
+   "line": 21
+  },
+  "textDocument": {
+   "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+  }
+ },
+ "encoding": "utf-16",
+ "officialEncoding": "utf-16",
+ "native": [
+  {
+   "range": {
+    "end": {
+     "character": 21,
+     "line": 397
+    },
+    "start": {
+     "character": 14,
+     "line": 397
+    }
+   },
+   "uri": "file:///toolchain/hapx/ide/sdk/default/openharmony/ets/component/common.d.ts"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 8,
+     "line": 21
+    },
+    "start": {
+     "character": 1,
+     "line": 21
+    }
+   },
+   "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 8,
+     "line": 17
+    },
+    "start": {
+     "character": 1,
+     "line": 17
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureA/src/main/ets/login/dialog/SampleDialog.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 8,
+     "line": 20
+    },
+    "start": {
+     "character": 1,
+     "line": 20
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureC/src/main/ets/tools/components/SampleSearchPage.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 8,
+     "line": 25
+    },
+    "start": {
+     "character": 1,
+     "line": 25
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureD/src/main/ets/mine/mainPage/SampleRegionPage.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 8,
+     "line": 35
+    },
+    "start": {
+     "character": 1,
+     "line": 35
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureE/src/main/ets/home/pages/SamplePage.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 8,
+     "line": 17
+    },
+    "start": {
+     "character": 1,
+     "line": 17
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureE/src/main/ets/mine/components/mainpage/SampleView.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 8,
+     "line": 5
+    },
+    "start": {
+     "character": 1,
+     "line": 5
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureF/src/main/ets/personal/components/SampleSetting.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 8,
+     "line": 9
+    },
+    "start": {
+     "character": 1,
+     "line": 9
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureF/src/main/ets/search/components/SampleSearchPage.ets"
+  }
+ ],
+ "official": [
+  {
+   "range": {
+    "end": {
+     "character": 21,
+     "line": 397
+    },
+    "start": {
+     "character": 14,
+     "line": 397
+    }
+   },
+   "uri": "file:///toolchain/hapx/ide/sdk/default/openharmony/ets/component/common.d.ts"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 8,
+     "line": 21
+    },
+    "start": {
+     "character": 1,
+     "line": 21
+    }
+   },
+   "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 8,
+     "line": 17
+    },
+    "start": {
+     "character": 1,
+     "line": 17
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureA/src/main/ets/login/dialog/SampleDialog.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 8,
+     "line": 5
+    },
+    "start": {
+     "character": 1,
+     "line": 5
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureF/src/main/ets/personal/components/SampleSetting.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 8,
+     "line": 9
+    },
+    "start": {
+     "character": 1,
+     "line": 9
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureF/src/main/ets/search/components/SampleSearchPage.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 8,
+     "line": 25
+    },
+    "start": {
+     "character": 1,
+     "line": 25
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureD/src/main/ets/mine/mainPage/SampleRegionPage.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 8,
+     "line": 35
+    },
+    "start": {
+     "character": 1,
+     "line": 35
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureE/src/main/ets/home/pages/SamplePage.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 8,
+     "line": 17
+    },
+    "start": {
+     "character": 1,
+     "line": 17
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureE/src/main/ets/mine/components/mainpage/SampleView.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 8,
+     "line": 20
+    },
+    "start": {
+     "character": 1,
+     "line": 20
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureC/src/main/ets/tools/components/SampleSearchPage.ets"
+  }
+ ]
+}

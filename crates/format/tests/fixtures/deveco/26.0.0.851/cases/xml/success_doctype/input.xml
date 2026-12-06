@@ -1,0 +1,2 @@
+<!DOCTYPE resources [<!ELEMENT resources (string)*><!ELEMENT string (#PCDATA)>]>
+<resources><string name="a">Hello</string></resources>

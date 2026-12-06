@@ -1,0 +1,30 @@
+{
+  "fixture": "completion-empty-representation",
+  "caseId": "0f450b63e3d45cd2",
+  "method": "textDocument/completion",
+  "file": "entry/src/main/ets/view/DemoComponent.ets",
+  "projectRoot": "/workspace/project",
+  "params": {
+    "context": {
+      "triggerKind": 1
+    },
+    "position": {
+      "character": 10,
+      "line": 32
+    },
+    "textDocument": {
+      "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+    }
+  },
+  "encoding": "utf-16",
+  "officialEncoding": "utf-16",
+  "native": {
+    "isIncomplete": true,
+    "items": []
+  },
+  "official": {
+    "isIncomplete": false,
+    "items": []
+  },
+  "documentFile": "documents/sample-component.ets"
+}

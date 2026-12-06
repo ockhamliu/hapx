@@ -1,0 +1,69 @@
+{
+  "fixture": "completion-edit-form-unknown",
+  "caseId": "716799c10a57ec8f",
+  "method": "textDocument/completion",
+  "file": "entry/src/main/ets/view/DemoComponent.ets",
+  "projectRoot": "/workspace/project",
+  "params": {
+    "context": {
+      "triggerKind": 1
+    },
+    "position": {
+      "character": 9,
+      "line": 17
+    },
+    "textDocument": {
+      "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+    }
+  },
+  "encoding": "utf-16",
+  "officialEncoding": "utf-16",
+  "native": {
+    "isIncomplete": true,
+    "items": [
+      {
+        "additionalTextEdits": [],
+        "detail": "export class DemoConstants",
+        "documentation": "from '../common/constants/DemoConstants'",
+        "filterText": "DemoConstants",
+        "kind": 7,
+        "label": "DemoConstants",
+        "sortText": "00zonesconstants ../common/constants/DemoConstants",
+        "textEdit": {
+          "newText": "DemoConstants",
+          "range": {
+            "end": {
+              "character": 23,
+              "line": 17
+            },
+            "start": {
+              "character": 9,
+              "line": 17
+            }
+          }
+        }
+      }
+    ]
+  },
+  "official": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "data": {
+          "declarations": [],
+          "isMemberCompletion": true,
+          "languageId": "sample.apptool.ets",
+          "name": "DemoConstants",
+          "offset": 580,
+          "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+        },
+        "insertText": "DemoConstants",
+        "kind": 7,
+        "label": "DemoConstants",
+        "priority": 0,
+        "sortText": "0"
+      }
+    ]
+  },
+  "documentFile": "documents/sample-component.ets"
+}

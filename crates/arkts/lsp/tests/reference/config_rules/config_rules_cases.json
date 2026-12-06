@@ -1,0 +1,2901 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "crates/arkts/lsp/tests/reference/config_rules/config_rules_cases.json",
+  "deveco": {
+    "version": "26.0.0.851",
+    "validateUtilSha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b",
+    "startupConfigSha256": "a37dc15cdadd81a160b1ec4c975a7be2c602e7aca27ed1f0ad986e41b798feb2",
+    "versionConstSha256": "b782cfa8f1487964af27085e3f10c20717b20cb712a1e5baff0941fb57951b33",
+    "moduleCheckModuleSha256": "85ac44d502cf190f8e9999c56c1df98f09e8b2e77df8ecac5a5ca0e63281cfce",
+    "sdkPkgSha256": "285eded3340dc45d56395792eea52cbc60cfb62cfcb7abed923a0505fac05724"
+  },
+  "rules": [
+    {
+      "id": "model-version-equality",
+      "family": "relation",
+      "role": "project-hvigor-config",
+      "document": "hvigor/hvigor-config.json5",
+      "phase": "build",
+      "production": null,
+      "vendor": {
+        "driver": "modelVersionCheck",
+        "method": "ValidateUtil.modelVersionCheck",
+        "diagnostic": "INCONSISTENT_MODEL_VERSION"
+      },
+      "cases": [
+        {
+          "id": "model-version-equality/equal",
+          "intent": "valid",
+          "files": {
+            "hvigor/hvigor-config.json5": "{\"modelVersion\":\"5.0.0\"}",
+            "oh-package.json5": "{\"modelVersion\":\"5.0.0\"}"
+          },
+          "dialect": "json5"
+        },
+        {
+          "id": "model-version-equality/unequal",
+          "intent": "invalid",
+          "files": {
+            "hvigor/hvigor-config.json5": "{\"modelVersion\":\"5.0.0\"}",
+            "oh-package.json5": "{\"modelVersion\":\"6.0.0\"}"
+          },
+          "dialect": "json5"
+        },
+        {
+          "id": "model-version-equality/textual-boundary",
+          "intent": "boundary",
+          "files": {
+            "hvigor/hvigor-config.json5": "{\"modelVersion\":\"5.0.0\"}",
+            "oh-package.json5": "{\"modelVersion\":\"05.0.0\"}"
+          },
+          "dialect": "json5"
+        }
+      ]
+    },
+    {
+      "id": "model-version-supported",
+      "family": "relation",
+      "role": "project-hvigor-config",
+      "document": "hvigor/hvigor-config.json5",
+      "phase": "build",
+      "production": "model-version-supported/1",
+      "vendor": {
+        "driver": "modelVersionCheck",
+        "method": "ValidateUtil.modelVersionCheck",
+        "diagnostic": "UNSUPPORTED_MODEL_VERSION_OF_HVIGOR"
+      },
+      "cases": [
+        {
+          "id": "model-version-supported/current",
+          "intent": "valid",
+          "files": {
+            "hvigor/hvigor-config.json5": "{\"modelVersion\":\"26.0.0\"}",
+            "oh-package.json5": "{\"modelVersion\":\"26.0.0\"}"
+          },
+          "dialect": "json5",
+          "facts": {
+            "vendor-version-const": {
+              "supportedModelVersion": "5.0.0,26.0.0"
+            }
+          },
+          "sources": [
+            {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/const/version-const.js",
+              "method": "VersionConst.MINIMUM_MODEL_VERSION",
+              "version": "26.0.0.851",
+              "sha256": "b782cfa8f1487964af27085e3f10c20717b20cb712a1e5baff0941fb57951b33"
+            },
+            {
+              "file": "sdk/default/sdk-pkg.json",
+              "method": "data.platformVersion",
+              "version": "26.0.0.851",
+              "sha256": "285eded3340dc45d56395792eea52cbc60cfb62cfcb7abed923a0505fac05724"
+            }
+          ]
+        },
+        {
+          "id": "model-version-supported/below-minimum",
+          "intent": "invalid",
+          "files": {
+            "hvigor/hvigor-config.json5": "{\"modelVersion\":\"4.9.9\"}",
+            "oh-package.json5": "{\"modelVersion\":\"4.9.9\"}"
+          },
+          "dialect": "json5",
+          "facts": {
+            "vendor-version-const": {
+              "supportedModelVersion": "5.0.0,26.0.0"
+            }
+          },
+          "sources": [
+            {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/const/version-const.js",
+              "method": "VersionConst.MINIMUM_MODEL_VERSION",
+              "version": "26.0.0.851",
+              "sha256": "b782cfa8f1487964af27085e3f10c20717b20cb712a1e5baff0941fb57951b33"
+            },
+            {
+              "file": "sdk/default/sdk-pkg.json",
+              "method": "data.platformVersion",
+              "version": "26.0.0.851",
+              "sha256": "285eded3340dc45d56395792eea52cbc60cfb62cfcb7abed923a0505fac05724"
+            }
+          ]
+        },
+        {
+          "id": "model-version-supported/above-current",
+          "intent": "invalid",
+          "files": {
+            "hvigor/hvigor-config.json5": "{\"modelVersion\":\"27.0.0\"}",
+            "oh-package.json5": "{\"modelVersion\":\"27.0.0\"}"
+          },
+          "dialect": "json5",
+          "facts": {
+            "vendor-version-const": {
+              "supportedModelVersion": "5.0.0,26.0.0"
+            }
+          },
+          "sources": [
+            {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/const/version-const.js",
+              "method": "VersionConst.MINIMUM_MODEL_VERSION",
+              "version": "26.0.0.851",
+              "sha256": "b782cfa8f1487964af27085e3f10c20717b20cb712a1e5baff0941fb57951b33"
+            },
+            {
+              "file": "sdk/default/sdk-pkg.json",
+              "method": "data.platformVersion",
+              "version": "26.0.0.851",
+              "sha256": "285eded3340dc45d56395792eea52cbc60cfb62cfcb7abed923a0505fac05724"
+            }
+          ]
+        },
+        {
+          "id": "model-version-supported/at-minimum",
+          "intent": "boundary",
+          "files": {
+            "hvigor/hvigor-config.json5": "{\"modelVersion\":\"5.0.0\"}",
+            "oh-package.json5": "{\"modelVersion\":\"5.0.0\"}"
+          },
+          "dialect": "json5",
+          "facts": {
+            "vendor-version-const": {
+              "supportedModelVersion": "5.0.0,26.0.0"
+            }
+          },
+          "sources": [
+            {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/const/version-const.js",
+              "method": "VersionConst.MINIMUM_MODEL_VERSION",
+              "version": "26.0.0.851",
+              "sha256": "b782cfa8f1487964af27085e3f10c20717b20cb712a1e5baff0941fb57951b33"
+            },
+            {
+              "file": "sdk/default/sdk-pkg.json",
+              "method": "data.platformVersion",
+              "version": "26.0.0.851",
+              "sha256": "285eded3340dc45d56395792eea52cbc60cfb62cfcb7abed923a0505fac05724"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "compile-sdk-version-supported",
+      "family": "sdk",
+      "role": "project-build-profile",
+      "document": "build-profile.json5",
+      "phase": "build",
+      "production": "compile-sdk-version-supported/1",
+      "vendor": {
+        "driver": "integrationVersionCheck",
+        "method": "ValidateUtil.integrationVersionCheck",
+        "diagnostic": "UNSUPPORTED_COMPILESDKVERSION"
+      },
+      "cases": [
+        {
+          "id": "compile-sdk-version-supported/supported",
+          "intent": "valid",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"HarmonyOS\",\"compileSdkVersion\":\"26.0.0\",\"compatibleSdkVersion\":\"4.0.0(10)\"}]},\"compileSdkVersion\":\"26.0.0\",\"compatibleSdkVersion\":\"4.0.0(10)\"}",
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "sdk/default/sdk-pkg.json",
+              "method": "sdk-pkg.json data.platformVersion",
+              "version": "26.0.0.851",
+              "sha256": "285eded3340dc45d56395792eea52cbc60cfb62cfcb7abed923a0505fac05724"
+            },
+            "threshold": {
+              "sdk.minimum-compatible": {
+                "false": 10,
+                "true": 11
+              },
+              "sdk.api-compatible-minimum": {
+                "faMode": 8,
+                "stageMode": 9
+              }
+            },
+            "minimum": {
+              "hos.api-compatibility": [
+                [
+                  9,
+                  9
+                ],
+                [
+                  10,
+                  9
+                ],
+                [
+                  11,
+                  9
+                ],
+                [
+                  12,
+                  10
+                ]
+              ]
+            },
+            "matrix": {
+              "supported.compileSdkVersion": [
+                "26.0.0"
+              ]
+            }
+          },
+          "facts": {
+            "build-profile": {
+              "atomicService": "false"
+            }
+          }
+        },
+        {
+          "id": "compile-sdk-version-supported/unsupported",
+          "intent": "invalid",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"HarmonyOS\",\"compileSdkVersion\":\"5.0.0(12)\",\"compatibleSdkVersion\":\"4.0.0(10)\"}]},\"compileSdkVersion\":\"5.0.0(12)\",\"compatibleSdkVersion\":\"4.0.0(10)\"}",
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "sdk/default/sdk-pkg.json",
+              "method": "sdk-pkg.json data.platformVersion",
+              "version": "26.0.0.851",
+              "sha256": "285eded3340dc45d56395792eea52cbc60cfb62cfcb7abed923a0505fac05724"
+            },
+            "threshold": {
+              "sdk.minimum-compatible": {
+                "false": 10,
+                "true": 11
+              },
+              "sdk.api-compatible-minimum": {
+                "faMode": 8,
+                "stageMode": 9
+              }
+            },
+            "minimum": {
+              "hos.api-compatibility": [
+                [
+                  9,
+                  9
+                ],
+                [
+                  10,
+                  9
+                ],
+                [
+                  11,
+                  9
+                ],
+                [
+                  12,
+                  10
+                ]
+              ]
+            },
+            "matrix": {
+              "supported.compileSdkVersion": [
+                "26.0.0"
+              ]
+            }
+          },
+          "facts": {
+            "build-profile": {
+              "atomicService": "false"
+            }
+          }
+        },
+        {
+          "id": "compile-sdk-version-supported/openharmony-unsupported",
+          "intent": "applicability",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"OpenHarmony\",\"compileSdkVersion\":\"5.0.0(12)\",\"compatibleSdkVersion\":\"4.0.0(10)\"}]},\"compileSdkVersion\":\"5.0.0(12)\",\"compatibleSdkVersion\":\"4.0.0(10)\"}",
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "openharmony",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "sdk/default/sdk-pkg.json",
+              "method": "sdk-pkg.json data.platformVersion",
+              "version": "26.0.0.851",
+              "sha256": "285eded3340dc45d56395792eea52cbc60cfb62cfcb7abed923a0505fac05724"
+            },
+            "threshold": {
+              "sdk.minimum-compatible": {
+                "false": 10,
+                "true": 11
+              },
+              "sdk.api-compatible-minimum": {
+                "faMode": 8,
+                "stageMode": 9
+              }
+            },
+            "minimum": {
+              "hos.api-compatibility": [
+                [
+                  9,
+                  9
+                ],
+                [
+                  10,
+                  9
+                ],
+                [
+                  11,
+                  9
+                ],
+                [
+                  12,
+                  10
+                ]
+              ]
+            },
+            "matrix": {
+              "supported.compileSdkVersion": [
+                "26.0.0"
+              ]
+            }
+          },
+          "facts": {
+            "build-profile": {
+              "atomicService": "false"
+            }
+          }
+        },
+        {
+          "id": "compile-sdk-version-supported/at-both-minima",
+          "intent": "boundary",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"HarmonyOS\",\"compileSdkVersion\":\"26.0.0\",\"compatibleSdkVersion\":\"4.0.0(10)\"}]},\"compileSdkVersion\":\"26.0.0\",\"compatibleSdkVersion\":\"4.0.0(10)\"}",
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "sdk/default/sdk-pkg.json",
+              "method": "sdk-pkg.json data.platformVersion",
+              "version": "26.0.0.851",
+              "sha256": "285eded3340dc45d56395792eea52cbc60cfb62cfcb7abed923a0505fac05724"
+            },
+            "threshold": {
+              "sdk.minimum-compatible": {
+                "false": 10,
+                "true": 11
+              },
+              "sdk.api-compatible-minimum": {
+                "faMode": 8,
+                "stageMode": 9
+              }
+            },
+            "minimum": {
+              "hos.api-compatibility": [
+                [
+                  9,
+                  9
+                ],
+                [
+                  10,
+                  9
+                ],
+                [
+                  11,
+                  9
+                ],
+                [
+                  12,
+                  10
+                ]
+              ]
+            },
+            "matrix": {
+              "supported.compileSdkVersion": [
+                "26.0.0"
+              ]
+            }
+          },
+          "facts": {
+            "build-profile": {
+              "atomicService": "false"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "compatible-sdk-version-minimum",
+      "family": "sdk",
+      "role": "project-build-profile",
+      "document": "build-profile.json5",
+      "phase": "build",
+      "production": null,
+      "vendor": {
+        "driver": "integrationVersionCheck",
+        "method": "ValidateUtil.integrationVersionCheck",
+        "diagnostic": "UNSUPPORTED_COMPATIBLESDKVERSION"
+      },
+      "cases": [
+        {
+          "id": "compatible-sdk-version-minimum/equal",
+          "intent": "valid",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"HarmonyOS\",\"compileSdkVersion\":\"26.0.0\",\"compatibleSdkVersion\":\"4.0.0(10)\"}]},\"compileSdkVersion\":\"26.0.0\",\"compatibleSdkVersion\":\"4.0.0(10)\"}",
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js",
+              "method": "validate-util",
+              "version": "26.0.0.851",
+              "sha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b"
+            },
+            "threshold": {
+              "sdk.minimum-compatible": {
+                "false": 10,
+                "true": 11
+              },
+              "sdk.api-compatible-minimum": {
+                "faMode": 8,
+                "stageMode": 9
+              }
+            },
+            "minimum": {
+              "hos.api-compatibility": [
+                [
+                  9,
+                  9
+                ],
+                [
+                  10,
+                  9
+                ],
+                [
+                  11,
+                  9
+                ],
+                [
+                  12,
+                  10
+                ]
+              ]
+            }
+          },
+          "facts": {
+            "build-profile": {
+              "atomicService": "false"
+            }
+          }
+        },
+        {
+          "id": "compatible-sdk-version-minimum/below",
+          "intent": "invalid",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"HarmonyOS\",\"compileSdkVersion\":\"26.0.0\",\"compatibleSdkVersion\":\"3.0.0(9)\"}]},\"compileSdkVersion\":\"26.0.0\",\"compatibleSdkVersion\":\"3.0.0(9)\"}",
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js",
+              "method": "validate-util",
+              "version": "26.0.0.851",
+              "sha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b"
+            },
+            "threshold": {
+              "sdk.minimum-compatible": {
+                "false": 10,
+                "true": 11
+              },
+              "sdk.api-compatible-minimum": {
+                "faMode": 8,
+                "stageMode": 9
+              }
+            },
+            "minimum": {
+              "hos.api-compatibility": [
+                [
+                  9,
+                  9
+                ],
+                [
+                  10,
+                  9
+                ],
+                [
+                  11,
+                  9
+                ],
+                [
+                  12,
+                  10
+                ]
+              ]
+            }
+          },
+          "facts": {
+            "build-profile": {
+              "atomicService": "false"
+            }
+          }
+        },
+        {
+          "id": "compatible-sdk-version-minimum/atomic-at-minimum",
+          "intent": "boundary",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"HarmonyOS\",\"compileSdkVersion\":\"26.0.0\",\"compatibleSdkVersion\":\"4.1.0(11)\",\"bundleType\":\"atomicService\"}]},\"compileSdkVersion\":\"26.0.0\",\"compatibleSdkVersion\":\"4.1.0(11)\"}",
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js",
+              "method": "validate-util",
+              "version": "26.0.0.851",
+              "sha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b"
+            },
+            "threshold": {
+              "sdk.minimum-compatible": {
+                "false": 10,
+                "true": 11
+              },
+              "sdk.api-compatible-minimum": {
+                "faMode": 8,
+                "stageMode": 9
+              }
+            },
+            "minimum": {
+              "hos.api-compatibility": [
+                [
+                  9,
+                  9
+                ],
+                [
+                  10,
+                  9
+                ],
+                [
+                  11,
+                  9
+                ],
+                [
+                  12,
+                  10
+                ]
+              ]
+            }
+          },
+          "facts": {
+            "build-profile": {
+              "atomicService": "true"
+            }
+          },
+          "vendorArgs": {
+            "atomicService": true
+          }
+        },
+        {
+          "id": "compatible-sdk-version-minimum/atomic-below",
+          "intent": "invalid",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"HarmonyOS\",\"compileSdkVersion\":\"26.0.0\",\"compatibleSdkVersion\":\"4.0.0(10)\",\"bundleType\":\"atomicService\"}]},\"compileSdkVersion\":\"26.0.0\",\"compatibleSdkVersion\":\"4.0.0(10)\"}",
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js",
+              "method": "validate-util",
+              "version": "26.0.0.851",
+              "sha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b"
+            },
+            "threshold": {
+              "sdk.minimum-compatible": {
+                "false": 10,
+                "true": 11
+              },
+              "sdk.api-compatible-minimum": {
+                "faMode": 8,
+                "stageMode": 9
+              }
+            },
+            "minimum": {
+              "hos.api-compatibility": [
+                [
+                  9,
+                  9
+                ],
+                [
+                  10,
+                  9
+                ],
+                [
+                  11,
+                  9
+                ],
+                [
+                  12,
+                  10
+                ]
+              ]
+            }
+          },
+          "facts": {
+            "build-profile": {
+              "atomicService": "true"
+            }
+          },
+          "vendorArgs": {
+            "atomicService": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "openharmony-requires-compile-sdk",
+      "family": "standard-schema",
+      "role": "project-build-profile",
+      "document": "build-profile.json5",
+      "phase": "build",
+      "production": null,
+      "vendor": {
+        "driver": "integrationVersionCheck",
+        "method": "ValidateUtil.integrationVersionCheck",
+        "diagnostic": "OPENHARMONY_WITHOUT_COMPILESDKVERSION"
+      },
+      "cases": [
+        {
+          "id": "openharmony-requires-compile-sdk/missing",
+          "intent": "invalid",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"OpenHarmony\",\"compatibleSdkVersion\":\"4.0.0(10)\"}]},\"compatibleSdkVersion\":\"4.0.0(10)\"}"
+          },
+          "dialect": "json5"
+        },
+        {
+          "id": "openharmony-requires-compile-sdk/present",
+          "intent": "valid",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"OpenHarmony\",\"compileSdkVersion\":\"26.0.0\",\"compatibleSdkVersion\":\"4.0.0(10)\"}]},\"compileSdkVersion\":\"26.0.0\",\"compatibleSdkVersion\":\"4.0.0(10)\"}"
+          },
+          "dialect": "json5"
+        },
+        {
+          "id": "openharmony-requires-compile-sdk/harmonyos-not-applicable",
+          "intent": "applicability",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"HarmonyOS\",\"compatibleSdkVersion\":\"4.0.0(10)\"}]},\"compatibleSdkVersion\":\"4.0.0(10)\"}"
+          },
+          "dialect": "json5"
+        }
+      ]
+    },
+    {
+      "id": "compatible-sdk-version-required",
+      "family": "standard-schema",
+      "role": "project-build-profile",
+      "document": "build-profile.json5",
+      "phase": "build",
+      "production": null,
+      "vendor": {
+        "driver": "apiConfigurationCheck",
+        "method": "ValidateUtil.apiConfigurationCheck",
+        "diagnostic": "NO_COMPATIBLESDKVERSION"
+      },
+      "cases": [
+        {
+          "id": "compatible-sdk-version-required/missing",
+          "intent": "invalid",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"HarmonyOS\",\"compileSdkVersion\":\"26.0.0\"}]},\"compileSdkVersion\":\"26.0.0\"}"
+          },
+          "dialect": "json5"
+        },
+        {
+          "id": "compatible-sdk-version-required/present",
+          "intent": "valid",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"HarmonyOS\",\"compileSdkVersion\":\"26.0.0\",\"compatibleSdkVersion\":\"4.0.0(10)\"}]},\"compileSdkVersion\":\"26.0.0\",\"compatibleSdkVersion\":\"4.0.0(10)\"}"
+          },
+          "dialect": "json5"
+        },
+        {
+          "id": "compatible-sdk-version-required/second-product-only",
+          "intent": "boundary",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"HarmonyOS\",\"compileSdkVersion\":\"26.0.0\"},{\"name\":\"other\",\"compatibleSdkVersion\":\"4.0.0(10)\"}]},\"compileSdkVersion\":\"26.0.0\"}"
+          },
+          "dialect": "json5"
+        }
+      ]
+    },
+    {
+      "id": "openharmony-requires-compile-sdk-field",
+      "family": "standard-schema",
+      "role": "project-build-profile",
+      "document": "build-profile.json5",
+      "phase": "build",
+      "production": null,
+      "vendor": {
+        "driver": "apiConfigurationCheck",
+        "method": "ValidateUtil.apiConfigurationCheck",
+        "diagnostic": "NO_COMPILESDKVERSION_IN_OPENHARMONY"
+      },
+      "cases": [
+        {
+          "id": "openharmony-requires-compile-sdk-field/openharmony-missing",
+          "intent": "invalid",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"OpenHarmony\",\"compatibleSdkVersion\":\"4.0.0(10)\"}]},\"compatibleSdkVersion\":\"4.0.0(10)\"}"
+          },
+          "dialect": "json5"
+        },
+        {
+          "id": "openharmony-requires-compile-sdk-field/numeric-compatible-missing",
+          "intent": "invalid",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"HarmonyOS\",\"compatibleSdkVersion\":10}]},\"compatibleSdkVersion\":10}"
+          },
+          "dialect": "json5"
+        },
+        {
+          "id": "openharmony-requires-compile-sdk-field/harmonyos-string",
+          "intent": "applicability",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"HarmonyOS\",\"compatibleSdkVersion\":\"4.0.0(10)\"}]},\"compatibleSdkVersion\":\"4.0.0(10)\"}"
+          },
+          "dialect": "json5"
+        },
+        {
+          "id": "openharmony-requires-compile-sdk-field/present",
+          "intent": "valid",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"OpenHarmony\",\"compileSdkVersion\":\"26.0.0\",\"compatibleSdkVersion\":\"4.0.0(10)\"}]},\"compileSdkVersion\":\"26.0.0\",\"compatibleSdkVersion\":\"4.0.0(10)\"}"
+          },
+          "dialect": "json5"
+        }
+      ]
+    },
+    {
+      "id": "fa-compatible-sdk-minimum",
+      "family": "sdk",
+      "role": "project-build-profile",
+      "document": "build-profile.json5",
+      "phase": "build",
+      "production": null,
+      "vendor": {
+        "driver": "apiCompatibleCheck",
+        "method": "ValidateUtil.apiCompatibleCheck",
+        "diagnostic": "FA_COMPATIBLESDKVERSION"
+      },
+      "cases": [
+        {
+          "id": "fa-compatible-sdk-minimum/above",
+          "intent": "valid",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"HarmonyOS\",\"compileSdkVersion\":\"12\",\"compatibleSdkVersion\":\"10\"}]},\"compileSdkVersion\":\"12\",\"compatibleSdkVersion\":\"10\"}",
+            "entry/build-profile.json5": "{\"apiType\":\"faMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js",
+              "method": "validate-util",
+              "version": "26.0.0.851",
+              "sha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b"
+            },
+            "threshold": {
+              "sdk.minimum-compatible": {
+                "false": 10,
+                "true": 11
+              },
+              "sdk.api-compatible-minimum": {
+                "faMode": 8,
+                "stageMode": 9
+              }
+            },
+            "minimum": {
+              "hos.api-compatibility": [
+                [
+                  9,
+                  9
+                ],
+                [
+                  10,
+                  9
+                ],
+                [
+                  11,
+                  9
+                ],
+                [
+                  12,
+                  10
+                ]
+              ]
+            }
+          },
+          "facts": {
+            "build-profile": {
+              "atomicService": "false"
+            }
+          },
+          "vendorArgs": {
+            "branch": "fa"
+          }
+        },
+        {
+          "id": "fa-compatible-sdk-minimum/below",
+          "intent": "invalid",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"HarmonyOS\",\"compileSdkVersion\":\"12\",\"compatibleSdkVersion\":\"7\"}]},\"compileSdkVersion\":\"12\",\"compatibleSdkVersion\":\"7\"}",
+            "entry/build-profile.json5": "{\"apiType\":\"faMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js",
+              "method": "validate-util",
+              "version": "26.0.0.851",
+              "sha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b"
+            },
+            "threshold": {
+              "sdk.minimum-compatible": {
+                "false": 10,
+                "true": 11
+              },
+              "sdk.api-compatible-minimum": {
+                "faMode": 8,
+                "stageMode": 9
+              }
+            },
+            "minimum": {
+              "hos.api-compatibility": [
+                [
+                  9,
+                  9
+                ],
+                [
+                  10,
+                  9
+                ],
+                [
+                  11,
+                  9
+                ],
+                [
+                  12,
+                  10
+                ]
+              ]
+            }
+          },
+          "facts": {
+            "build-profile": {
+              "atomicService": "false"
+            }
+          },
+          "vendorArgs": {
+            "branch": "fa"
+          }
+        },
+        {
+          "id": "fa-compatible-sdk-minimum/at-minimum",
+          "intent": "boundary",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"HarmonyOS\",\"compileSdkVersion\":\"12\",\"compatibleSdkVersion\":\"8\"}]},\"compileSdkVersion\":\"12\",\"compatibleSdkVersion\":\"8\"}",
+            "entry/build-profile.json5": "{\"apiType\":\"faMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js",
+              "method": "validate-util",
+              "version": "26.0.0.851",
+              "sha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b"
+            },
+            "threshold": {
+              "sdk.minimum-compatible": {
+                "false": 10,
+                "true": 11
+              },
+              "sdk.api-compatible-minimum": {
+                "faMode": 8,
+                "stageMode": 9
+              }
+            },
+            "minimum": {
+              "hos.api-compatibility": [
+                [
+                  9,
+                  9
+                ],
+                [
+                  10,
+                  9
+                ],
+                [
+                  11,
+                  9
+                ],
+                [
+                  12,
+                  10
+                ]
+              ]
+            }
+          },
+          "facts": {
+            "build-profile": {
+              "atomicService": "false"
+            }
+          },
+          "vendorArgs": {
+            "branch": "fa"
+          }
+        },
+        {
+          "id": "fa-compatible-sdk-minimum/stage-not-applicable",
+          "intent": "applicability",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"HarmonyOS\",\"compileSdkVersion\":\"12\",\"compatibleSdkVersion\":\"12\"}]},\"compileSdkVersion\":\"12\",\"compatibleSdkVersion\":\"12\"}",
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js",
+              "method": "validate-util",
+              "version": "26.0.0.851",
+              "sha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b"
+            },
+            "threshold": {
+              "sdk.minimum-compatible": {
+                "false": 10,
+                "true": 11
+              },
+              "sdk.api-compatible-minimum": {
+                "faMode": 8,
+                "stageMode": 9
+              }
+            },
+            "minimum": {
+              "hos.api-compatibility": [
+                [
+                  9,
+                  9
+                ],
+                [
+                  10,
+                  9
+                ],
+                [
+                  11,
+                  9
+                ],
+                [
+                  12,
+                  10
+                ]
+              ]
+            }
+          },
+          "facts": {
+            "build-profile": {
+              "atomicService": "false"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage-compatible-sdk-minimum",
+      "family": "sdk",
+      "role": "project-build-profile",
+      "document": "build-profile.json5",
+      "phase": "build",
+      "production": null,
+      "vendor": {
+        "driver": "apiCompatibleCheck",
+        "method": "ValidateUtil.apiCompatibleCheck",
+        "diagnostic": "STAGE_COMPATIBLESDKVERSION"
+      },
+      "cases": [
+        {
+          "id": "stage-compatible-sdk-minimum/above",
+          "intent": "valid",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"HarmonyOS\",\"compileSdkVersion\":\"12\",\"compatibleSdkVersion\":\"10\"}]},\"compileSdkVersion\":\"12\",\"compatibleSdkVersion\":\"10\"}",
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js",
+              "method": "validate-util",
+              "version": "26.0.0.851",
+              "sha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b"
+            },
+            "threshold": {
+              "sdk.minimum-compatible": {
+                "false": 10,
+                "true": 11
+              },
+              "sdk.api-compatible-minimum": {
+                "faMode": 8,
+                "stageMode": 9
+              }
+            },
+            "minimum": {
+              "hos.api-compatibility": [
+                [
+                  9,
+                  9
+                ],
+                [
+                  10,
+                  9
+                ],
+                [
+                  11,
+                  9
+                ],
+                [
+                  12,
+                  10
+                ]
+              ]
+            }
+          },
+          "facts": {
+            "build-profile": {
+              "atomicService": "false"
+            }
+          },
+          "vendorArgs": {
+            "branch": "stage"
+          }
+        },
+        {
+          "id": "stage-compatible-sdk-minimum/below",
+          "intent": "invalid",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"HarmonyOS\",\"compileSdkVersion\":\"12\",\"compatibleSdkVersion\":\"8\"}]},\"compileSdkVersion\":\"12\",\"compatibleSdkVersion\":\"8\"}",
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js",
+              "method": "validate-util",
+              "version": "26.0.0.851",
+              "sha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b"
+            },
+            "threshold": {
+              "sdk.minimum-compatible": {
+                "false": 10,
+                "true": 11
+              },
+              "sdk.api-compatible-minimum": {
+                "faMode": 8,
+                "stageMode": 9
+              }
+            },
+            "minimum": {
+              "hos.api-compatibility": [
+                [
+                  9,
+                  9
+                ],
+                [
+                  10,
+                  9
+                ],
+                [
+                  11,
+                  9
+                ],
+                [
+                  12,
+                  10
+                ]
+              ]
+            }
+          },
+          "facts": {
+            "build-profile": {
+              "atomicService": "false"
+            }
+          },
+          "vendorArgs": {
+            "branch": "stage"
+          }
+        },
+        {
+          "id": "stage-compatible-sdk-minimum/at-minimum",
+          "intent": "boundary",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"HarmonyOS\",\"compileSdkVersion\":\"12\",\"compatibleSdkVersion\":\"9\"}]},\"compileSdkVersion\":\"12\",\"compatibleSdkVersion\":\"9\"}",
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js",
+              "method": "validate-util",
+              "version": "26.0.0.851",
+              "sha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b"
+            },
+            "threshold": {
+              "sdk.minimum-compatible": {
+                "false": 10,
+                "true": 11
+              },
+              "sdk.api-compatible-minimum": {
+                "faMode": 8,
+                "stageMode": 9
+              }
+            },
+            "minimum": {
+              "hos.api-compatibility": [
+                [
+                  9,
+                  9
+                ],
+                [
+                  10,
+                  9
+                ],
+                [
+                  11,
+                  9
+                ],
+                [
+                  12,
+                  10
+                ]
+              ]
+            }
+          },
+          "facts": {
+            "build-profile": {
+              "atomicService": "false"
+            }
+          },
+          "vendorArgs": {
+            "branch": "stage"
+          }
+        },
+        {
+          "id": "stage-compatible-sdk-minimum/fa-not-applicable",
+          "intent": "applicability",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"HarmonyOS\",\"compileSdkVersion\":\"12\",\"compatibleSdkVersion\":\"10\"}]},\"compileSdkVersion\":\"12\",\"compatibleSdkVersion\":\"10\"}",
+            "entry/build-profile.json5": "{\"apiType\":\"faMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js",
+              "method": "validate-util",
+              "version": "26.0.0.851",
+              "sha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b"
+            },
+            "threshold": {
+              "sdk.minimum-compatible": {
+                "false": 10,
+                "true": 11
+              },
+              "sdk.api-compatible-minimum": {
+                "faMode": 8,
+                "stageMode": 9
+              }
+            },
+            "minimum": {
+              "hos.api-compatibility": [
+                [
+                  9,
+                  9
+                ],
+                [
+                  10,
+                  9
+                ],
+                [
+                  11,
+                  9
+                ],
+                [
+                  12,
+                  10
+                ]
+              ]
+            }
+          },
+          "facts": {
+            "build-profile": {
+              "atomicService": "false"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "hos-api-compatibility-matrix",
+      "family": "sdk",
+      "role": "project-build-profile",
+      "document": "build-profile.json5",
+      "phase": "build",
+      "production": "hos-api-compatibility/1",
+      "vendor": {
+        "driver": "hosApiMatrixCheck",
+        "method": "ValidateUtil.hosApiMatrixCheck",
+        "diagnostic": "API_COMPATIBLESDKVERSION"
+      },
+      "cases": [
+        {
+          "id": "hos-api-compatibility-matrix/allowed",
+          "intent": "valid",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"HarmonyOS\",\"compileSdkVersion\":\"12\",\"compatibleSdkVersion\":\"10\"}]},\"compileSdkVersion\":\"12\",\"compatibleSdkVersion\":\"10\"}",
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js",
+              "method": "validate-util",
+              "version": "26.0.0.851",
+              "sha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b"
+            },
+            "threshold": {
+              "sdk.minimum-compatible": {
+                "false": 10,
+                "true": 11
+              },
+              "sdk.api-compatible-minimum": {
+                "faMode": 8,
+                "stageMode": 9
+              }
+            },
+            "minimum": {
+              "hos.api-compatibility": [
+                [
+                  9,
+                  9
+                ],
+                [
+                  10,
+                  9
+                ],
+                [
+                  11,
+                  9
+                ],
+                [
+                  12,
+                  10
+                ]
+              ]
+            }
+          },
+          "facts": {
+            "build-profile": {
+              "atomicService": "false"
+            }
+          }
+        },
+        {
+          "id": "hos-api-compatibility-matrix/below",
+          "intent": "invalid",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"HarmonyOS\",\"compileSdkVersion\":\"12\",\"compatibleSdkVersion\":\"9\"}]},\"compileSdkVersion\":\"12\",\"compatibleSdkVersion\":\"9\"}",
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js",
+              "method": "validate-util",
+              "version": "26.0.0.851",
+              "sha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b"
+            },
+            "threshold": {
+              "sdk.minimum-compatible": {
+                "false": 10,
+                "true": 11
+              },
+              "sdk.api-compatible-minimum": {
+                "faMode": 8,
+                "stageMode": 9
+              }
+            },
+            "minimum": {
+              "hos.api-compatibility": [
+                [
+                  9,
+                  9
+                ],
+                [
+                  10,
+                  9
+                ],
+                [
+                  11,
+                  9
+                ],
+                [
+                  12,
+                  10
+                ]
+              ]
+            }
+          },
+          "facts": {
+            "build-profile": {
+              "atomicService": "false"
+            }
+          }
+        },
+        {
+          "id": "hos-api-compatibility-matrix/openharmony",
+          "intent": "applicability",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"OpenHarmony\",\"compileSdkVersion\":\"12\",\"compatibleSdkVersion\":\"5\"}]},\"compileSdkVersion\":\"12\",\"compatibleSdkVersion\":\"5\"}",
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "openharmony",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js",
+              "method": "validate-util",
+              "version": "26.0.0.851",
+              "sha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b"
+            },
+            "threshold": {
+              "sdk.minimum-compatible": {
+                "false": 10,
+                "true": 11
+              },
+              "sdk.api-compatible-minimum": {
+                "faMode": 8,
+                "stageMode": 9
+              }
+            },
+            "minimum": {
+              "hos.api-compatibility": [
+                [
+                  9,
+                  9
+                ],
+                [
+                  10,
+                  9
+                ],
+                [
+                  11,
+                  9
+                ],
+                [
+                  12,
+                  10
+                ]
+              ]
+            }
+          },
+          "facts": {
+            "build-profile": {
+              "atomicService": "false"
+            }
+          }
+        },
+        {
+          "id": "hos-api-compatibility-matrix/unknown-compile",
+          "intent": "unknown",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\",\"runtimeOS\":\"HarmonyOS\",\"compileSdkVersion\":\"13\",\"compatibleSdkVersion\":\"12\"}]},\"compileSdkVersion\":\"13\",\"compatibleSdkVersion\":\"12\"}",
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js",
+              "method": "validate-util",
+              "version": "26.0.0.851",
+              "sha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b"
+            },
+            "threshold": {
+              "sdk.minimum-compatible": {
+                "false": 10,
+                "true": 11
+              },
+              "sdk.api-compatible-minimum": {
+                "faMode": 8,
+                "stageMode": 9
+              }
+            },
+            "minimum": {
+              "hos.api-compatibility": [
+                [
+                  9,
+                  9
+                ],
+                [
+                  10,
+                  9
+                ],
+                [
+                  11,
+                  9
+                ],
+                [
+                  12,
+                  10
+                ]
+              ]
+            }
+          },
+          "facts": {
+            "build-profile": {
+              "atomicService": "false"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "local-dependency-inside-module",
+      "family": "path",
+      "role": "module-package",
+      "document": "entry/oh-package.json5",
+      "phase": "build",
+      "production": null,
+      "vendor": {
+        "driver": "validateLocalDependency",
+        "method": "ValidateUtil.validateLocalDependency",
+        "diagnostic": "THE_LOCAL_DEPENDENCY_BELOW_IN_MODULE_%S_IS_INVALID"
+      },
+      "cases": [
+        {
+          "id": "local-dependency-inside-module/inside",
+          "intent": "valid",
+          "files": {
+            "entry/oh-package.json5": "{\"name\":\"entry\",\"dependencies\":{\"lib\":\"file:./libs/a\"}}",
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "facts": {
+            "current-module-build-profile": {
+              "published": "true"
+            }
+          },
+          "layout": {
+            "modules": [
+              {
+                "root": "entry",
+                "type": "entry",
+                "resourceDirs": [
+                  "entry/src/main/resources"
+                ]
+              }
+            ]
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "local-dependency-inside-module/escape",
+          "intent": "invalid",
+          "files": {
+            "entry/oh-package.json5": "{\"name\":\"entry\",\"dependencies\":{\"lib\":\"file:../common\"}}",
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "facts": {
+            "current-module-build-profile": {
+              "published": "true"
+            }
+          },
+          "layout": {
+            "modules": [
+              {
+                "root": "entry",
+                "type": "entry",
+                "resourceDirs": [
+                  "entry/src/main/resources"
+                ]
+              }
+            ]
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "local-dependency-inside-module/dev-dependency",
+          "intent": "applicability",
+          "files": {
+            "entry/oh-package.json5": "{\"name\":\"entry\",\"devDependencies\":{\"lib\":\"file:../common\"}}",
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "facts": {
+            "current-module-build-profile": {
+              "published": "true"
+            }
+          },
+          "layout": {
+            "modules": [
+              {
+                "root": "entry",
+                "type": "entry",
+                "resourceDirs": [
+                  "entry/src/main/resources"
+                ]
+              }
+            ]
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "local-dependency-inside-module/check-disabled",
+          "intent": "applicability",
+          "files": {
+            "entry/oh-package.json5": "{\"name\":\"entry\",\"dependencies\":{\"lib\":\"file:../common\"}}",
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":false}}}"
+          },
+          "dialect": "json5",
+          "facts": {
+            "current-module-build-profile": {
+              "published": "true"
+            }
+          },
+          "layout": {
+            "modules": [
+              {
+                "root": "entry",
+                "type": "entry",
+                "resourceDirs": [
+                  "entry/src/main/resources"
+                ]
+              }
+            ]
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-customize-resource-path",
+      "family": "path",
+      "role": "module-build-profile",
+      "document": "entry/build-profile.json5",
+      "phase": "build",
+      "production": null,
+      "vendor": {
+        "driver": "validateTargetCustomizeResources",
+        "method": "ValidateUtil.validateTargetCustomizeResources",
+        "diagnostic": "INVALID_TARGETS_RESOURCE"
+      },
+      "cases": [
+        {
+          "id": "target-customize-resource-path/exists",
+          "intent": "valid",
+          "files": {
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}},\"targets\":[{\"name\":\"default\",\"resource\":{\"directories\":[\"./src/main/resources/base\"]}}]}",
+            "entry/src/main/resources/base/element/string.json": "{\"string\":[]}"
+          },
+          "dialect": "json5",
+          "layout": {
+            "modules": [
+              {
+                "root": "entry",
+                "type": "entry",
+                "resourceDirs": [
+                  "entry/src/main/resources"
+                ]
+              }
+            ]
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "target-customize-resource-path/missing",
+          "intent": "invalid",
+          "files": {
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}},\"targets\":[{\"name\":\"default\",\"resource\":{\"directories\":[\"./src/main/resources/gone\"]}}]}"
+          },
+          "dialect": "json5",
+          "layout": {
+            "modules": [
+              {
+                "root": "entry",
+                "type": "entry",
+                "resourceDirs": [
+                  "entry/src/main/resources"
+                ]
+              }
+            ]
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "target-customize-resource-path/trailing-space",
+          "intent": "invalid",
+          "files": {
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}},\"targets\":[{\"name\":\"default\",\"resource\":{\"directories\":[\"./src/main/resources/base \"]}}]}",
+            "entry/src/main/resources/base/element/string.json": "{\"string\":[]}"
+          },
+          "dialect": "json5",
+          "layout": {
+            "modules": [
+              {
+                "root": "entry",
+                "type": "entry",
+                "resourceDirs": [
+                  "entry/src/main/resources"
+                ]
+              }
+            ]
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "target-customize-resource-path/second-item",
+          "intent": "invalid",
+          "files": {
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}},\"targets\":[{\"name\":\"default\",\"resource\":{\"directories\":[\"./src/main/resources/base\",\"./src/main/resources/gone\"]}}]}",
+            "entry/src/main/resources/base/element/string.json": "{\"string\":[]}"
+          },
+          "dialect": "json5",
+          "layout": {
+            "modules": [
+              {
+                "root": "entry",
+                "type": "entry",
+                "resourceDirs": [
+                  "entry/src/main/resources"
+                ]
+              }
+            ]
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "target-customize-resource-path/two-present",
+          "intent": "boundary",
+          "files": {
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}},\"targets\":[{\"name\":\"default\",\"resource\":{\"directories\":[\"./src/main/resources/base\",\"./src/main/resources/base\"]}}]}",
+            "entry/src/main/resources/base/element/string.json": "{\"string\":[]}"
+          },
+          "dialect": "json5",
+          "layout": {
+            "modules": [
+              {
+                "root": "entry",
+                "type": "entry",
+                "resourceDirs": [
+                  "entry/src/main/resources"
+                ]
+              }
+            ]
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hybrid-device-types",
+      "family": "collection",
+      "role": "module-manifest",
+      "document": "entry/src/main/module.json5",
+      "phase": "build",
+      "production": "device-types-no-rich-lite-mix/1",
+      "vendor": {
+        "driver": "validateHybridDeviceTypes",
+        "method": "ValidateUtil.validateHybridDeviceTypes",
+        "diagnostic": "INCONSISTENT_DEVICE_TYPES"
+      },
+      "cases": [
+        {
+          "id": "hybrid-device-types/mixed",
+          "intent": "invalid",
+          "files": {
+            "entry/src/main/module.json5": "{\"module\":{\"name\":\"entry\",\"type\":\"entry\",\"deviceTypes\":[\"phone\",\"lite Wearable\"]}}",
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js",
+              "method": "validate-util",
+              "version": "26.0.0.851",
+              "sha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b"
+            },
+            "classification": {
+              "device-types.rich": [
+                "phone",
+                "tablet"
+              ],
+              "device-types.lite": [
+                "lite Wearable",
+                "router"
+              ]
+            }
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "hybrid-device-types/rich",
+          "intent": "valid",
+          "files": {
+            "entry/src/main/module.json5": "{\"module\":{\"name\":\"entry\",\"type\":\"entry\",\"deviceTypes\":[\"phone\",\"tablet\"]}}",
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js",
+              "method": "validate-util",
+              "version": "26.0.0.851",
+              "sha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b"
+            },
+            "classification": {
+              "device-types.rich": [
+                "phone",
+                "tablet"
+              ],
+              "device-types.lite": [
+                "lite Wearable",
+                "router"
+              ]
+            }
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "hybrid-device-types/lite",
+          "intent": "valid",
+          "files": {
+            "entry/src/main/module.json5": "{\"module\":{\"name\":\"entry\",\"type\":\"entry\",\"deviceTypes\":[\"lite Wearable\"]}}",
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js",
+              "method": "validate-util",
+              "version": "26.0.0.851",
+              "sha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b"
+            },
+            "classification": {
+              "device-types.rich": [
+                "phone",
+                "tablet"
+              ],
+              "device-types.lite": [
+                "lite Wearable",
+                "router"
+              ]
+            }
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "hybrid-device-types/empty",
+          "intent": "boundary",
+          "files": {
+            "entry/src/main/module.json5": "{\"module\":{\"name\":\"entry\",\"type\":\"entry\",\"deviceTypes\":[]}}",
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js",
+              "method": "validate-util",
+              "version": "26.0.0.851",
+              "sha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b"
+            },
+            "classification": {
+              "device-types.rich": [
+                "phone",
+                "tablet"
+              ],
+              "device-types.lite": [
+                "lite Wearable",
+                "router"
+              ]
+            }
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mini-system-device-types-unequal",
+      "family": "collection",
+      "role": "module-manifest",
+      "document": "entry/src/main/module.json5",
+      "phase": "build",
+      "production": "device-types-lite-at-most-one/1",
+      "vendor": {
+        "driver": "validateHybridDeviceTypes",
+        "method": "ValidateUtil.validateHybridDeviceTypes",
+        "diagnostic": "UNEQUAL_MINI_SYSTEM_DEVICE_TYPES"
+      },
+      "cases": [
+        {
+          "id": "mini-system-device-types-unequal/two-lite",
+          "intent": "invalid",
+          "files": {
+            "entry/src/main/module.json5": "{\"module\":{\"name\":\"entry\",\"type\":\"entry\",\"deviceTypes\":[\"lite Wearable\",\"router\"]}}",
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js",
+              "method": "validate-util",
+              "version": "26.0.0.851",
+              "sha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b"
+            },
+            "classification": {
+              "device-types.rich": [
+                "phone",
+                "tablet"
+              ],
+              "device-types.lite": [
+                "lite Wearable",
+                "router"
+              ]
+            }
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "mini-system-device-types-unequal/one-lite",
+          "intent": "valid",
+          "files": {
+            "entry/src/main/module.json5": "{\"module\":{\"name\":\"entry\",\"type\":\"entry\",\"deviceTypes\":[\"lite Wearable\"]}}",
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js",
+              "method": "validate-util",
+              "version": "26.0.0.851",
+              "sha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b"
+            },
+            "classification": {
+              "device-types.rich": [
+                "phone",
+                "tablet"
+              ],
+              "device-types.lite": [
+                "lite Wearable",
+                "router"
+              ]
+            }
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "mini-system-device-types-unequal/two-rich",
+          "intent": "valid",
+          "files": {
+            "entry/src/main/module.json5": "{\"module\":{\"name\":\"entry\",\"type\":\"entry\",\"deviceTypes\":[\"phone\",\"tablet\"]}}",
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js",
+              "method": "validate-util",
+              "version": "26.0.0.851",
+              "sha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b"
+            },
+            "classification": {
+              "device-types.rich": [
+                "phone",
+                "tablet"
+              ],
+              "device-types.lite": [
+                "lite Wearable",
+                "router"
+              ]
+            }
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "mini-system-device-types-unequal/empty",
+          "intent": "boundary",
+          "files": {
+            "entry/src/main/module.json5": "{\"module\":{\"name\":\"entry\",\"type\":\"entry\",\"deviceTypes\":[]}}",
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js",
+              "method": "validate-util",
+              "version": "26.0.0.851",
+              "sha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b"
+            },
+            "classification": {
+              "device-types.rich": [
+                "phone",
+                "tablet"
+              ],
+              "device-types.lite": [
+                "lite Wearable",
+                "router"
+              ]
+            }
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fa-lite-device-types",
+      "family": "collection",
+      "role": "fa-module-config",
+      "document": "entry/src/main/config.json",
+      "phase": "build",
+      "production": "fa-mode-rejects-lite-device-types/1",
+      "vendor": {
+        "driver": "validateFALiteDevice",
+        "method": "ValidateUtil.validateFALiteDevice",
+        "diagnostic": "FA_MINI_SYSTEM_DEVICE_TYPES"
+      },
+      "cases": [
+        {
+          "id": "fa-lite-device-types/fa-lite",
+          "intent": "invalid",
+          "files": {
+            "entry/build-profile.json5": "{\"apiType\":\"faMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}",
+            "entry/src/main/config.json": "{\"app\":{\"bundleName\":\"com.example.entry\",\"version\":{\"code\":1000000,\"name\":\"1.0.0\"}},\"deviceConfig\":{},\"module\":{\"name\":\"entry\",\"deviceType\":[\"lite Wearable\"],\"distro\":{\"moduleType\":\"entry\",\"deliveryWithInstall\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js",
+              "method": "validate-util",
+              "version": "26.0.0.851",
+              "sha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b"
+            },
+            "classification": {
+              "device-types.rich": [
+                "phone",
+                "tablet"
+              ],
+              "device-types.lite": [
+                "lite Wearable",
+                "router"
+              ]
+            }
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "fa-lite-device-types/fa-rich",
+          "intent": "valid",
+          "files": {
+            "entry/build-profile.json5": "{\"apiType\":\"faMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}",
+            "entry/src/main/config.json": "{\"app\":{\"bundleName\":\"com.example.entry\",\"version\":{\"code\":1000000,\"name\":\"1.0.0\"}},\"deviceConfig\":{},\"module\":{\"name\":\"entry\",\"deviceType\":[\"phone\"],\"distro\":{\"moduleType\":\"entry\",\"deliveryWithInstall\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js",
+              "method": "validate-util",
+              "version": "26.0.0.851",
+              "sha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b"
+            },
+            "classification": {
+              "device-types.rich": [
+                "phone",
+                "tablet"
+              ],
+              "device-types.lite": [
+                "lite Wearable",
+                "router"
+              ]
+            }
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "fa-lite-device-types/stage-not-applicable",
+          "intent": "applicability",
+          "files": {
+            "entry/build-profile.json5": "{\"apiType\":\"stageMode\",\"buildOption\":{\"strictMode\":{\"harLocalDependencyCheck\":true}}}",
+            "entry/src/main/config.json": "{\"app\":{\"bundleName\":\"com.example.entry\",\"version\":{\"code\":1000000,\"name\":\"1.0.0\"}},\"deviceConfig\":{},\"module\":{\"name\":\"entry\",\"deviceType\":[\"lite Wearable\"],\"distro\":{\"moduleType\":\"entry\",\"deliveryWithInstall\":true}}}"
+          },
+          "dialect": "json5",
+          "sdk": {
+            "component": "hms",
+            "apiLevel": 12,
+            "provenance": {
+              "file": "tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js",
+              "method": "validate-util",
+              "version": "26.0.0.851",
+              "sha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b"
+            },
+            "classification": {
+              "device-types.rich": [
+                "phone",
+                "tablet"
+              ],
+              "device-types.lite": [
+                "lite Wearable",
+                "router"
+              ]
+            }
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        }
+      ]
+    },
+    {
+      "id": "default-product-required",
+      "family": "standard-schema",
+      "role": "project-build-profile",
+      "document": "build-profile.json5",
+      "phase": "build",
+      "production": null,
+      "vendor": {
+        "driver": "validateContainsDefault",
+        "method": "ValidateUtil.validateContainsDefault",
+        "diagnostic": "NO_DEFAULT_PRODUCT"
+      },
+      "cases": [
+        {
+          "id": "default-product-required/empty",
+          "intent": "invalid",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[]}}"
+          },
+          "dialect": "json5"
+        },
+        {
+          "id": "default-product-required/no-default",
+          "intent": "invalid",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"other\"}]}}"
+          },
+          "dialect": "json5"
+        },
+        {
+          "id": "default-product-required/default",
+          "intent": "valid",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\"}]}}"
+          },
+          "dialect": "json5"
+        },
+        {
+          "id": "default-product-required/default-second",
+          "intent": "boundary",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"other\"},{\"name\":\"default\"}]}}"
+          },
+          "dialect": "json5"
+        }
+      ]
+    },
+    {
+      "id": "unique-module-and-product-names",
+      "family": "collection",
+      "role": "project-build-profile",
+      "document": "build-profile.json5",
+      "phase": "build",
+      "production": null,
+      "vendor": {
+        "driver": "validateDuplicatedName",
+        "method": "ValidateUtil.validateDuplicatedName",
+        "diagnostic": "UNEQUAL_NAMES"
+      },
+      "cases": [
+        {
+          "id": "unique-module-and-product-names/modules-case-insensitive",
+          "intent": "invalid",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\"}]},\"modules\":[{\"name\":\"Entry\",\"srcPath\":\"./entry\"},{\"name\":\"entry\",\"srcPath\":\"./entry2\"}]}"
+          },
+          "dialect": "json5"
+        },
+        {
+          "id": "unique-module-and-product-names/unique",
+          "intent": "valid",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\"}]},\"modules\":[{\"name\":\"entry\",\"srcPath\":\"./entry\"}]}"
+          },
+          "dialect": "json5"
+        },
+        {
+          "id": "unique-module-and-product-names/products-exact",
+          "intent": "invalid",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\"},{\"name\":\"default\"}]},\"modules\":[{\"name\":\"entry\",\"srcPath\":\"./entry\"}]}"
+          },
+          "dialect": "json5"
+        },
+        {
+          "id": "unique-module-and-product-names/product-case-is-not-a-duplicate",
+          "intent": "boundary",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\"},{\"name\":\"Default\"}]},\"modules\":[{\"name\":\"entry\",\"srcPath\":\"./entry\"}]}"
+          },
+          "dialect": "json5"
+        },
+        {
+          "id": "unique-module-and-product-names/both",
+          "intent": "invalid",
+          "files": {
+            "build-profile.json5": "{\"app\":{\"products\":[{\"name\":\"default\"},{\"name\":\"default\"}]},\"modules\":[{\"name\":\"entry\",\"srcPath\":\"./entry\"},{\"name\":\"ENTRY\",\"srcPath\":\"./entry2\"}]}"
+          },
+          "dialect": "json5"
+        }
+      ]
+    },
+    {
+      "id": "single-default-card",
+      "family": "collection",
+      "role": "form-config",
+      "document": "entry/src/main/resources/base/profile/form_config.json",
+      "phase": "build",
+      "production": null,
+      "vendor": {
+        "driver": "isDefaultCheck",
+        "method": "ValidateUtil.isDefaultCheck",
+        "diagnostic": "ONLY_DEFAULT_CARD"
+      },
+      "cases": [
+        {
+          "id": "single-default-card/two-forms",
+          "intent": "invalid",
+          "files": {
+            "entry/src/main/resources/base/profile/form_config.json": "{\"forms\":[{\"name\":\"a\",\"isDefault\":true},{\"name\":\"b\",\"isDefault\":true}]}"
+          },
+          "dialect": "json5",
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "single-default-card/one-form",
+          "intent": "valid",
+          "files": {
+            "entry/src/main/resources/base/profile/form_config.json": "{\"forms\":[{\"name\":\"a\",\"isDefault\":true},{\"name\":\"b\"}]}"
+          },
+          "dialect": "json5",
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "single-default-card/none",
+          "intent": "boundary",
+          "files": {
+            "entry/src/main/resources/base/profile/form_config.json": "{\"forms\":[{\"name\":\"a\",\"isDefault\":false},{\"name\":\"b\"}]}"
+          },
+          "dialect": "json5",
+          "vendorArgs": {
+            "module": "entry"
+          }
+        }
+      ]
+    },
+    {
+      "id": "update-enabled-fields",
+      "family": "standard-schema",
+      "role": "form-config",
+      "document": "entry/src/main/resources/base/profile/form_config.json",
+      "phase": "build",
+      "production": null,
+      "vendor": {
+        "driver": "checkUpdateEnable",
+        "method": "ValidateUtil.checkUpdateEnable",
+        "diagnostic": "WHEN_UPDATEENABLED_EXISTS_UPDATEDURATION_AND_SCHEDULEUPDATETIME_ARE_NOT_EMPTY"
+      },
+      "cases": [
+        {
+          "id": "update-enabled-fields/missing-both",
+          "intent": "invalid",
+          "files": {
+            "entry/src/main/resources/base/profile/form_config.json": "{\"forms\":[{\"name\":\"card\",\"updateEnabled\":true}]}"
+          },
+          "dialect": "json5"
+        },
+        {
+          "id": "update-enabled-fields/scheduled",
+          "intent": "valid",
+          "files": {
+            "entry/src/main/resources/base/profile/form_config.json": "{\"forms\":[{\"name\":\"card\",\"updateEnabled\":true,\"scheduledUpdateTime\":\"10:00\"}]}"
+          },
+          "dialect": "json5"
+        },
+        {
+          "id": "update-enabled-fields/duration",
+          "intent": "valid",
+          "files": {
+            "entry/src/main/resources/base/profile/form_config.json": "{\"forms\":[{\"name\":\"card\",\"updateEnabled\":true,\"updateDuration\":1}]}"
+          },
+          "dialect": "json5"
+        },
+        {
+          "id": "update-enabled-fields/disabled-not-applicable",
+          "intent": "applicability",
+          "files": {
+            "entry/src/main/resources/base/profile/form_config.json": "{\"forms\":[{\"name\":\"card\",\"updateEnabled\":false}]}"
+          },
+          "dialect": "json5"
+        }
+      ]
+    },
+    {
+      "id": "startup-src-entry-absolute",
+      "family": "path",
+      "role": "profile-payload",
+      "document": "entry/src/main/resources/base/profile/startup.json",
+      "phase": "build",
+      "production": null,
+      "vendor": {
+        "driver": "checkStartupPath",
+        "method": "ProcessStartupConfig.checkStartupPath",
+        "diagnostic": "STARTUP_SRCENTRY_IS_ABSOLUTE"
+      },
+      "cases": [
+        {
+          "id": "startup-src-entry-absolute/absolute",
+          "intent": "invalid",
+          "files": {
+            "entry/src/main/resources/base/profile/startup.json": "{\"startupTasks\":[{\"name\":\"a\",\"srcEntry\":\"/abs/task.ets\"}]}",
+            "entry/src/main/ets/task.ets": "x"
+          },
+          "dialect": "json5",
+          "layout": {
+            "modules": [
+              {
+                "root": "entry",
+                "type": "entry",
+                "resourceDirs": [
+                  "entry/src/main/resources"
+                ]
+              }
+            ],
+            "startupProfiles": [
+              "entry/src/main/resources/base/profile/startup.json"
+            ]
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "startup-src-entry-absolute/relative",
+          "intent": "valid",
+          "files": {
+            "entry/src/main/resources/base/profile/startup.json": "{\"startupTasks\":[{\"name\":\"a\",\"srcEntry\":\"ets/task.ets\"}]}",
+            "entry/src/main/ets/task.ets": "x"
+          },
+          "dialect": "json5",
+          "layout": {
+            "modules": [
+              {
+                "root": "entry",
+                "type": "entry",
+                "resourceDirs": [
+                  "entry/src/main/resources"
+                ]
+              }
+            ],
+            "startupProfiles": [
+              "entry/src/main/resources/base/profile/startup.json"
+            ]
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "startup-src-entry-absolute/config-entry",
+          "intent": "invalid",
+          "files": {
+            "entry/src/main/resources/base/profile/startup.json": "{\"configEntry\":\"/abs/config.ets\"}",
+            "entry/src/main/ets/task.ets": "x"
+          },
+          "dialect": "json5",
+          "layout": {
+            "modules": [
+              {
+                "root": "entry",
+                "type": "entry",
+                "resourceDirs": [
+                  "entry/src/main/resources"
+                ]
+              }
+            ],
+            "startupProfiles": [
+              "entry/src/main/resources/base/profile/startup.json"
+            ]
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "startup-src-entry-absolute/relative-config-entry",
+          "intent": "boundary",
+          "files": {
+            "entry/src/main/resources/base/profile/startup.json": "{\"configEntry\":\"./ets/task.ets\"}",
+            "entry/src/main/ets/task.ets": "x"
+          },
+          "dialect": "json5",
+          "layout": {
+            "modules": [
+              {
+                "root": "entry",
+                "type": "entry",
+                "resourceDirs": [
+                  "entry/src/main/resources"
+                ]
+              }
+            ],
+            "startupProfiles": [
+              "entry/src/main/resources/base/profile/startup.json"
+            ]
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        }
+      ]
+    },
+    {
+      "id": "startup-src-entry-suffix",
+      "family": "path",
+      "role": "profile-payload",
+      "document": "entry/src/main/resources/base/profile/startup.json",
+      "phase": "build",
+      "production": null,
+      "vendor": {
+        "driver": "checkStartupPath",
+        "method": "ProcessStartupConfig.checkStartupPath",
+        "diagnostic": "STARTUP_SRCENTRY_SUFFIX"
+      },
+      "cases": [
+        {
+          "id": "startup-src-entry-suffix/ets",
+          "intent": "valid",
+          "files": {
+            "entry/src/main/resources/base/profile/startup.json": "{\"startupTasks\":[{\"name\":\"a\",\"srcEntry\":\"ets/task.ets\"}]}",
+            "entry/src/main/ets/task.ets": "x"
+          },
+          "dialect": "json5",
+          "layout": {
+            "modules": [
+              {
+                "root": "entry",
+                "type": "entry",
+                "resourceDirs": [
+                  "entry/src/main/resources"
+                ]
+              }
+            ],
+            "startupProfiles": [
+              "entry/src/main/resources/base/profile/startup.json"
+            ]
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "startup-src-entry-suffix/json",
+          "intent": "invalid",
+          "files": {
+            "entry/src/main/resources/base/profile/startup.json": "{\"startupTasks\":[{\"name\":\"a\",\"srcEntry\":\"ets/task.json\"}]}",
+            "entry/src/main/ets/task.ets": "x"
+          },
+          "dialect": "json5",
+          "layout": {
+            "modules": [
+              {
+                "root": "entry",
+                "type": "entry",
+                "resourceDirs": [
+                  "entry/src/main/resources"
+                ]
+              }
+            ],
+            "startupProfiles": [
+              "entry/src/main/resources/base/profile/startup.json"
+            ]
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "startup-src-entry-suffix/no-extension",
+          "intent": "invalid",
+          "files": {
+            "entry/src/main/resources/base/profile/startup.json": "{\"startupTasks\":[{\"name\":\"a\",\"srcEntry\":\"ets/task\"}]}",
+            "entry/src/main/ets/task.ets": "x"
+          },
+          "dialect": "json5",
+          "layout": {
+            "modules": [
+              {
+                "root": "entry",
+                "type": "entry",
+                "resourceDirs": [
+                  "entry/src/main/resources"
+                ]
+              }
+            ],
+            "startupProfiles": [
+              "entry/src/main/resources/base/profile/startup.json"
+            ]
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "startup-src-entry-suffix/uppercase",
+          "intent": "invalid",
+          "files": {
+            "entry/src/main/resources/base/profile/startup.json": "{\"startupTasks\":[{\"name\":\"a\",\"srcEntry\":\"ets/task.ETS\"}]}",
+            "entry/src/main/ets/task.ets": "x"
+          },
+          "dialect": "json5",
+          "layout": {
+            "modules": [
+              {
+                "root": "entry",
+                "type": "entry",
+                "resourceDirs": [
+                  "entry/src/main/resources"
+                ]
+              }
+            ],
+            "startupProfiles": [
+              "entry/src/main/resources/base/profile/startup.json"
+            ]
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "startup-src-entry-suffix/ts",
+          "intent": "boundary",
+          "files": {
+            "entry/src/main/resources/base/profile/startup.json": "{\"startupTasks\":[{\"name\":\"a\",\"srcEntry\":\"ets/task.ts\"}]}",
+            "entry/src/main/ets/task.ets": "x",
+            "entry/src/main/ets/task.ts": "x"
+          },
+          "dialect": "json5",
+          "layout": {
+            "modules": [
+              {
+                "root": "entry",
+                "type": "entry",
+                "resourceDirs": [
+                  "entry/src/main/resources"
+                ]
+              }
+            ],
+            "startupProfiles": [
+              "entry/src/main/resources/base/profile/startup.json"
+            ]
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        }
+      ]
+    },
+    {
+      "id": "startup-src-entry-inside-module",
+      "family": "path",
+      "role": "profile-payload",
+      "document": "entry/src/main/resources/base/profile/startup.json",
+      "phase": "build",
+      "production": null,
+      "vendor": {
+        "driver": "checkStartupPath",
+        "method": "ProcessStartupConfig.checkStartupPath",
+        "diagnostic": "STARTUP_SRCENTRY_MODULE_FILE"
+      },
+      "cases": [
+        {
+          "id": "startup-src-entry-inside-module/outside",
+          "intent": "invalid",
+          "files": {
+            "entry/src/main/resources/base/profile/startup.json": "{\"startupTasks\":[{\"name\":\"a\",\"srcEntry\":\"../../../other/task.ets\"}]}",
+            "entry/src/main/ets/task.ets": "x",
+            "other/task.ets": "x"
+          },
+          "dialect": "json5",
+          "layout": {
+            "modules": [
+              {
+                "root": "entry",
+                "type": "entry",
+                "resourceDirs": [
+                  "entry/src/main/resources"
+                ]
+              }
+            ],
+            "startupProfiles": [
+              "entry/src/main/resources/base/profile/startup.json"
+            ]
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "startup-src-entry-inside-module/inside",
+          "intent": "valid",
+          "files": {
+            "entry/src/main/resources/base/profile/startup.json": "{\"startupTasks\":[{\"name\":\"a\",\"srcEntry\":\"ets/task.ets\"}]}",
+            "entry/src/main/ets/task.ets": "x"
+          },
+          "dialect": "json5",
+          "layout": {
+            "modules": [
+              {
+                "root": "entry",
+                "type": "entry",
+                "resourceDirs": [
+                  "entry/src/main/resources"
+                ]
+              }
+            ],
+            "startupProfiles": [
+              "entry/src/main/resources/base/profile/startup.json"
+            ]
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "startup-src-entry-inside-module/prefix-sibling",
+          "intent": "boundary",
+          "files": {
+            "entry/src/main/resources/base/profile/startup.json": "{\"startupTasks\":[{\"name\":\"a\",\"srcEntry\":\"../../../entry2/task.ets\"}]}",
+            "entry/src/main/ets/task.ets": "x",
+            "entry2/task.ets": "x"
+          },
+          "dialect": "json5",
+          "layout": {
+            "modules": [
+              {
+                "root": "entry",
+                "type": "entry",
+                "resourceDirs": [
+                  "entry/src/main/resources"
+                ]
+              }
+            ],
+            "startupProfiles": [
+              "entry/src/main/resources/base/profile/startup.json"
+            ]
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        }
+      ]
+    },
+    {
+      "id": "startup-src-entry-exists",
+      "family": "path",
+      "role": "profile-payload",
+      "document": "entry/src/main/resources/base/profile/startup.json",
+      "phase": "build",
+      "production": null,
+      "vendor": {
+        "driver": "checkStartupPath",
+        "method": "ProcessStartupConfig.checkStartupPath",
+        "diagnostic": "STARTUP_SRCENTRY_FILE_EXIST"
+      },
+      "cases": [
+        {
+          "id": "startup-src-entry-exists/present",
+          "intent": "valid",
+          "files": {
+            "entry/src/main/resources/base/profile/startup.json": "{\"startupTasks\":[{\"name\":\"a\",\"srcEntry\":\"ets/task.ets\"}]}",
+            "entry/src/main/ets/task.ets": "x"
+          },
+          "dialect": "json5",
+          "layout": {
+            "modules": [
+              {
+                "root": "entry",
+                "type": "entry",
+                "resourceDirs": [
+                  "entry/src/main/resources"
+                ]
+              }
+            ],
+            "startupProfiles": [
+              "entry/src/main/resources/base/profile/startup.json"
+            ]
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "startup-src-entry-exists/missing",
+          "intent": "invalid",
+          "files": {
+            "entry/src/main/resources/base/profile/startup.json": "{\"startupTasks\":[{\"name\":\"a\",\"srcEntry\":\"ets/gone.ets\"}]}",
+            "entry/src/main/ets/task.ets": "x"
+          },
+          "dialect": "json5",
+          "layout": {
+            "modules": [
+              {
+                "root": "entry",
+                "type": "entry",
+                "resourceDirs": [
+                  "entry/src/main/resources"
+                ]
+              }
+            ],
+            "startupProfiles": [
+              "entry/src/main/resources/base/profile/startup.json"
+            ]
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "startup-src-entry-exists/directory",
+          "intent": "boundary",
+          "files": {
+            "entry/src/main/resources/base/profile/startup.json": "{\"startupTasks\":[{\"name\":\"a\",\"srcEntry\":\"ets/task.ets\"}]}",
+            "entry/src/main/ets/task.ets/keep.txt": "x"
+          },
+          "dialect": "json5",
+          "layout": {
+            "modules": [
+              {
+                "root": "entry",
+                "type": "entry",
+                "resourceDirs": [
+                  "entry/src/main/resources"
+                ]
+              }
+            ],
+            "startupProfiles": [
+              "entry/src/main/resources/base/profile/startup.json"
+            ]
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        }
+      ]
+    },
+    {
+      "id": "startup-profile-file-exists",
+      "family": "path",
+      "role": "module-manifest",
+      "document": "entry/src/main/module.json5",
+      "phase": "startup",
+      "production": null,
+      "vendor": {
+        "driver": "checkResReferenceConfig",
+        "method": "ProcessStartupConfig.checkResReferenceConfig",
+        "diagnostic": "STARTUP_CONFIG_FILE_NOT_EXIST"
+      },
+      "cases": [
+        {
+          "id": "startup-profile-file-exists/present",
+          "intent": "valid",
+          "files": {
+            "entry/src/main/module.json5": "{\"module\":{\"name\":\"entry\",\"type\":\"entry\",\"appStartup\":\"$profile:startup\"}}",
+            "entry/src/main/resources/base/profile/startup.json": "{\"startupTasks\":[]}"
+          },
+          "dialect": "json5",
+          "layout": {
+            "modules": [
+              {
+                "root": "entry",
+                "type": "entry",
+                "resourceDirs": [
+                  "entry/src/main/resources"
+                ]
+              }
+            ],
+            "startupProfiles": [
+              "entry/src/main/resources/base/profile/startup.json"
+            ]
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "startup-profile-file-exists/missing",
+          "intent": "invalid",
+          "files": {
+            "entry/src/main/module.json5": "{\"module\":{\"name\":\"entry\",\"type\":\"entry\",\"appStartup\":\"$profile:gone\"}}"
+          },
+          "dialect": "json5",
+          "layout": {
+            "modules": [
+              {
+                "root": "entry",
+                "type": "entry",
+                "resourceDirs": [
+                  "entry/src/main/resources"
+                ]
+              }
+            ],
+            "startupProfiles": [
+              "entry/src/main/resources/base/profile/startup.json"
+            ]
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        },
+        {
+          "id": "startup-profile-file-exists/not-a-profile",
+          "intent": "applicability",
+          "files": {
+            "entry/src/main/module.json5": "{\"module\":{\"name\":\"entry\",\"type\":\"entry\",\"appStartup\":\"startup\"}}"
+          },
+          "dialect": "json5",
+          "layout": {
+            "modules": [
+              {
+                "root": "entry",
+                "type": "entry",
+                "resourceDirs": [
+                  "entry/src/main/resources"
+                ]
+              }
+            ],
+            "startupProfiles": [
+              "entry/src/main/resources/base/profile/startup.json"
+            ]
+          },
+          "vendorArgs": {
+            "module": "entry"
+          }
+        }
+      ]
+    }
+  ]
+}

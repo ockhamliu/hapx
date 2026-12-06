@@ -1,0 +1,407 @@
+{
+  "fixture": "completion-disjoint-labels",
+  "caseId": "3aa7ff51cf236550",
+  "method": "textDocument/completion",
+  "file": "entry/src/main/ets/view/DemoComponent.ets",
+  "projectRoot": "/workspace/project",
+  "params": {
+    "context": {
+      "triggerKind": 1
+    },
+    "position": {
+      "character": 1,
+      "line": 26
+    },
+    "textDocument": {
+      "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+    }
+  },
+  "encoding": "utf-16",
+  "officialEncoding": "utf-16",
+  "native": {
+    "isIncomplete": true,
+    "items": [
+      {
+        "detail": "const Preview: ClassDecorator & ((value: PreviewParams) => ClassDecorator)",
+        "kind": 21,
+        "label": "Preview"
+      },
+      {
+        "detail": "enum PreviewScaleMode",
+        "kind": 13,
+        "label": "PreviewScaleMode"
+      },
+      {
+        "detail": "enum DragPreviewMode",
+        "kind": 13,
+        "label": "DragPreviewMode"
+      },
+      {
+        "detail": "enum MenuPreviewMode",
+        "kind": 13,
+        "label": "MenuPreviewMode"
+      },
+      {
+        "additionalTextEdits": [
+          {
+            "newText": "import { previewPhoto } from '../../../../../features/sampleFeatureG/src/main/ets/shoot/utils/SampleCamera';\n",
+            "range": {
+              "end": {
+                "character": 0,
+                "line": 20
+              },
+              "start": {
+                "character": 0,
+                "line": 20
+              }
+            }
+          }
+        ],
+        "data": {
+          "config": "99353c0cd723f47145b37e886e5728d93c93e93bacea960c57db881dc93cdc4f",
+          "declaration": {
+            "end": 7270,
+            "path": "/workspace/project/features/sampleFeatureG/src/main/ets/shoot/utils/SampleCamera.ets",
+            "start": 7258
+          },
+          "exported": "previewPhoto",
+          "form": "named",
+          "local": "previewPhoto",
+          "module": "entry",
+          "origin": "import",
+          "schema": "arkts-lsp/completion-item",
+          "specifier": "../../../../../features/sampleFeatureG/src/main/ets/shoot/utils/SampleCamera",
+          "target": "/workspace/project/features/sampleFeatureG/src/main/ets/shoot/utils/SampleCamera.ets",
+          "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets",
+          "version": 3
+        },
+        "detail": "export function previewPhoto(context: Context): void",
+        "documentation": "from '../../../../../features/sampleFeatureG/src/main/ets/shoot/utils/SampleCamera'",
+        "filterText": "previewPhoto",
+        "kind": 3,
+        "label": "previewPhoto",
+        "labelDetails": {
+          "description": "from '../../../../../features/sampleFeatureG/src/main/ets/shoot/utils/SampleCamera'"
+        },
+        "sortText": "02previewphoto ../../../../../features/sampleFeatureG/src/main/ets/shoot/utils/SampleCamera",
+        "textEdit": {
+          "newText": "previewPhoto",
+          "range": {
+            "end": {
+              "character": 8,
+              "line": 21
+            },
+            "start": {
+              "character": 1,
+              "line": 21
+            }
+          }
+        }
+      },
+      {
+        "additionalTextEdits": [
+          {
+            "newText": "import { SampleOrderPreview } from '../../../../../features/sampleFeatureB/src/main/ets/order/pages/SampleOrderPreview';\n",
+            "range": {
+              "end": {
+                "character": 0,
+                "line": 20
+              },
+              "start": {
+                "character": 0,
+                "line": 20
+              }
+            }
+          }
+        ],
+        "data": {
+          "config": "99353c0cd723f47145b37e886e5728d93c93e93bacea960c57db881dc93cdc4f",
+          "declaration": {
+            "end": 1129,
+            "path": "/workspace/project/features/sampleFeatureB/src/main/ets/order/pages/SampleOrderPreview.ets",
+            "start": 1113
+          },
+          "exported": "SampleOrderPreview",
+          "form": "named",
+          "local": "SampleOrderPreview",
+          "module": "entry",
+          "origin": "import",
+          "schema": "arkts-lsp/completion-item",
+          "specifier": "../../../../../features/sampleFeatureB/src/main/ets/order/pages/SampleOrderPreview",
+          "target": "/workspace/project/features/sampleFeatureB/src/main/ets/order/pages/SampleOrderPreview.ets",
+          "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets",
+          "version": 3
+        },
+        "detail": "@Component export struct SampleOrderPreview",
+        "documentation": "from '../../../../../features/sampleFeatureB/src/main/ets/order/pages/SampleOrderPreview'",
+        "filterText": "SampleOrderPreview",
+        "kind": 22,
+        "label": "SampleOrderPreview",
+        "labelDetails": {
+          "description": "from '../../../../../features/sampleFeatureB/src/main/ets/order/pages/SampleOrderPreview'"
+        },
+        "sortText": "02pageorderpreview ../../../../../features/sampleFeatureB/src/main/ets/order/pages/SampleOrderPreview",
+        "textEdit": {
+          "newText": "SampleOrderPreview",
+          "range": {
+            "end": {
+              "character": 8,
+              "line": 21
+            },
+            "start": {
+              "character": 1,
+              "line": 21
+            }
+          }
+        }
+      },
+      {
+        "additionalTextEdits": [
+          {
+            "newText": "import { SampleOrderPreviewBuilder } from '../../../../../features/sampleFeatureB/src/main/ets/order/pages/SampleOrderPreview';\n",
+            "range": {
+              "end": {
+                "character": 0,
+                "line": 20
+              },
+              "start": {
+                "character": 0,
+                "line": 20
+              }
+            }
+          }
+        ],
+        "data": {
+          "config": "99353c0cd723f47145b37e886e5728d93c93e93bacea960c57db881dc93cdc4f",
+          "declaration": {
+            "end": 1058,
+            "path": "/workspace/project/features/sampleFeatureB/src/main/ets/order/pages/SampleOrderPreview.ets",
+            "start": 1035
+          },
+          "exported": "SampleOrderPreviewBuilder",
+          "form": "named",
+          "local": "SampleOrderPreviewBuilder",
+          "module": "entry",
+          "origin": "import",
+          "schema": "arkts-lsp/completion-item",
+          "specifier": "../../../../../features/sampleFeatureB/src/main/ets/order/pages/SampleOrderPreview",
+          "target": "/workspace/project/features/sampleFeatureB/src/main/ets/order/pages/SampleOrderPreview.ets",
+          "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets",
+          "version": 3
+        },
+        "detail": "@Builder export function SampleOrderPreviewBuilder()",
+        "documentation": "from '../../../../../features/sampleFeatureB/src/main/ets/order/pages/SampleOrderPreview'",
+        "filterText": "SampleOrderPreviewBuilder",
+        "kind": 3,
+        "label": "SampleOrderPreviewBuilder",
+        "labelDetails": {
+          "description": "from '../../../../../features/sampleFeatureB/src/main/ets/order/pages/SampleOrderPreview'"
+        },
+        "sortText": "02pageorderpreviewbuilder ../../../../../features/sampleFeatureB/src/main/ets/order/pages/SampleOrderPreview",
+        "textEdit": {
+          "newText": "SampleOrderPreviewBuilder",
+          "range": {
+            "end": {
+              "character": 8,
+              "line": 21
+            },
+            "start": {
+              "character": 1,
+              "line": 21
+            }
+          }
+        }
+      },
+      {
+        "additionalTextEdits": [
+          {
+            "newText": "import { filePreview } from '@kit.PreviewKit';\n",
+            "range": {
+              "end": {
+                "character": 0,
+                "line": 20
+              },
+              "start": {
+                "character": 0,
+                "line": 20
+              }
+            }
+          }
+        ],
+        "data": {
+          "config": "99353c0cd723f47145b37e886e5728d93c93e93bacea960c57db881dc93cdc4f",
+          "declaration": {
+            "end": 1951,
+            "path": "/toolchain/hapx/ide/sdk/default/hms/ets/api/@hms.filemanagement.filepreview.d.ts",
+            "start": 1940
+          },
+          "exported": "filePreview",
+          "form": "named",
+          "local": "filePreview",
+          "module": "entry",
+          "origin": "import",
+          "schema": "arkts-lsp/completion-item",
+          "specifier": "@kit.PreviewKit",
+          "target": "/toolchain/hapx/ide/sdk/default/hms/ets/kits/@kit.PreviewKit.d.ts",
+          "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets",
+          "version": 3
+        },
+        "detail": "declare namespace filePreview",
+        "documentation": "from '@kit.PreviewKit'",
+        "filterText": "filePreview",
+        "kind": 9,
+        "label": "filePreview",
+        "labelDetails": {
+          "description": "from '@kit.PreviewKit'"
+        },
+        "sortText": "05filepreview @kit.PreviewKit",
+        "textEdit": {
+          "newText": "filePreview",
+          "range": {
+            "end": {
+              "character": 8,
+              "line": 21
+            },
+            "start": {
+              "character": 1,
+              "line": 21
+            }
+          }
+        }
+      },
+      {
+        "additionalTextEdits": [
+          {
+            "newText": "import filePreview from '@hms.filemanagement.filepreview';\n",
+            "range": {
+              "end": {
+                "character": 0,
+                "line": 20
+              },
+              "start": {
+                "character": 0,
+                "line": 20
+              }
+            }
+          }
+        ],
+        "data": {
+          "config": "99353c0cd723f47145b37e886e5728d93c93e93bacea960c57db881dc93cdc4f",
+          "declaration": {
+            "end": 1951,
+            "path": "/toolchain/hapx/ide/sdk/default/hms/ets/api/@hms.filemanagement.filepreview.d.ts",
+            "start": 1940
+          },
+          "exported": "default",
+          "form": "default",
+          "local": "filePreview",
+          "module": "entry",
+          "origin": "import",
+          "schema": "arkts-lsp/completion-item",
+          "specifier": "@hms.filemanagement.filepreview",
+          "target": "/toolchain/hapx/ide/sdk/default/hms/ets/api/@hms.filemanagement.filepreview.d.ts",
+          "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets",
+          "version": 3
+        },
+        "detail": "declare namespace filePreview",
+        "documentation": "from '@hms.filemanagement.filepreview'",
+        "filterText": "filePreview",
+        "kind": 9,
+        "label": "filePreview",
+        "labelDetails": {
+          "description": "from '@hms.filemanagement.filepreview'"
+        },
+        "sortText": "06filepreview @hms.filemanagement.filepreview",
+        "textEdit": {
+          "newText": "filePreview",
+          "range": {
+            "end": {
+              "character": 8,
+              "line": 21
+            },
+            "start": {
+              "character": 1,
+              "line": 21
+            }
+          }
+        }
+      }
+    ]
+  },
+  "official": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "data": {
+          "decorator": true,
+          "languageId": "sample.apptool.ets",
+          "offset": 836,
+          "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+        },
+        "deprecated": false,
+        "insertText": "@ComponentV2",
+        "kind": 10,
+        "label": "@ComponentV2",
+        "priority": 0,
+        "sortText": "0"
+      },
+      {
+        "data": {
+          "decorator": true,
+          "languageId": "sample.apptool.ets",
+          "offset": 836,
+          "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+        },
+        "deprecated": false,
+        "insertText": "@Entry",
+        "kind": 10,
+        "label": "@Entry",
+        "priority": 0,
+        "sortText": "1"
+      },
+      {
+        "data": {
+          "decorator": true,
+          "languageId": "sample.apptool.ets",
+          "offset": 836,
+          "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+        },
+        "deprecated": false,
+        "insertText": "@CustomDialog",
+        "kind": 10,
+        "label": "@CustomDialog",
+        "priority": 0,
+        "sortText": "2"
+      },
+      {
+        "data": {
+          "decorator": true,
+          "languageId": "sample.apptool.ets",
+          "offset": 836,
+          "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+        },
+        "deprecated": false,
+        "insertText": "@Reusable",
+        "kind": 10,
+        "label": "@Reusable",
+        "priority": 0,
+        "sortText": "3"
+      },
+      {
+        "data": {
+          "decorator": true,
+          "languageId": "sample.apptool.ets",
+          "offset": 836,
+          "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+        },
+        "deprecated": false,
+        "insertText": "@ReusableV2",
+        "kind": 10,
+        "label": "@ReusableV2",
+        "priority": 0,
+        "sortText": "4"
+      }
+    ]
+  },
+  "documentFile": "documents/sample-component.ets"
+}

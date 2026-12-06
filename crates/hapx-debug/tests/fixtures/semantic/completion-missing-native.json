@@ -1,0 +1,91 @@
+{
+  "fixture": "completion-missing-native",
+  "caseId": "7b8350f4c050f28c",
+  "method": "textDocument/completion",
+  "file": "entry/src/main/ets/view/DemoComponent.ets",
+  "projectRoot": "/workspace/project",
+  "params": {
+    "context": {
+      "triggerKind": 1
+    },
+    "position": {
+      "character": 7,
+      "line": 65
+    },
+    "textDocument": {
+      "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+    }
+  },
+  "encoding": "utf-16",
+  "officialEncoding": "utf-16",
+  "native": {
+    "isIncomplete": false,
+    "items": []
+  },
+  "official": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "data": {
+          "declarations": [],
+          "isMemberCompletion": true,
+          "languageId": "sample.apptool.ets",
+          "name": "then",
+          "offset": 1855,
+          "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+        },
+        "insertText": "then()",
+        "kind": 2,
+        "label": "then<void, never>(onfulfilled?: ((value: void) => void | PromiseLike<void>) | null | undefined, onrejected?: ((reason: any) => PromiseLike<never>) | null | undefined): Promise<...>",
+        "priority": 0,
+        "sortText": "0"
+      },
+      {
+        "data": {
+          "declarations": [],
+          "isMemberCompletion": true,
+          "languageId": "sample.apptool.ets",
+          "name": "catch",
+          "offset": 1855,
+          "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+        },
+        "insertText": "catch()",
+        "kind": 2,
+        "label": "catch<TResult>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | null | undefined): Promise<void | TResult>",
+        "priority": 0,
+        "sortText": "1"
+      },
+      {
+        "data": {
+          "declarations": [],
+          "isMemberCompletion": true,
+          "languageId": "sample.apptool.ets",
+          "name": "finally",
+          "offset": 1855,
+          "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+        },
+        "insertText": "finally()",
+        "kind": 2,
+        "label": "finally(onfinally?: (() => void) | null | undefined): Promise<void>",
+        "priority": 0,
+        "sortText": "2"
+      },
+      {
+        "data": {
+          "declarations": [],
+          "isMemberCompletion": true,
+          "languageId": "sample.apptool.ets",
+          "name": "Symbol",
+          "offset": 1855,
+          "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+        },
+        "insertText": "Symbol",
+        "kind": 6,
+        "label": "Symbol\nvar Symbol: SymbolConstructor",
+        "priority": 0,
+        "sortText": "3"
+      }
+    ]
+  },
+  "documentFile": "documents/sample-component.ets"
+}

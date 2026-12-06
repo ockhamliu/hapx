@@ -1,0 +1,92 @@
+# Zed extension manifest for ArkTS (HarmonyOS `.ets`) support.
+#
+# The extension id, language name and settings keys are the future release
+# contract; do not fork a second "release" extension later. See README.md for
+# the integration contract.
+#
+# `zed_extension_api` 0.7.0 is the newest published version and the maximum a
+# Zed stable build accepts: Zed 1.21.0's `extension_host::wasm_host::wit`
+# caps Stable/Preview at `since_v0_6_0::MAX_VERSION = 0.7.0`, so this extension
+# emits `zed:api-version = (0, 7, 0)`. `schema_version = 1` is that release's
+# `CURRENT_SCHEMA_VERSION`. The grammar revision is pinned, not a branch; the
+# exact commit was checked out and compiled by this repository (see README).
+id = "arkts"
+name = "ArkTS"
+version = "0.0.1"
+schema_version = 1
+icon_themes = ["icon_themes/hapx-hmos.json"]
+description = "ArkTS and ArkUI support for HarmonyOS projects, powered by hapx (preview)."
+authors = ["Ockham Liu <ockhamliu@outlook.com>"]
+
+# The table key (`hapx`) is the language server id: it is what Zed passes to
+# `language_server_command`, what Rust matches on, and what users write as
+# `lsp.hapx` in settings.json. Zed 1.21.0's `LanguageServerManifestEntry` has no
+# display-name field, so none is set here.
+#
+# `ArkTS` must stay the language `.d.ts` resolves to
+# (`languages/arkts/config.toml`). An SDK declaration opened by following a
+# definition lives in an invisible single-file worktree, and Zed reuses an
+# existing server only when that server's registered language set contains the
+# buffer's language (`Project::reuse_existing_language_server`). A separate
+# "ArkTS Declaration" language would not be in the visible project worktree's
+# set while only `.ets` buffers are open, so Zed would start a second `hapx`
+# rooted in the SDK directory, which cannot discover a HarmonyOS project. See
+# the README's `.d.ts` section.
+#
+# Three languages are served, and each choice is a measured fact about Zed
+# 1.21.0 rather than a guess (the strings below were read out of the shipped
+# `Zed.app/Contents/MacOS/zed` binary):
+#
+# * `ArkTS` — this extension's own language (`languages/arkts/config.toml`),
+#   LSP `languageId: "ets"`, which is what HarmonyOS tooling expects. The server
+#   resolves the path's `.d.ts` declaration and this identifier together
+#   (`LanguageKind::from_language_id`), so SDK declarations are parsed as
+#   declarations rather than as project ArkTS.
+# * `JSON5` — **Zed 1.21.0 has no JSON5 language** (its built-ins are `JSON`
+#   and `JSONC`), so every `build-profile.json5` / `oh-package.json5` /
+#   `module.json5` / `app.json5` would be unlabeled and get no language server.
+#   `languages/json5/config.toml` owns the declaration and the `JSONC`-exclusion
+#   rationale; LSP `languageId: "json5"`.
+# * `JSON` — the built-in language, so that a project's `.json` resource
+#   documents (`element/*.json`, `profile/*.json`) are served too.
+#
+# `JSONC` is deliberately **not** served: Zed already owns that
+# suffix through its built-in language, and binding hapx there would make two
+# servers answer for one buffer for no gain. The full rationale lives in
+# `languages/json5/config.toml`.
+#
+# Attaching to the built-in `JSON` language means Zed starts its bundled
+# `vscode-json-language-server` **and** hapx for the same `.json` buffer. That
+# is the documented dual-server policy: hapx's answers are additive, its
+# diagnostics carry `source = "schema" | "resource"` so they are attributable,
+# and either server can be turned off per language in settings. See README.md.
+#
+# Formatting follows the same split. hapx advertises
+# `documentFormattingProvider`/`documentRangeFormattingProvider` because the
+# shared / backends implement them. `ArkTS` and `JSON5` have hapx as
+# their only formatter; for the built-in `JSON` language the bundled
+# `vscode-json-language-server` remains the default formatter owner, and hapx's
+# additive answer is used only when the buffer selects it. Neither server reads
+# a style file, and both are snapshot-only.
+[language_servers.hapx]
+languages = ["ArkTS", "JSON5", "JSON"]
+language_ids = { ArkTS = "ets", JSON5 = "json5", JSON = "json" }
+
+# ArkTS grammar. `harmony-contrib/tree-sitter-arkts` is a pinned, MIT-licensed
+# ArkTS grammar that parses `struct`, ArkUI component blocks and decorators; the
+# upstream TypeScript grammar has no `struct` node and produces ERROR nodes for
+# every ArkTS `struct` declaration, so it cannot provide the ArkTS/ArkUI
+# coloring this preview promises. See the README for provenance and boundaries.
+[grammars.arkts]
+repository = "https://github.com/harmony-contrib/tree-sitter-arkts.git"
+rev = "9a97c1e6ac93bc07732c15050a0e560bc63c8d78"
+
+# JSON5 grammar. `Joakker/tree-sitter-json5` is MIT-licensed and pins its
+# generated C parser: the tree carries `src/parser.c`, `src/grammar.json`,
+# `src/node-types.json` and `src/tree_sitter/`, with **no** external scanner, so
+# Zed's wasi-sdk build needs nothing beyond a C compiler. `LANGUAGE_VERSION` is
+# 15, the ABI Zed 1.21.0's tree-sitter accepts. The revision is a commit, not a
+# branch: the pin cannot move under the extension.
+[grammars.json5]
+repository = "https://github.com/Joakker/tree-sitter-json5.git"
+rev = "248b8564567087d7866be76569b182f6dd7e14e9"

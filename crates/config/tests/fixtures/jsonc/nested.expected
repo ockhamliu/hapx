@@ -1,0 +1,18 @@
+{
+  "targets": [
+    {
+      "name": "default",
+      "sources": [
+        "src/main/ets"
+      ]
+    },
+    {
+      "name": "ohosTest",
+      "sources": [
+        "src/test/ets"
+      ]
+    }
+  ],
+  "empty": {},
+  "none": []
+}

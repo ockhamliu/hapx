@@ -1,0 +1,3 @@
+<root xmlns:h="http://example.com/h">
+    <h:item h:attr="v">text</h:item>
+</root>

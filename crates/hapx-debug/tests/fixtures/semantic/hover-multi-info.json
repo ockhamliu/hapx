@@ -1,0 +1,50 @@
+{
+  "fixture": "hover-multi-info",
+  "caseId": "f999d25b48790a12",
+  "method": "textDocument/hover",
+  "file": "entry/src/main/ets/view/DemoComponent.ets",
+  "projectRoot": "/workspace/project",
+  "params": {
+    "position": {
+      "character": 4,
+      "line": 100
+    },
+    "textDocument": {
+      "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+    }
+  },
+  "encoding": "utf-16",
+  "officialEncoding": "utf-16",
+  "native": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```ets\nconst SampleContainer: SampleContainerInterface\nconst SampleContainer: SampleContainerInterface\n() => SampleContainerAttribute (+1 overload)\n```\n\nSample container documentation, primary.\n\n@since 1\n\nSample container documentation, secondary.\n\n@since 1\n\ndeclared at line 42, character 14 in sample.d.ts"
+    },
+    "range": {
+      "end": {
+        "character": 14,
+        "line": 100
+      },
+      "start": {
+        "character": 4,
+        "line": 100
+      }
+    }
+  },
+  "official": {
+    "contents": {
+      "kind": "plaintext",
+      "value": "{\"isEtsUIComponent\":true,\"info\":[{\"code\":{\"language\":\"ts\",\"value\":\"const SampleContainer: SampleContainerInterface\"},\"data\":[{\"document\":\"Sample container documentation, primary (vendor).\",\"tags\":[\"@syscap SystemCapability.Sample.Core\",\"@since 1\"]}]},{\"code\":{\"language\":\"ts\",\"value\":\"const SampleContainer: SampleContainerInterface\\n() =&gt; SampleContainerAttribute (+1 overload)\"},\"data\":[{\"document\":\"Sample container documentation, secondary (vendor).\",\"tags\":[\"@returns\",\"@since 1\"]}]}]}"
+    },
+    "range": {
+      "end": {
+        "character": 14,
+        "line": 100
+      },
+      "start": {
+        "character": 4,
+        "line": 100
+      }
+    }
+  }
+}

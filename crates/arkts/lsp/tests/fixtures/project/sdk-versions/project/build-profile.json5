@@ -1,0 +1,24 @@
+{
+  "app": {
+    "signingConfigs": [],
+    "compatibleSdkVersion": "5.0.0(12)"
+  },
+  "compileSdkVersion": "5.0.0(12)",
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry"
+    }
+  ],
+  "products": [
+    {
+      "name": "default",
+      "buildOption": {
+        "strictMode": {
+          "caseSensitiveCheck": true
+        },
+        "targetSdkVersion": "5.0.0(12)"
+      }
+    }
+  ]
+}

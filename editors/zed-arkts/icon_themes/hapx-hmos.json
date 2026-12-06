@@ -1,0 +1,33 @@
+{
+  "$schema": "https://zed.dev/schema/icon_themes/v0.3.0.json",
+  "name": "hapx HarmonyOS",
+  "author": "Ockham Liu",
+  "themes": [
+    {
+      "name": "hapx HarmonyOS Light",
+      "appearance": "light",
+      "file_suffixes": {
+        "ets": "hmos-ets",
+        "d.ets": "hmos-ets"
+      },
+      "file_icons": {
+        "hmos-ets": {
+          "path": "./icons/hapx-hmos-ets-black.svg"
+        }
+      }
+    },
+    {
+      "name": "hapx HarmonyOS Dark",
+      "appearance": "dark",
+      "file_suffixes": {
+        "ets": "hmos-ets",
+        "d.ets": "hmos-ets"
+      },
+      "file_icons": {
+        "hmos-ets": {
+          "path": "./icons/hapx-hmos-ets-white.svg"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "Resolution fixture module",
+  "dependencies": { "@scope/pkg": "1.0.0" },
+}

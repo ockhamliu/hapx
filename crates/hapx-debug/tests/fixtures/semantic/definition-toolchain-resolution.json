@@ -1,0 +1,85 @@
+{
+ "fixture": "definition-toolchain-resolution",
+ "caseId": "2613e6bc3b86dc95",
+ "method": "textDocument/definition",
+ "file": "entry/src/main/ets/view/DemoComponent.ets",
+ "projectRoot": "/workspace/project",
+ "params": {
+  "position": {
+   "character": 26,
+   "line": 35
+  },
+  "textDocument": {
+   "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+  }
+ },
+ "encoding": "utf-16",
+ "officialEncoding": "utf-16",
+ "native": {
+  "range": {
+   "end": {
+    "character": 14,
+    "line": 99
+   },
+   "start": {
+    "character": 10,
+    "line": 99
+   }
+  },
+  "uri": "file:///toolchain/hapx/ide/sdk/default/openharmony/ets/build-tools/ets-loader/node_modules/typescript/lib/lib.es2015.core.d.ts"
+ },
+ "official": [
+  {
+   "range": {
+    "end": {
+     "character": 14,
+     "line": 636
+    },
+    "start": {
+     "character": 10,
+     "line": 636
+    }
+   },
+   "uri": "file:///toolchain/sample/plugins/openharmony/ace-server/node_modules/typescript/lib/lib.es5.d.ts"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 16,
+     "line": 745
+    },
+    "start": {
+     "character": 12,
+     "line": 745
+    }
+   },
+   "uri": "file:///toolchain/sample/plugins/openharmony/ace-server/node_modules/typescript/lib/lib.es5.d.ts"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 14,
+     "line": 99
+    },
+    "start": {
+     "character": 10,
+     "line": 99
+    }
+   },
+   "uri": "file:///toolchain/sample/plugins/openharmony/ace-server/node_modules/typescript/lib/lib.es2015.core.d.ts"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 14,
+     "line": 168
+    },
+    "start": {
+     "character": 10,
+     "line": 168
+    }
+   },
+   "uri": "file:///toolchain/sample/plugins/openharmony/ace-server/node_modules/typescript/lib/lib.es2015.symbol.wellknown.d.ts"
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+@Entry
+struct Page {
+  build() {}
+}

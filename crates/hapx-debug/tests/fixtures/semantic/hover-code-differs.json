@@ -1,0 +1,50 @@
+{
+  "fixture": "hover-code-differs",
+  "caseId": "e2e2eafc4c09526d",
+  "method": "textDocument/hover",
+  "file": "entry/src/main/ets/view/DemoComponent.ets",
+  "projectRoot": "/workspace/project",
+  "params": {
+    "position": {
+      "character": 10,
+      "line": 26
+    },
+    "textDocument": {
+      "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+    }
+  },
+  "encoding": "utf-16",
+  "officialEncoding": "utf-16",
+  "native": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```ets\nfield sampleContext\n```\n\ndeclared at line 26, character 10"
+    },
+    "range": {
+      "end": {
+        "character": 24,
+        "line": 26
+      },
+      "start": {
+        "character": 10,
+        "line": 26
+      }
+    }
+  },
+  "official": {
+    "contents": {
+      "kind": "plaintext",
+      "value": "{\"info\":[{\"code\":{\"language\":\"ts\",\"value\":\"(property) SamplePage.sampleContext?: SampleContext | undefined\"},\"data\":[{\"document\":\"\",\"tags\":[]}]}]}"
+    },
+    "range": {
+      "end": {
+        "character": 24,
+        "line": 26
+      },
+      "start": {
+        "character": 10,
+        "line": 26
+      }
+    }
+  }
+}

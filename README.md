@@ -1,0 +1,96 @@
+# hapx
+
+`hapx` is a Rust CLI for creating, building, checking, and running HarmonyOS apps.
+
+## Goals
+
+`hapx` began as a direct Rust port of
+[OpenHarmony SIG's DevEco CLI](https://gitcode.com/openharmony-sig/deveco-cli)
+and has since been extensively reworked.
+
+- Align the CLI's command conventions and workflows with
+  [Cargo](https://github.com/rust-lang/cargo) wherever practical.
+- Implement the ArkTS language server entirely in Rust. Follow the
+  [Language Server Protocol (LSP)](https://microsoft.github.io/language-server-protocol/)
+  as closely as possible and aim for parity with DevEco's official analysis results.
+- Design commands, arguments, and output for both developers and AI coding agents.
+
+## Installation
+
+With Rustup installed, run these commands from the root of this repository:
+
+```sh
+cargo install --locked --path crates/hapx
+hapx --version
+```
+
+Use the DevEco Studio or Command Line Tools version required by your project.
+Run `hapx toolchain current` to see the selected toolchain. If none is found,
+register your installation with `hapx toolchain link <path>`.
+
+## Quick start
+
+Run commands from the root of your HarmonyOS project. To create one, run
+`hapx new --app-name MyApp` followed by `cd MyApp`.
+
+Run `hapx build` to build the app without a device. With signing configured
+and a device connected, `hapx run` builds, installs, and launches the app.
+Replace `entry` with your module name if needed.
+
+```sh
+hapx run --modules entry
+```
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `new` | Create a HarmonyOS app project. |
+| `template` | Browse bundled project templates. |
+| `sync` | Install dependencies and synchronize the build configuration. |
+| `build` | Build a HarmonyOS project. |
+| `clean` | Remove project build outputs. |
+| `check` | Run project diagnostics with native analysis. |
+| `lint` | Run the toolchain's Code Linter. |
+| `fmt` | Format source and configuration files. Use `--check` to verify formatting. |
+| `run` | Build, install, and launch the app on a device. |
+| `install` | Build and install selected modules. |
+| `uninstall` | Remove an app or selected modules from a device. |
+| `device` | List and inspect connected devices. |
+| `emulator` | Manage emulator instances. |
+| `ui` | Inspect and control the device UI. |
+| `toolchain` | Register, inspect, and select DevEco toolchains. |
+| `exec` | Run a toolchain executable. |
+| `config` | Read and update hapx settings. |
+| `metadata` | Read project metadata as JSON offline. |
+| `code` | Query ArkTS symbols, definitions, and references. |
+| `doc` | Browse and search HarmonyOS documentation. |
+| `serve` | Start the language server or shared LSP host. |
+| `agent` | Manage the bundled skill for AI coding agents. |
+| `shellenv` | Print shell completion setup. |
+| `self` | Inspect or reset hapx's local data. |
+| `debug` | Debug hapx itself. Available in debug builds. |
+
+Run `hapx <command> --help` for options and subcommands.
+
+## ArkTS language server & Zed
+
+The native ArkTS language server is implemented entirely in Rust and is available
+as a technical preview. It provides completion, diagnostics, and go-to-definition.
+
+Configure your LSP client to launch the native server over stdio:
+
+```sh
+hapx serve lsp --experimental --project-path /path/to/project
+```
+
+The ArkTS extension for Zed starts the native server automatically.
+See the [Zed setup guide](editors/zed-arkts/README.md).
+
+## Project status
+
+`hapx` is pre-1.0. Commands and configuration may change between releases.
+
+## License
+
+Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).

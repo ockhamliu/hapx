@@ -1,0 +1,37 @@
+[package]
+name = "arkts-lsp-test-support"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Dev-only shared harness for the arkts-lsp integration tests (coordinates, in-memory LSP sessions, answer extraction, fixture walking)."
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = "1.0"
+arkts-lsp = { path = "../lsp" }
+# Deflate, for `jar::build_zip`: the fixture that feeds the schema adapter's
+# `JarMember` path writes a deflated member, and the version already in the
+# workspace lock is the one `arkts-lsp` reads archives with.
+flate2 = "1.1"
+# The acceptance report's machine facts: total physical memory via
+# `sysconf(_SC_PHYS_PAGES)`. Two POSIX reads, documented as `unsafe` in
+# `performance.rs`; no subprocess is ever spawned for a reading.
+libc = "0.2"
+lsp-server = "0.10"
+lsp-types = "0.97"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+# The explicitly supplied reference-machine profile is TOML: a declaration
+# people review and diff, not a JSON blob the harness writes to itself.
+toml = "0.8"
+tempfile = "3.20"
+text-size = "1"
+
+[target.'cfg(windows)'.dependencies]
+# The same machine-facts query as the POSIX `sysconf` path, through the Win32
+# API that reports installed physical memory in kilobytes.
+windows-sys = { version = "0.61", features = ["Win32_System_SystemInformation"] }

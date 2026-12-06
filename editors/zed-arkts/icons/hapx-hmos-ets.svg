@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="128" height="128" viewBox="0 0 136 136">
+  <!-- Browser renderers follow their preferred color scheme. Native SVG
+       renderers may ignore media queries; they use the dark-ink fallback. -->
+  <style>
+    svg { color: #626262; }
+    @media (prefers-color-scheme: dark) {
+      svg { color: #b8b8b8; }
+    }
+  </style>
+  <defs>
+    <!-- Edit these two paths to replace the letter; the clearance follows them. -->
+    <path id="letter-main" d="M34 85 57 26 82 94"/>
+    <path id="letter-accent" d="M35 84C46 63 72 44 91 42C105 40 85 57 69 64"/>
+    <mask id="letter-clearance" maskUnits="userSpaceOnUse" x="0" y="0" width="136" height="136">
+      <rect width="136" height="136" fill="#fff"/>
+      <g transform="translate(69 32) scale(1.25) translate(-57 -26)" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round">
+        <use href="#letter-main" stroke-width="10.1"/>
+        <use href="#letter-accent" stroke-width="6.8"/>
+      </g>
+    </mask>
+  </defs>
+  <g id="base-layer" inkscape:groupmode="layer" inkscape:label="Base — ring and underline" fill="currentColor">
+    <path d="M38 105A53 53 0 1 1 116 46Q116 51 111 53Q111 48 109 44A45.2 45.2 0 1 0 42 99Q41 102 38 105Z" mask="url(#letter-clearance)"/>
+    <rect x="37" y="114.8" width="54" height="7.2" rx="1.8"/>
+  </g>
+  <g id="letter-layer" inkscape:groupmode="layer" inkscape:label="Letter — A" transform="translate(69 32) scale(1.25) translate(-57 -26)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#letter-main" stroke-width="7.7"/>
+    <use href="#letter-accent" stroke-width="4.4"/>
+  </g>
+</svg>

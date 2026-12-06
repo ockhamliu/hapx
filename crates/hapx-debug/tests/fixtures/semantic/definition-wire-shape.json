@@ -1,0 +1,46 @@
+{
+ "fixture": "definition-wire-shape",
+ "caseId": "5b3e71daf1969237",
+ "method": "textDocument/definition",
+ "file": "entry/src/main/ets/view/DemoComponent.ets",
+ "projectRoot": "/workspace/project",
+ "params": {
+  "position": {
+   "character": 26,
+   "line": 15
+  },
+  "textDocument": {
+   "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+  }
+ },
+ "encoding": "utf-16",
+ "officialEncoding": "utf-16",
+ "native": {
+  "range": {
+   "end": {
+    "character": 0,
+    "line": 0
+   },
+   "start": {
+    "character": 0,
+    "line": 0
+   }
+  },
+  "uri": "file:///workspace/project/entry/src/main/ets/viewmodel/DemoItem.ets"
+ },
+ "official": [
+  {
+   "range": {
+    "end": {
+     "character": 2,
+     "line": 0
+    },
+    "start": {
+     "character": 0,
+     "line": 0
+    }
+   },
+   "uri": "file:///workspace/project/entry/src/main/ets/viewmodel/DemoItem.ets"
+  }
+ ]
+}

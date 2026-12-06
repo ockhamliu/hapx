@@ -1,0 +1,25 @@
+[package]
+name = "arkts-format"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Protocol- and IO-free ArkTS/ETS/TS/JS formatter built on the shared lossless syntax tree"
+
+[lints]
+workspace = true
+
+# The formatter depends on exactly two workspace crates: the shared lossless
+# lexer/parser/CST (`arkts-syntax`, ) and the document algebra/renderer
+# (`hapx-format`, ). It never depends on the language server, the CLI, the
+# project model, LSP types, mmap or a filesystem/process adapter;
+# `tests/dependency_direction.rs` pins the runtime dependency set and the
+# source-level absence of IO and protocol types.
+[dependencies]
+arkts-syntax = { path = "../syntax" }
+hapx-format = { path = "../../format" }
+
+[dev-dependencies]
+# The committed DevEco corpus and its report seam. Test-only: the
+# dependency guard below checks this section separately from `[dependencies]`.
+hapx-format-test-support = { path = "../../format/test-support" }

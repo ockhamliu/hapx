@@ -1,0 +1,50 @@
+{
+ "fixture": "references-missing-native",
+ "caseId": "1f5fb22ce74f63a2",
+ "method": "textDocument/references",
+ "file": "entry/src/main/ets/view/DemoComponent.ets",
+ "projectRoot": "/workspace/project",
+ "params": {
+  "context": {
+   "includeDeclaration": true
+  },
+  "position": {
+   "character": 26,
+   "line": 15
+  },
+  "textDocument": {
+   "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+  }
+ },
+ "encoding": "utf-16",
+ "officialEncoding": "utf-16",
+ "native": [],
+ "official": [
+  {
+   "range": {
+    "end": {
+     "character": 45,
+     "line": 15
+    },
+    "start": {
+     "character": 23,
+     "line": 15
+    }
+   },
+   "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 34,
+     "line": 15
+    },
+    "start": {
+     "character": 23,
+     "line": 15
+    }
+   },
+   "uri": "file:///workspace/project/entry/src/main/ets/viewmodel/DemoViewModel.ets"
+  }
+ ]
+}

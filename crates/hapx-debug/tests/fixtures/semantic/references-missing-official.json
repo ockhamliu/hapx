@@ -1,0 +1,50 @@
+{
+ "fixture": "references-missing-official",
+ "caseId": "6129b9281e0b3805",
+ "method": "textDocument/references",
+ "file": "features/sampleFeatureA/src/main/ets/home/views/SampleView.ets",
+ "projectRoot": "/workspace/project",
+ "params": {
+  "context": {
+   "includeDeclaration": true
+  },
+  "position": {
+   "character": 29,
+   "line": 51
+  },
+  "textDocument": {
+   "uri": "file:///workspace/project/features/sampleFeatureA/src/main/ets/home/views/SampleView.ets"
+  }
+ },
+ "encoding": "utf-16",
+ "officialEncoding": "utf-16",
+ "native": [
+  {
+   "range": {
+    "end": {
+     "character": 33,
+     "line": 195
+    },
+    "start": {
+     "character": 15,
+     "line": 195
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureA/src/main/resources/base/element/string.json"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 54,
+     "line": 51
+    },
+    "start": {
+     "character": 36,
+     "line": 51
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureA/src/main/ets/home/views/SampleView.ets"
+  }
+ ],
+ "official": []
+}

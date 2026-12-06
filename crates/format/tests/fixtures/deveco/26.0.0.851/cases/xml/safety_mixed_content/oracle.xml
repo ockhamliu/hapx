@@ -1,0 +1,4 @@
+<resources>
+    <string name="a">Hello <b>bold</b> world
+    </string>
+</resources>

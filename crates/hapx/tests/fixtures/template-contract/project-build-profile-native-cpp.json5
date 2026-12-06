@@ -1,0 +1,10 @@
+// Independent expected template contract for hapx new.
+{
+  "buildOption": {
+    "nativeCompiler": "BiSheng",
+    "strictMode": {
+      "caseSensitiveCheck": true,
+      "useNormalizedOHMUrl": true
+    }
+  }
+}

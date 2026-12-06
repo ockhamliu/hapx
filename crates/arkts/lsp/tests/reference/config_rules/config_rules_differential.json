@@ -1,0 +1,1798 @@
+{
+  "blessed": true,
+  "byRule": {
+    "compatible-sdk-version-minimum": {
+      "consistent": 4
+    },
+    "compatible-sdk-version-required": {
+      "consistent": 3
+    },
+    "compile-sdk-version-supported": {
+      "consistent": 4
+    },
+    "default-product-required": {
+      "consistent": 4
+    },
+    "fa-compatible-sdk-minimum": {
+      "consistent": 4
+    },
+    "fa-lite-device-types": {
+      "consistent": 3
+    },
+    "hos-api-compatibility-matrix": {
+      "consistent": 4
+    },
+    "hybrid-device-types": {
+      "consistent": 4
+    },
+    "local-dependency-inside-module": {
+      "consistent": 4
+    },
+    "mini-system-device-types-unequal": {
+      "consistent": 4
+    },
+    "model-version-equality": {
+      "consistent": 3
+    },
+    "model-version-supported": {
+      "consistent": 4
+    },
+    "openharmony-requires-compile-sdk": {
+      "consistent": 3
+    },
+    "openharmony-requires-compile-sdk-field": {
+      "consistent": 4
+    },
+    "single-default-card": {
+      "consistent": 3
+    },
+    "stage-compatible-sdk-minimum": {
+      "consistent": 4
+    },
+    "startup-profile-file-exists": {
+      "consistent": 3
+    },
+    "startup-src-entry-absolute": {
+      "consistent": 4
+    },
+    "startup-src-entry-exists": {
+      "consistent": 3
+    },
+    "startup-src-entry-inside-module": {
+      "consistent": 3
+    },
+    "startup-src-entry-suffix": {
+      "consistent": 5
+    },
+    "target-customize-resource-path": {
+      "consistent": 5
+    },
+    "unique-module-and-product-names": {
+      "consistent": 5
+    },
+    "update-enabled-fields": {
+      "consistent": 4
+    }
+  },
+  "cases": [
+    {
+      "case": "model-version-equality/equal",
+      "classification": "consistent",
+      "difference": null,
+      "family": "relation",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "valid",
+      "rule": "model-version-equality",
+      "vendor": {
+        "method": "ValidateUtil.modelVersionCheck",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "model-version-equality/unequal",
+      "classification": "consistent",
+      "difference": null,
+      "family": "relation",
+      "hapx": {
+        "detail": "hvigor-config:modelVersion is `5.0.0` but oh-package:modelVersion is `6.0.0`",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "model-version-equality",
+      "vendor": {
+        "method": "ValidateUtil.modelVersionCheck",
+        "outcome": "fail",
+        "token": "INCONSISTENT_MODEL_VERSION"
+      }
+    },
+    {
+      "case": "model-version-equality/textual-boundary",
+      "classification": "consistent",
+      "difference": null,
+      "family": "relation",
+      "hapx": {
+        "detail": "hvigor-config:modelVersion is `5.0.0` but oh-package:modelVersion is `05.0.0`",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "boundary",
+      "rule": "model-version-equality",
+      "vendor": {
+        "method": "ValidateUtil.modelVersionCheck",
+        "outcome": "fail",
+        "token": "INCONSISTENT_MODEL_VERSION"
+      }
+    },
+    {
+      "case": "model-version-supported/current",
+      "classification": "consistent",
+      "difference": null,
+      "family": "relation",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "valid",
+      "rule": "model-version-supported",
+      "sources": [
+        {
+          "file": "tools/hvigor/hvigor-ohos-plugin/src/const/version-const.js",
+          "method": "VersionConst.MINIMUM_MODEL_VERSION",
+          "sha256": "b782cfa8f1487964af27085e3f10c20717b20cb712a1e5baff0941fb57951b33",
+          "version": "26.0.0.851"
+        },
+        {
+          "file": "sdk/default/sdk-pkg.json",
+          "method": "data.platformVersion",
+          "sha256": "285eded3340dc45d56395792eea52cbc60cfb62cfcb7abed923a0505fac05724",
+          "version": "26.0.0.851"
+        }
+      ],
+      "vendor": {
+        "method": "ValidateUtil.modelVersionCheck",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "model-version-supported/below-minimum",
+      "classification": "consistent",
+      "difference": null,
+      "family": "relation",
+      "hapx": {
+        "detail": "hvigor-config:modelVersion is 4.9.9, outside the published window",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "model-version-supported",
+      "sources": [
+        {
+          "file": "tools/hvigor/hvigor-ohos-plugin/src/const/version-const.js",
+          "method": "VersionConst.MINIMUM_MODEL_VERSION",
+          "sha256": "b782cfa8f1487964af27085e3f10c20717b20cb712a1e5baff0941fb57951b33",
+          "version": "26.0.0.851"
+        },
+        {
+          "file": "sdk/default/sdk-pkg.json",
+          "method": "data.platformVersion",
+          "sha256": "285eded3340dc45d56395792eea52cbc60cfb62cfcb7abed923a0505fac05724",
+          "version": "26.0.0.851"
+        }
+      ],
+      "vendor": {
+        "method": "ValidateUtil.modelVersionCheck",
+        "outcome": "fail",
+        "token": "UNSUPPORTED_MODEL_VERSION_OF_HVIGOR"
+      }
+    },
+    {
+      "case": "model-version-supported/above-current",
+      "classification": "consistent",
+      "difference": null,
+      "family": "relation",
+      "hapx": {
+        "detail": "hvigor-config:modelVersion is 27.0.0, outside the published window",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "model-version-supported",
+      "sources": [
+        {
+          "file": "tools/hvigor/hvigor-ohos-plugin/src/const/version-const.js",
+          "method": "VersionConst.MINIMUM_MODEL_VERSION",
+          "sha256": "b782cfa8f1487964af27085e3f10c20717b20cb712a1e5baff0941fb57951b33",
+          "version": "26.0.0.851"
+        },
+        {
+          "file": "sdk/default/sdk-pkg.json",
+          "method": "data.platformVersion",
+          "sha256": "285eded3340dc45d56395792eea52cbc60cfb62cfcb7abed923a0505fac05724",
+          "version": "26.0.0.851"
+        }
+      ],
+      "vendor": {
+        "method": "ValidateUtil.modelVersionCheck",
+        "outcome": "fail",
+        "token": "UNSUPPORTED_MODEL_VERSION_OF_HVIGOR"
+      }
+    },
+    {
+      "case": "model-version-supported/at-minimum",
+      "classification": "consistent",
+      "difference": null,
+      "family": "relation",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "boundary",
+      "rule": "model-version-supported",
+      "sources": [
+        {
+          "file": "tools/hvigor/hvigor-ohos-plugin/src/const/version-const.js",
+          "method": "VersionConst.MINIMUM_MODEL_VERSION",
+          "sha256": "b782cfa8f1487964af27085e3f10c20717b20cb712a1e5baff0941fb57951b33",
+          "version": "26.0.0.851"
+        },
+        {
+          "file": "sdk/default/sdk-pkg.json",
+          "method": "data.platformVersion",
+          "sha256": "285eded3340dc45d56395792eea52cbc60cfb62cfcb7abed923a0505fac05724",
+          "version": "26.0.0.851"
+        }
+      ],
+      "vendor": {
+        "method": "ValidateUtil.modelVersionCheck",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "compile-sdk-version-supported/supported",
+      "classification": "consistent",
+      "difference": null,
+      "family": "sdk",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "valid",
+      "rule": "compile-sdk-version-supported",
+      "vendor": {
+        "method": "ValidateUtil.integrationVersionCheck",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "compile-sdk-version-supported/unsupported",
+      "classification": "consistent",
+      "difference": null,
+      "family": "sdk",
+      "hapx": {
+        "detail": "build-profile:compileSdkVersion is `5.0.0(12)`, but the installed toolchain publishes `26.0.0` as the supported version",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "compile-sdk-version-supported",
+      "vendor": {
+        "method": "ValidateUtil.integrationVersionCheck",
+        "outcome": "fail",
+        "token": "UNSUPPORTED_COMPILESDKVERSION"
+      }
+    },
+    {
+      "case": "compile-sdk-version-supported/openharmony-unsupported",
+      "classification": "consistent",
+      "difference": null,
+      "family": "sdk",
+      "hapx": {
+        "detail": "the rule applies to component `hms`, and the project resolved `openharmony`",
+        "normalized": "pass",
+        "outcome": "not-applicable"
+      },
+      "intent": "applicability",
+      "rule": "compile-sdk-version-supported",
+      "vendor": {
+        "method": "ValidateUtil.integrationVersionCheck",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "compile-sdk-version-supported/at-both-minima",
+      "classification": "consistent",
+      "difference": null,
+      "family": "sdk",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "boundary",
+      "rule": "compile-sdk-version-supported",
+      "vendor": {
+        "method": "ValidateUtil.integrationVersionCheck",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "compatible-sdk-version-minimum/equal",
+      "classification": "consistent",
+      "difference": null,
+      "family": "sdk",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "valid",
+      "rule": "compatible-sdk-version-minimum",
+      "vendor": {
+        "method": "ValidateUtil.integrationVersionCheck",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "compatible-sdk-version-minimum/below",
+      "classification": "consistent",
+      "difference": null,
+      "family": "sdk",
+      "hapx": {
+        "detail": "build-profile:compatibleSdkVersion is API level 9, below the `sdk.minimum-compatible` minimum 10 for `false`",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "compatible-sdk-version-minimum",
+      "vendor": {
+        "method": "ValidateUtil.integrationVersionCheck",
+        "outcome": "fail",
+        "token": "UNSUPPORTED_COMPATIBLESDKVERSION"
+      }
+    },
+    {
+      "case": "compatible-sdk-version-minimum/atomic-at-minimum",
+      "classification": "consistent",
+      "difference": null,
+      "family": "sdk",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "boundary",
+      "rule": "compatible-sdk-version-minimum",
+      "vendor": {
+        "method": "ValidateUtil.integrationVersionCheck",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "compatible-sdk-version-minimum/atomic-below",
+      "classification": "consistent",
+      "difference": null,
+      "family": "sdk",
+      "hapx": {
+        "detail": "build-profile:compatibleSdkVersion is API level 10, below the `sdk.minimum-compatible` minimum 11 for `true`",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "compatible-sdk-version-minimum",
+      "vendor": {
+        "method": "ValidateUtil.integrationVersionCheck",
+        "outcome": "fail",
+        "token": "UNSUPPORTED_COMPATIBLESDKVERSION"
+      }
+    },
+    {
+      "case": "openharmony-requires-compile-sdk/missing",
+      "classification": "consistent",
+      "difference": null,
+      "family": "standard-schema",
+      "hapx": {
+        "detail": "`openharmony-requires-compile-sdk`: missing required property `compileSdkVersion` — rule: vendor tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js::ValidateUtil.integrationVersionCheck @ 26.0.0.851 (sha256 5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b) — vendor diagnostic: OPENHARMONY_WITHOUT_COMPILESDKVERSION",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "openharmony-requires-compile-sdk",
+      "vendor": {
+        "method": "ValidateUtil.integrationVersionCheck",
+        "outcome": "fail",
+        "token": "OPENHARMONY_WITHOUT_COMPILESDKVERSION"
+      }
+    },
+    {
+      "case": "openharmony-requires-compile-sdk/present",
+      "classification": "consistent",
+      "difference": null,
+      "family": "standard-schema",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "valid",
+      "rule": "openharmony-requires-compile-sdk",
+      "vendor": {
+        "method": "ValidateUtil.integrationVersionCheck",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "openharmony-requires-compile-sdk/harmonyos-not-applicable",
+      "classification": "consistent",
+      "difference": null,
+      "family": "standard-schema",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "applicability",
+      "rule": "openharmony-requires-compile-sdk",
+      "vendor": {
+        "method": "ValidateUtil.integrationVersionCheck",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "compatible-sdk-version-required/missing",
+      "classification": "consistent",
+      "difference": null,
+      "family": "standard-schema",
+      "hapx": {
+        "detail": "`compatible-sdk-version-required`: missing required property `compatibleSdkVersion` — rule: vendor tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js::ValidateUtil.apiConfigurationCheck @ 26.0.0.851 (sha256 5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b) — vendor diagnostic: NO_COMPATIBLESDKVERSION",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "compatible-sdk-version-required",
+      "vendor": {
+        "method": "ValidateUtil.apiConfigurationCheck",
+        "outcome": "fail",
+        "token": "NO_COMPATIBLESDKVERSION"
+      }
+    },
+    {
+      "case": "compatible-sdk-version-required/present",
+      "classification": "consistent",
+      "difference": null,
+      "family": "standard-schema",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "valid",
+      "rule": "compatible-sdk-version-required",
+      "vendor": {
+        "method": "ValidateUtil.apiConfigurationCheck",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "compatible-sdk-version-required/second-product-only",
+      "classification": "consistent",
+      "difference": null,
+      "family": "standard-schema",
+      "hapx": {
+        "detail": "`compatible-sdk-version-required`: missing required property `compatibleSdkVersion` — rule: vendor tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js::ValidateUtil.apiConfigurationCheck @ 26.0.0.851 (sha256 5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b) — vendor diagnostic: NO_COMPATIBLESDKVERSION",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "boundary",
+      "rule": "compatible-sdk-version-required",
+      "vendor": {
+        "method": "ValidateUtil.apiConfigurationCheck",
+        "outcome": "fail",
+        "token": "NO_COMPATIBLESDKVERSION"
+      }
+    },
+    {
+      "case": "openharmony-requires-compile-sdk-field/openharmony-missing",
+      "classification": "consistent",
+      "difference": null,
+      "family": "standard-schema",
+      "hapx": {
+        "detail": "`openharmony-requires-compile-sdk-field`: missing required property `compileSdkVersion` — rule: vendor tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js::ValidateUtil.apiConfigurationCheck @ 26.0.0.851 (sha256 5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b) — vendor diagnostic: NO_COMPILESDKVERSION_IN_OPENHARMONY",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "openharmony-requires-compile-sdk-field",
+      "vendor": {
+        "method": "ValidateUtil.apiConfigurationCheck",
+        "outcome": "fail",
+        "token": "NO_COMPILESDKVERSION_IN_OPENHARMONY"
+      }
+    },
+    {
+      "case": "openharmony-requires-compile-sdk-field/numeric-compatible-missing",
+      "classification": "consistent",
+      "difference": null,
+      "family": "standard-schema",
+      "hapx": {
+        "detail": "`openharmony-requires-compile-sdk-field`: missing required property `compileSdkVersion` — rule: vendor tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js::ValidateUtil.apiConfigurationCheck @ 26.0.0.851 (sha256 5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b) — vendor diagnostic: NO_COMPILESDKVERSION_IN_OPENHARMONY",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "openharmony-requires-compile-sdk-field",
+      "vendor": {
+        "method": "ValidateUtil.apiConfigurationCheck",
+        "outcome": "fail",
+        "token": "NO_COMPILESDKVERSION_IN_OPENHARMONY"
+      }
+    },
+    {
+      "case": "openharmony-requires-compile-sdk-field/harmonyos-string",
+      "classification": "consistent",
+      "difference": null,
+      "family": "standard-schema",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "applicability",
+      "rule": "openharmony-requires-compile-sdk-field",
+      "vendor": {
+        "method": "ValidateUtil.apiConfigurationCheck",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "openharmony-requires-compile-sdk-field/present",
+      "classification": "consistent",
+      "difference": null,
+      "family": "standard-schema",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "valid",
+      "rule": "openharmony-requires-compile-sdk-field",
+      "vendor": {
+        "method": "ValidateUtil.apiConfigurationCheck",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "fa-compatible-sdk-minimum/above",
+      "classification": "consistent",
+      "difference": null,
+      "family": "sdk",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "valid",
+      "rule": "fa-compatible-sdk-minimum",
+      "vendor": {
+        "method": "ValidateUtil.apiCompatibleCheck",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "fa-compatible-sdk-minimum/below",
+      "classification": "consistent",
+      "difference": null,
+      "family": "sdk",
+      "hapx": {
+        "detail": "build-profile:compatibleSdkVersion is API level 7, below the `sdk.api-compatible-minimum` minimum 8 for `faMode`",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "fa-compatible-sdk-minimum",
+      "vendor": {
+        "method": "ValidateUtil.apiCompatibleCheck",
+        "outcome": "fail",
+        "token": "FA_COMPATIBLESDKVERSION"
+      }
+    },
+    {
+      "case": "fa-compatible-sdk-minimum/at-minimum",
+      "classification": "consistent",
+      "difference": null,
+      "family": "sdk",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "boundary",
+      "rule": "fa-compatible-sdk-minimum",
+      "vendor": {
+        "method": "ValidateUtil.apiCompatibleCheck",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "fa-compatible-sdk-minimum/stage-not-applicable",
+      "classification": "consistent",
+      "difference": null,
+      "family": "sdk",
+      "hapx": {
+        "detail": "the rule applies to `faMode`, and module-build-profile:apiType is `stageMode`",
+        "normalized": "pass",
+        "outcome": "not-applicable"
+      },
+      "intent": "applicability",
+      "rule": "fa-compatible-sdk-minimum",
+      "vendor": {
+        "method": "ValidateUtil.apiCompatibleCheck",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "stage-compatible-sdk-minimum/above",
+      "classification": "consistent",
+      "difference": null,
+      "family": "sdk",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "valid",
+      "rule": "stage-compatible-sdk-minimum",
+      "vendor": {
+        "method": "ValidateUtil.apiCompatibleCheck",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "stage-compatible-sdk-minimum/below",
+      "classification": "consistent",
+      "difference": null,
+      "family": "sdk",
+      "hapx": {
+        "detail": "build-profile:compatibleSdkVersion is API level 8, below the `sdk.api-compatible-minimum` minimum 9 for `stageMode`",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "stage-compatible-sdk-minimum",
+      "vendor": {
+        "method": "ValidateUtil.apiCompatibleCheck",
+        "outcome": "fail",
+        "token": "STAGE_COMPATIBLESDKVERSION"
+      }
+    },
+    {
+      "case": "stage-compatible-sdk-minimum/at-minimum",
+      "classification": "consistent",
+      "difference": null,
+      "family": "sdk",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "boundary",
+      "rule": "stage-compatible-sdk-minimum",
+      "vendor": {
+        "method": "ValidateUtil.apiCompatibleCheck",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "stage-compatible-sdk-minimum/fa-not-applicable",
+      "classification": "consistent",
+      "difference": null,
+      "family": "sdk",
+      "hapx": {
+        "detail": "the rule applies to `stageMode`, and module-build-profile:apiType is `faMode`",
+        "normalized": "pass",
+        "outcome": "not-applicable"
+      },
+      "intent": "applicability",
+      "rule": "stage-compatible-sdk-minimum",
+      "vendor": {
+        "method": "ValidateUtil.apiCompatibleCheck",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "hos-api-compatibility-matrix/allowed",
+      "classification": "consistent",
+      "difference": null,
+      "family": "sdk",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "valid",
+      "rule": "hos-api-compatibility-matrix",
+      "vendor": {
+        "method": "ValidateUtil.hosApiMatrixCheck",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "hos-api-compatibility-matrix/below",
+      "classification": "consistent",
+      "difference": null,
+      "family": "sdk",
+      "hapx": {
+        "detail": "build-profile:compatibleSdkVersion is API level 9, below the `hos.api-compatibility` minimum 10 for compile API level 12 (component `hms`)",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "hos-api-compatibility-matrix",
+      "vendor": {
+        "method": "ValidateUtil.hosApiMatrixCheck",
+        "outcome": "fail",
+        "token": "API_COMPATIBLESDKVERSION"
+      }
+    },
+    {
+      "case": "hos-api-compatibility-matrix/openharmony",
+      "classification": "consistent",
+      "difference": null,
+      "family": "sdk",
+      "hapx": {
+        "detail": "the rule applies to component `hms`, and the project resolved `openharmony`",
+        "normalized": "pass",
+        "outcome": "not-applicable"
+      },
+      "intent": "applicability",
+      "rule": "hos-api-compatibility-matrix",
+      "vendor": {
+        "method": "ValidateUtil.hosApiMatrixCheck",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "hos-api-compatibility-matrix/unknown-compile",
+      "classification": "consistent",
+      "difference": null,
+      "family": "sdk",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "unknown",
+      "rule": "hos-api-compatibility-matrix",
+      "vendor": {
+        "method": "ValidateUtil.hosApiMatrixCheck",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "local-dependency-inside-module/inside",
+      "classification": "consistent",
+      "difference": null,
+      "family": "path",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "valid",
+      "rule": "local-dependency-inside-module",
+      "vendor": {
+        "method": "ValidateUtil.validateLocalDependency",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "local-dependency-inside-module/escape",
+      "classification": "consistent",
+      "difference": null,
+      "family": "path",
+      "hapx": {
+        "detail": "`../common` resolves outside `/fixture/project/entry`",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "local-dependency-inside-module",
+      "vendor": {
+        "method": "ValidateUtil.validateLocalDependency",
+        "outcome": "fail",
+        "token": "THE_LOCAL_DEPENDENCY_BELOW_IN_MODULE_%S_IS_INVALID"
+      }
+    },
+    {
+      "case": "local-dependency-inside-module/dev-dependency",
+      "classification": "consistent",
+      "difference": null,
+      "family": "path",
+      "hapx": {
+        "detail": "the vendor check skips `devDependencies`",
+        "normalized": "pass",
+        "outcome": "not-applicable"
+      },
+      "intent": "applicability",
+      "rule": "local-dependency-inside-module",
+      "vendor": {
+        "method": "ValidateUtil.validateLocalDependency",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "local-dependency-inside-module/check-disabled",
+      "classification": "consistent",
+      "difference": null,
+      "family": "path",
+      "hapx": {
+        "detail": "`strictMode.harLocalDependencyCheck` is not enabled",
+        "normalized": "pass",
+        "outcome": "not-applicable"
+      },
+      "intent": "applicability",
+      "rule": "local-dependency-inside-module",
+      "vendor": {
+        "method": "ValidateUtil.validateLocalDependency",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "target-customize-resource-path/exists",
+      "classification": "consistent",
+      "difference": null,
+      "family": "path",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "valid",
+      "rule": "target-customize-resource-path",
+      "vendor": {
+        "method": "ValidateUtil.validateTargetCustomizeResources",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "target-customize-resource-path/missing",
+      "classification": "consistent",
+      "difference": null,
+      "family": "path",
+      "hapx": {
+        "detail": "no resource directory at `/fixture/project/entry/src/main/resources/gone`",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "target-customize-resource-path",
+      "vendor": {
+        "method": "ValidateUtil.validateTargetCustomizeResources",
+        "outcome": "fail",
+        "token": "INVALID_TARGETS_RESOURCE"
+      }
+    },
+    {
+      "case": "target-customize-resource-path/trailing-space",
+      "classification": "consistent",
+      "difference": null,
+      "family": "path",
+      "hapx": {
+        "detail": "`./src/main/resources/base ` is not a valid resource directory spelling",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "target-customize-resource-path",
+      "vendor": {
+        "method": "ValidateUtil.validateTargetCustomizeResources",
+        "outcome": "fail",
+        "token": "INVALID_TARGETS_RESOURCE"
+      }
+    },
+    {
+      "case": "target-customize-resource-path/second-item",
+      "classification": "consistent",
+      "difference": null,
+      "family": "path",
+      "hapx": {
+        "detail": "no resource directory at `/fixture/project/entry/src/main/resources/gone`",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "target-customize-resource-path",
+      "vendor": {
+        "method": "ValidateUtil.validateTargetCustomizeResources",
+        "outcome": "fail",
+        "token": "INVALID_TARGETS_RESOURCE"
+      }
+    },
+    {
+      "case": "target-customize-resource-path/two-present",
+      "classification": "consistent",
+      "difference": null,
+      "family": "path",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "boundary",
+      "rule": "target-customize-resource-path",
+      "vendor": {
+        "method": "ValidateUtil.validateTargetCustomizeResources",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "hybrid-device-types/mixed",
+      "classification": "consistent",
+      "difference": null,
+      "family": "collection",
+      "hapx": {
+        "detail": "`device-types.rich` members [phone] are mixed with `device-types.lite` members [lite Wearable]",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "hybrid-device-types",
+      "vendor": {
+        "method": "ValidateUtil.validateHybridDeviceTypes",
+        "outcome": "fail",
+        "token": "INCONSISTENT_DEVICE_TYPES"
+      }
+    },
+    {
+      "case": "hybrid-device-types/rich",
+      "classification": "consistent",
+      "difference": null,
+      "family": "collection",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "valid",
+      "rule": "hybrid-device-types",
+      "vendor": {
+        "method": "ValidateUtil.validateHybridDeviceTypes",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "hybrid-device-types/lite",
+      "classification": "consistent",
+      "difference": null,
+      "family": "collection",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "valid",
+      "rule": "hybrid-device-types",
+      "vendor": {
+        "method": "ValidateUtil.validateHybridDeviceTypes",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "hybrid-device-types/empty",
+      "classification": "consistent",
+      "difference": null,
+      "family": "collection",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "boundary",
+      "rule": "hybrid-device-types",
+      "vendor": {
+        "method": "ValidateUtil.validateHybridDeviceTypes",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "mini-system-device-types-unequal/two-lite",
+      "classification": "consistent",
+      "difference": null,
+      "family": "collection",
+      "hapx": {
+        "detail": "the collection is entirely `device-types.lite` but holds 2 members; the cap is 1",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "mini-system-device-types-unequal",
+      "vendor": {
+        "method": "ValidateUtil.validateHybridDeviceTypes",
+        "outcome": "fail",
+        "token": "UNEQUAL_MINI_SYSTEM_DEVICE_TYPES"
+      }
+    },
+    {
+      "case": "mini-system-device-types-unequal/one-lite",
+      "classification": "consistent",
+      "difference": null,
+      "family": "collection",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "valid",
+      "rule": "mini-system-device-types-unequal",
+      "vendor": {
+        "method": "ValidateUtil.validateHybridDeviceTypes",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "mini-system-device-types-unequal/two-rich",
+      "classification": "consistent",
+      "difference": null,
+      "family": "collection",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "valid",
+      "rule": "mini-system-device-types-unequal",
+      "vendor": {
+        "method": "ValidateUtil.validateHybridDeviceTypes",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "mini-system-device-types-unequal/empty",
+      "classification": "consistent",
+      "difference": null,
+      "family": "collection",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "boundary",
+      "rule": "mini-system-device-types-unequal",
+      "vendor": {
+        "method": "ValidateUtil.validateHybridDeviceTypes",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "fa-lite-device-types/fa-lite",
+      "classification": "consistent",
+      "difference": null,
+      "family": "collection",
+      "hapx": {
+        "detail": "`faMode` projects may not declare `device-types.lite` members, found [lite Wearable]",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "fa-lite-device-types",
+      "vendor": {
+        "method": "ValidateUtil.validateFALiteDevice",
+        "outcome": "fail",
+        "token": "FA_MINI_SYSTEM_DEVICE_TYPES"
+      }
+    },
+    {
+      "case": "fa-lite-device-types/fa-rich",
+      "classification": "consistent",
+      "difference": null,
+      "family": "collection",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "valid",
+      "rule": "fa-lite-device-types",
+      "vendor": {
+        "method": "ValidateUtil.validateFALiteDevice",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "fa-lite-device-types/stage-not-applicable",
+      "classification": "consistent",
+      "difference": null,
+      "family": "collection",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "applicability",
+      "rule": "fa-lite-device-types",
+      "vendor": {
+        "method": "ValidateUtil.validateFALiteDevice",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "default-product-required/empty",
+      "classification": "consistent",
+      "difference": null,
+      "family": "standard-schema",
+      "hapx": {
+        "detail": "`default-product-required`: no array item matches `contains` — rule: vendor tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js::ValidateUtil.validateContainsDefault @ 26.0.0.851 (sha256 5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b) — vendor diagnostic: NO_DEFAULT_PRODUCT",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "default-product-required",
+      "vendor": {
+        "method": "ValidateUtil.validateContainsDefault",
+        "outcome": "fail",
+        "token": "NO_DEFAULT_PRODUCT"
+      }
+    },
+    {
+      "case": "default-product-required/no-default",
+      "classification": "consistent",
+      "difference": null,
+      "family": "standard-schema",
+      "hapx": {
+        "detail": "`default-product-required`: no array item matches `contains` — rule: vendor tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js::ValidateUtil.validateContainsDefault @ 26.0.0.851 (sha256 5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b) — vendor diagnostic: NO_DEFAULT_PRODUCT",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "default-product-required",
+      "vendor": {
+        "method": "ValidateUtil.validateContainsDefault",
+        "outcome": "fail",
+        "token": "NO_DEFAULT_PRODUCT"
+      }
+    },
+    {
+      "case": "default-product-required/default",
+      "classification": "consistent",
+      "difference": null,
+      "family": "standard-schema",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "valid",
+      "rule": "default-product-required",
+      "vendor": {
+        "method": "ValidateUtil.validateContainsDefault",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "default-product-required/default-second",
+      "classification": "consistent",
+      "difference": null,
+      "family": "standard-schema",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "boundary",
+      "rule": "default-product-required",
+      "vendor": {
+        "method": "ValidateUtil.validateContainsDefault",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "unique-module-and-product-names/modules-case-insensitive",
+      "classification": "consistent",
+      "difference": null,
+      "family": "collection",
+      "hapx": {
+        "detail": "duplicate names: Entry/entry",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "unique-module-and-product-names",
+      "vendor": {
+        "method": "ValidateUtil.validateDuplicatedName",
+        "outcome": "fail",
+        "token": "UNEQUAL_NAMES"
+      }
+    },
+    {
+      "case": "unique-module-and-product-names/unique",
+      "classification": "consistent",
+      "difference": null,
+      "family": "collection",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "valid",
+      "rule": "unique-module-and-product-names",
+      "vendor": {
+        "method": "ValidateUtil.validateDuplicatedName",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "unique-module-and-product-names/products-exact",
+      "classification": "consistent",
+      "difference": null,
+      "family": "collection",
+      "hapx": {
+        "detail": "duplicate names: default/default",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "unique-module-and-product-names",
+      "vendor": {
+        "method": "ValidateUtil.validateDuplicatedName",
+        "outcome": "fail",
+        "token": "UNEQUAL_NAMES"
+      }
+    },
+    {
+      "case": "unique-module-and-product-names/product-case-is-not-a-duplicate",
+      "classification": "consistent",
+      "difference": null,
+      "family": "collection",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "boundary",
+      "rule": "unique-module-and-product-names",
+      "vendor": {
+        "method": "ValidateUtil.validateDuplicatedName",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "unique-module-and-product-names/both",
+      "classification": "consistent",
+      "difference": null,
+      "family": "collection",
+      "hapx": {
+        "detail": "duplicate names: entry/ENTRY",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "unique-module-and-product-names",
+      "vendor": {
+        "method": "ValidateUtil.validateDuplicatedName",
+        "outcome": "fail",
+        "token": "UNEQUAL_NAMES"
+      }
+    },
+    {
+      "case": "single-default-card/two-forms",
+      "classification": "consistent",
+      "difference": null,
+      "family": "collection",
+      "hapx": {
+        "detail": "2 members are `true`; the cap is 1",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "single-default-card",
+      "vendor": {
+        "method": "ValidateUtil.isDefaultCheck",
+        "outcome": "fail",
+        "token": "ONLY_DEFAULT_CARD"
+      }
+    },
+    {
+      "case": "single-default-card/one-form",
+      "classification": "consistent",
+      "difference": null,
+      "family": "collection",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "valid",
+      "rule": "single-default-card",
+      "vendor": {
+        "method": "ValidateUtil.isDefaultCheck",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "single-default-card/none",
+      "classification": "consistent",
+      "difference": null,
+      "family": "collection",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "boundary",
+      "rule": "single-default-card",
+      "vendor": {
+        "method": "ValidateUtil.isDefaultCheck",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "update-enabled-fields/missing-both",
+      "classification": "consistent",
+      "difference": null,
+      "family": "standard-schema",
+      "hapx": {
+        "detail": "`update-enabled-fields`: value matches none of the allowed shapes — rule: vendor tools/hvigor/hvigor-ohos-plugin/src/utils/validate/validate-util.js::ValidateUtil.checkUpdateEnable @ 26.0.0.851 (sha256 5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b) — vendor diagnostic: WHEN_UPDATEENABLED_EXISTS_UPDATEDURATION_AND_SCHEDULEUPDATETIME_ARE_NOT_EMPTY",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "update-enabled-fields",
+      "vendor": {
+        "method": "ValidateUtil.checkUpdateEnable",
+        "outcome": "fail",
+        "token": "WHEN_UPDATEENABLED_EXISTS_UPDATEDURATION_AND_SCHEDULEUPDATETIME_ARE_NOT_EMPTY"
+      }
+    },
+    {
+      "case": "update-enabled-fields/scheduled",
+      "classification": "consistent",
+      "difference": null,
+      "family": "standard-schema",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "valid",
+      "rule": "update-enabled-fields",
+      "vendor": {
+        "method": "ValidateUtil.checkUpdateEnable",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "update-enabled-fields/duration",
+      "classification": "consistent",
+      "difference": null,
+      "family": "standard-schema",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "valid",
+      "rule": "update-enabled-fields",
+      "vendor": {
+        "method": "ValidateUtil.checkUpdateEnable",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "update-enabled-fields/disabled-not-applicable",
+      "classification": "consistent",
+      "difference": null,
+      "family": "standard-schema",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "applicability",
+      "rule": "update-enabled-fields",
+      "vendor": {
+        "method": "ValidateUtil.checkUpdateEnable",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "startup-src-entry-absolute/absolute",
+      "classification": "consistent",
+      "difference": null,
+      "family": "path",
+      "hapx": {
+        "detail": "`/abs/task.ets` is an absolute path",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "startup-src-entry-absolute",
+      "vendor": {
+        "method": "ProcessStartupConfig.checkStartupPath",
+        "outcome": "fail",
+        "token": "STARTUP_SRCENTRY_IS_ABSOLUTE"
+      }
+    },
+    {
+      "case": "startup-src-entry-absolute/relative",
+      "classification": "consistent",
+      "difference": null,
+      "family": "path",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "valid",
+      "rule": "startup-src-entry-absolute",
+      "vendor": {
+        "method": "ProcessStartupConfig.checkStartupPath",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "startup-src-entry-absolute/config-entry",
+      "classification": "consistent",
+      "difference": null,
+      "family": "path",
+      "hapx": {
+        "detail": "`/abs/config.ets` is an absolute path",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "startup-src-entry-absolute",
+      "vendor": {
+        "method": "ProcessStartupConfig.checkStartupPath",
+        "outcome": "fail",
+        "token": "STARTUP_SRCENTRY_IS_ABSOLUTE"
+      }
+    },
+    {
+      "case": "startup-src-entry-absolute/relative-config-entry",
+      "classification": "consistent",
+      "difference": null,
+      "family": "path",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "boundary",
+      "rule": "startup-src-entry-absolute",
+      "vendor": {
+        "method": "ProcessStartupConfig.checkStartupPath",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "startup-src-entry-suffix/ets",
+      "classification": "consistent",
+      "difference": null,
+      "family": "path",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "valid",
+      "rule": "startup-src-entry-suffix",
+      "vendor": {
+        "method": "ProcessStartupConfig.checkStartupPath",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "startup-src-entry-suffix/json",
+      "classification": "consistent",
+      "difference": null,
+      "family": "path",
+      "hapx": {
+        "detail": "the extension `.json` is not one of .ets, .ts, .js",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "startup-src-entry-suffix",
+      "vendor": {
+        "method": "ProcessStartupConfig.checkStartupPath",
+        "outcome": "fail",
+        "token": "STARTUP_SRCENTRY_SUFFIX"
+      }
+    },
+    {
+      "case": "startup-src-entry-suffix/no-extension",
+      "classification": "consistent",
+      "difference": null,
+      "family": "path",
+      "hapx": {
+        "detail": "the path has no extension",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "startup-src-entry-suffix",
+      "vendor": {
+        "method": "ProcessStartupConfig.checkStartupPath",
+        "outcome": "fail",
+        "token": "STARTUP_SRCENTRY_SUFFIX"
+      }
+    },
+    {
+      "case": "startup-src-entry-suffix/uppercase",
+      "classification": "consistent",
+      "difference": null,
+      "family": "path",
+      "hapx": {
+        "detail": "the extension `.ETS` is not one of .ets, .ts, .js",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "startup-src-entry-suffix",
+      "vendor": {
+        "method": "ProcessStartupConfig.checkStartupPath",
+        "outcome": "fail",
+        "token": "STARTUP_SRCENTRY_SUFFIX"
+      }
+    },
+    {
+      "case": "startup-src-entry-suffix/ts",
+      "classification": "consistent",
+      "difference": null,
+      "family": "path",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "boundary",
+      "rule": "startup-src-entry-suffix",
+      "vendor": {
+        "method": "ProcessStartupConfig.checkStartupPath",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "startup-src-entry-inside-module/outside",
+      "classification": "consistent",
+      "difference": null,
+      "family": "path",
+      "hapx": {
+        "detail": "the resolved path `/fixture/project/other/task.ets` is not below `/fixture/project/entry`",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "startup-src-entry-inside-module",
+      "vendor": {
+        "method": "ProcessStartupConfig.checkStartupPath",
+        "outcome": "fail",
+        "token": "STARTUP_SRCENTRY_MODULE_FILE"
+      }
+    },
+    {
+      "case": "startup-src-entry-inside-module/inside",
+      "classification": "consistent",
+      "difference": null,
+      "family": "path",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "valid",
+      "rule": "startup-src-entry-inside-module",
+      "vendor": {
+        "method": "ProcessStartupConfig.checkStartupPath",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "startup-src-entry-inside-module/prefix-sibling",
+      "classification": "consistent",
+      "difference": null,
+      "family": "path",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "boundary",
+      "rule": "startup-src-entry-inside-module",
+      "vendor": {
+        "method": "ProcessStartupConfig.checkStartupPath",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "startup-src-entry-exists/present",
+      "classification": "consistent",
+      "difference": null,
+      "family": "path",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "valid",
+      "rule": "startup-src-entry-exists",
+      "vendor": {
+        "method": "ProcessStartupConfig.checkStartupPath",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "startup-src-entry-exists/missing",
+      "classification": "consistent",
+      "difference": null,
+      "family": "path",
+      "hapx": {
+        "detail": "no entry at `/fixture/project/entry/src/main/ets/gone.ets`",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "startup-src-entry-exists",
+      "vendor": {
+        "method": "ProcessStartupConfig.checkStartupPath",
+        "outcome": "fail",
+        "token": "STARTUP_SRCENTRY_FILE_EXIST"
+      }
+    },
+    {
+      "case": "startup-src-entry-exists/directory",
+      "classification": "consistent",
+      "difference": null,
+      "family": "path",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "boundary",
+      "rule": "startup-src-entry-exists",
+      "vendor": {
+        "method": "ProcessStartupConfig.checkStartupPath",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "startup-profile-file-exists/present",
+      "classification": "consistent",
+      "difference": null,
+      "family": "path",
+      "hapx": {
+        "detail": null,
+        "normalized": "pass",
+        "outcome": "satisfied"
+      },
+      "intent": "valid",
+      "rule": "startup-profile-file-exists",
+      "vendor": {
+        "method": "ProcessStartupConfig.checkResReferenceConfig",
+        "outcome": "pass",
+        "token": null
+      }
+    },
+    {
+      "case": "startup-profile-file-exists/missing",
+      "classification": "consistent",
+      "difference": null,
+      "family": "path",
+      "hapx": {
+        "detail": "no profile file `gone.json` under /fixture/project/entry/src/main/resources",
+        "normalized": "fail",
+        "outcome": "violated"
+      },
+      "intent": "invalid",
+      "rule": "startup-profile-file-exists",
+      "vendor": {
+        "method": "ProcessStartupConfig.checkResReferenceConfig",
+        "outcome": "fail",
+        "token": "STARTUP_CONFIG_FILE_NOT_EXIST"
+      }
+    },
+    {
+      "case": "startup-profile-file-exists/not-a-profile",
+      "classification": "consistent",
+      "difference": null,
+      "family": "path",
+      "hapx": {
+        "detail": "the value is not a `$profile:` resource reference",
+        "normalized": "pass",
+        "outcome": "not-applicable"
+      },
+      "intent": "applicability",
+      "rule": "startup-profile-file-exists",
+      "vendor": {
+        "method": "ProcessStartupConfig.checkResReferenceConfig",
+        "outcome": "pass",
+        "token": null
+      }
+    }
+  ],
+  "classificationCounts": {
+    "consistent": 91
+  },
+  "defects": [],
+  "denominators": {
+    "cases": 91,
+    "rules": 24,
+    "rulesExecuted": 24,
+    "rulesNotExecuted": []
+  },
+  "generatedBy": "crates/arkts/lsp/src/config_lang/schema/rule_differential.rs::measure",
+  "notExecuted": [],
+  "reference": {
+    "arch": "arm64",
+    "command": "HAPX_CONFIG_RULES_ORACLE=1 HAPX_DEVECO_ROOT=<Contents> cargo test -p arkts-lsp --test oracle_config_rules",
+    "devecoVersion": "26.0.0.851",
+    "moduleCheckModuleSha256": "85ac44d502cf190f8e9999c56c1df98f09e8b2e77df8ecac5a5ca0e63281cfce",
+    "nodeVersion": "v24.14.1",
+    "platform": "darwin",
+    "sdkPkgSha256": "285eded3340dc45d56395792eea52cbc60cfb62cfcb7abed923a0505fac05724",
+    "startupConfigSha256": "a37dc15cdadd81a160b1ec4c975a7be2c602e7aca27ed1f0ad986e41b798feb2",
+    "validateUtilSha256": "5199f6b71f6938320df8ce435bd47e8dc5defb902bd3c3ad4cc0c701f7a64b0b",
+    "versionConstSha256": "b782cfa8f1487964af27085e3f10c20717b20cb712a1e5baff0941fb57951b33"
+  },
+  "schemaVersion": 1
+}

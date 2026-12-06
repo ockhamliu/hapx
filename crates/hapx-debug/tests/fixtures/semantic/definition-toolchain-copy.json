@@ -1,0 +1,46 @@
+{
+ "fixture": "definition-toolchain-copy",
+ "caseId": "38fadf8e7043764b",
+ "method": "textDocument/definition",
+ "file": "entry/src/main/ets/view/DemoComponent.ets",
+ "projectRoot": "/workspace/project",
+ "params": {
+  "position": {
+   "character": 26,
+   "line": 52
+  },
+  "textDocument": {
+   "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+  }
+ },
+ "encoding": "utf-16",
+ "officialEncoding": "utf-16",
+ "native": {
+  "range": {
+   "end": {
+    "character": 7,
+    "line": 658
+   },
+   "start": {
+    "character": 4,
+    "line": 658
+   }
+  },
+  "uri": "file:///toolchain/hapx/ide/sdk/default/openharmony/ets/build-tools/ets-loader/node_modules/typescript/lib/lib.es5.d.ts"
+ },
+ "official": [
+  {
+   "range": {
+    "end": {
+     "character": 7,
+     "line": 658
+    },
+    "start": {
+     "character": 4,
+     "line": 658
+    }
+   },
+   "uri": "file:///toolchain/sample/plugins/openharmony/ace-server/node_modules/typescript/lib/lib.es5.d.ts"
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+// header
+{
+  a: 1,
+  /* inline */
+  b: 2
+} // tail

@@ -1,0 +1,8 @@
+update_time: 2026-07-13 00:00:00
+
+> This synthetic root index lists two documentation collections.
+
+### Development and Testing
+
+- [Getting Started](https://docs.example.test/llms/docs-getting-started.txt): Getting Started provides synthetic onboarding material.
+- [Capabilities](https://docs.example.test/llms/docs-capabilities.txt): Capabilities provides a synthetic platform overview.

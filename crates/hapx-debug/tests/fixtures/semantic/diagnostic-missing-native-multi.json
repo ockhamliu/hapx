@@ -1,0 +1,412 @@
+{
+  "fixture": "diagnostic-missing-native-multi",
+  "caseId": "62872ef709c930e4",
+  "method": "textDocument/diagnostic",
+  "file": "entry/src/main/ets/pages/SamplePage.ets",
+  "projectRoot": "/workspace/project",
+  "params": {
+    "textDocument": {
+      "uri": "file:///workspace/project/entry/src/main/ets/pages/SamplePage.ets"
+    }
+  },
+  "encoding": "utf-16",
+  "officialEncoding": "utf-16",
+  "native": {
+    "items": [],
+    "kind": "full",
+    "resultId": "sample-native-v1"
+  },
+  "official": {
+    "items": [
+      {
+        "code": 28079,
+        "data": 28079,
+        "message": "Sample diagnostic message.",
+        "range": {
+          "end": {
+            "character": 35,
+            "line": 86
+          },
+          "start": {
+            "character": 15,
+            "line": 86
+          }
+        },
+        "severity": 2,
+        "source": "tsCheck"
+      },
+      {
+        "code": "invalidInitOfList",
+        "message": "Sample diagnostic message.",
+        "range": {
+          "end": {
+            "character": 14,
+            "line": 99
+          },
+          "start": {
+            "character": 10,
+            "line": 99
+          }
+        },
+        "severity": 2,
+        "source": "etsLint"
+      },
+      {
+        "code": "addTryCatch",
+        "data": [
+          {
+            "diagnostics": [
+              {
+                "code": "addTryCatch",
+                "message": "Sample diagnostic message.",
+                "range": {
+                  "end": {
+                    "character": 69,
+                    "line": 121
+                  },
+                  "start": {
+                    "character": 60,
+                    "line": 121
+                  }
+                },
+                "severity": 2,
+                "source": "etsLint"
+              }
+            ],
+            "edit": {
+              "changes": {
+                "file:///workspace/project/entry/src/main/ets/pages/SamplePage.ets": [
+                  {
+                    "newText": "try {\n  this.getUIContext().getPromptAction().showToast({\n    message: 'Sample notice',\n    duration: SampleConstants.TOAST_INTERVAL_TIME\n  });\n} catch (error) {\n  // TODO: Implement error handling.\n}",
+                    "range": {
+                      "end": {
+                        "character": 25,
+                        "line": 124
+                      },
+                      "start": {
+                        "character": 22,
+                        "line": 121
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "kind": "quickfix",
+            "title": "Apply sample fix"
+          }
+        ],
+        "message": "Sample diagnostic message.",
+        "range": {
+          "end": {
+            "character": 69,
+            "line": 121
+          },
+          "start": {
+            "character": 60,
+            "line": 121
+          }
+        },
+        "severity": 2,
+        "source": "etsLint"
+      },
+      {
+        "code": "addTryCatch",
+        "data": [
+          {
+            "diagnostics": [
+              {
+                "code": "addTryCatch",
+                "message": "Sample diagnostic message.",
+                "range": {
+                  "end": {
+                    "character": 67,
+                    "line": 128
+                  },
+                  "start": {
+                    "character": 58,
+                    "line": 128
+                  }
+                },
+                "severity": 2,
+                "source": "etsLint"
+              }
+            ],
+            "edit": {
+              "changes": {
+                "file:///workspace/project/entry/src/main/ets/pages/SamplePage.ets": [
+                  {
+                    "newText": "try {\n  this.getUIContext().getPromptAction().showToast({\n    message: 'Sample notice',\n    duration: SampleConstants.TOAST_INTERVAL_TIME\n  });\n} catch (error) {\n  // TODO: Implement error handling.\n}",
+                    "range": {
+                      "end": {
+                        "character": 23,
+                        "line": 131
+                      },
+                      "start": {
+                        "character": 20,
+                        "line": 128
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "kind": "quickfix",
+            "title": "Apply sample fix"
+          }
+        ],
+        "message": "Sample diagnostic message.",
+        "range": {
+          "end": {
+            "character": 67,
+            "line": 128
+          },
+          "start": {
+            "character": 58,
+            "line": 128
+          }
+        },
+        "severity": 2,
+        "source": "etsLint"
+      },
+      {
+        "code": "addTryCatch",
+        "data": [
+          {
+            "diagnostics": [
+              {
+                "code": "addTryCatch",
+                "message": "Sample diagnostic message.",
+                "range": {
+                  "end": {
+                    "character": 63,
+                    "line": 442
+                  },
+                  "start": {
+                    "character": 54,
+                    "line": 442
+                  }
+                },
+                "severity": 2,
+                "source": "etsLint"
+              }
+            ],
+            "edit": {
+              "changes": {
+                "file:///workspace/project/entry/src/main/ets/pages/SamplePage.ets": [
+                  {
+                    "newText": "try {\n  this.getUIContext().getPromptAction().showToast({\n    message: 'Sample notice',\n    duration: SampleConstants.TOAST_INTERVAL_TIME\n  });\n} catch (error) {\n  // TODO: Implement error handling.\n}",
+                    "range": {
+                      "end": {
+                        "character": 19,
+                        "line": 445
+                      },
+                      "start": {
+                        "character": 16,
+                        "line": 442
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "kind": "quickfix",
+            "title": "Apply sample fix"
+          }
+        ],
+        "message": "Sample diagnostic message.",
+        "range": {
+          "end": {
+            "character": 63,
+            "line": 442
+          },
+          "start": {
+            "character": 54,
+            "line": 442
+          }
+        },
+        "severity": 2,
+        "source": "etsLint"
+      },
+      {
+        "code": "addTryCatch",
+        "data": [
+          {
+            "diagnostics": [
+              {
+                "code": "addTryCatch",
+                "message": "Sample diagnostic message.",
+                "range": {
+                  "end": {
+                    "character": 63,
+                    "line": 451
+                  },
+                  "start": {
+                    "character": 54,
+                    "line": 451
+                  }
+                },
+                "severity": 2,
+                "source": "etsLint"
+              }
+            ],
+            "edit": {
+              "changes": {
+                "file:///workspace/project/entry/src/main/ets/pages/SamplePage.ets": [
+                  {
+                    "newText": "try {\n  this.getUIContext().getPromptAction().showToast({\n    message: 'Sample notice',\n    duration: SampleConstants.TOAST_INTERVAL_TIME\n  });\n} catch (error) {\n  // TODO: Implement error handling.\n}",
+                    "range": {
+                      "end": {
+                        "character": 19,
+                        "line": 454
+                      },
+                      "start": {
+                        "character": 16,
+                        "line": 451
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "kind": "quickfix",
+            "title": "Apply sample fix"
+          }
+        ],
+        "message": "Sample diagnostic message.",
+        "range": {
+          "end": {
+            "character": 63,
+            "line": 451
+          },
+          "start": {
+            "character": 54,
+            "line": 451
+          }
+        },
+        "severity": 2,
+        "source": "etsLint"
+      },
+      {
+        "code": "addTryCatch",
+        "data": [
+          {
+            "diagnostics": [
+              {
+                "code": "addTryCatch",
+                "message": "Sample diagnostic message.",
+                "range": {
+                  "end": {
+                    "character": 63,
+                    "line": 458
+                  },
+                  "start": {
+                    "character": 54,
+                    "line": 458
+                  }
+                },
+                "severity": 2,
+                "source": "etsLint"
+              }
+            ],
+            "edit": {
+              "changes": {
+                "file:///workspace/project/entry/src/main/ets/pages/SamplePage.ets": [
+                  {
+                    "newText": "try {\n  this.getUIContext().getPromptAction().showToast({\n    message: 'Sample notice',\n    duration: SampleConstants.TOAST_INTERVAL_TIME\n  });\n} catch (error) {\n  // TODO: Implement error handling.\n}",
+                    "range": {
+                      "end": {
+                        "character": 19,
+                        "line": 461
+                      },
+                      "start": {
+                        "character": 16,
+                        "line": 458
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "kind": "quickfix",
+            "title": "Apply sample fix"
+          }
+        ],
+        "message": "Sample diagnostic message.",
+        "range": {
+          "end": {
+            "character": 63,
+            "line": 458
+          },
+          "start": {
+            "character": 54,
+            "line": 458
+          }
+        },
+        "severity": 2,
+        "source": "etsLint"
+      },
+      {
+        "code": "addTryCatch",
+        "data": [
+          {
+            "diagnostics": [
+              {
+                "code": "addTryCatch",
+                "message": "Sample diagnostic message.",
+                "range": {
+                  "end": {
+                    "character": 61,
+                    "line": 465
+                  },
+                  "start": {
+                    "character": 52,
+                    "line": 465
+                  }
+                },
+                "severity": 2,
+                "source": "etsLint"
+              }
+            ],
+            "edit": {
+              "changes": {
+                "file:///workspace/project/entry/src/main/ets/pages/SamplePage.ets": [
+                  {
+                    "newText": "try {\n  this.getUIContext().getPromptAction().showToast({\n    message: 'Sample notice',\n    duration: SampleConstants.TOAST_INTERVAL_TIME\n  });\n} catch (error) {\n  // TODO: Implement error handling.\n}",
+                    "range": {
+                      "end": {
+                        "character": 17,
+                        "line": 468
+                      },
+                      "start": {
+                        "character": 14,
+                        "line": 465
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "kind": "quickfix",
+            "title": "Apply sample fix"
+          }
+        ],
+        "message": "Sample diagnostic message.",
+        "range": {
+          "end": {
+            "character": 61,
+            "line": 465
+          },
+          "start": {
+            "character": 52,
+            "line": 465
+          }
+        },
+        "severity": 2,
+        "source": "etsLint"
+      }
+    ],
+    "kind": "full",
+    "resultId": "sample-v1"
+  }
+}

@@ -1,0 +1,129 @@
+[package]
+name = "hapx"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+description = "The HarmonyOS app development CLI tool built for you and AI agents."
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = "1.0"
+anstream = "1.0"
+anstyle = "1.0"
+# The HTTP/1 framing boundary of the loopback forwarder: hyper decodes chunked
+# bodies and upgrades CONNECT tunnels, which a hand-written header parser cannot
+# promise.
+base64 = "0.22"
+bytes = "1"
+crossbeam-channel = "0.5"
+getrandom = "0.3"
+http-body-util = "0.1"
+hyper = { version = "1.12", features = ["http1", "server", "client"] }
+hyper-util = { version = "0.1", features = ["http1", "tokio"] }
+subtle = "2.6"
+# NTLM protocol backend (MS-NLMP) for the loopback forwarder. Published
+# and maintained; hapx supplies only the narrow session adapter and never the
+# MD4/HMAC/Base64 primitives.
+sspi = { version = "=0.23.1", default-features = false }
+tokio = { version = "1.54", features = ["rt", "net", "time", "io-util", "sync", "macros", "test-util"] }
+zeroize = "1.8"
+lsp-server = "0.10"
+lsp-types = "0.97"
+ignore = "0.4"
+url = "2.5"
+# hapx's own document requests. The agent is created per resolved route with
+# environment proxy detection disabled, so the unified proxy plan stays the
+# only fact.
+ureq = "2"
+clap = { version = "4.5", features = ["derive", "color", "cargo"] }
+clap_complete = { version = "4.5", features = ["unstable-dynamic"] }
+comfy-table = "7.2"
+directories = "6.0"
+flate2 = "1.1"
+fs2 = "0.4"
+include_dir = "0.7"
+indicatif = "0.18"
+libc = "0.2"
+regex = "1.11"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+json5 = "1.3"
+# The shared, IO-free document algebra and renderer options. Formatting range
+# discovery attaches the fixed default options and maps each document to a
+# backend; `hapx fmt` consumes the verified source/config/XML backends below
+hapx-format = { path = "../format" }
+hapx-config = { path = "../config" }
+arkts-format = { path = "../arkts/format" }
+arkts-syntax = { path = "../arkts/syntax" }
+# The shared HarmonyOS project manifest/fact model. The CLI keeps
+# discovery, install/run planning, artifacts and completions; it consumes the
+# lenient manifest projection and hvigor's target rule from this leaf crate.
+hapx-project = { path = "../hapx-project" }
+jaq-core = "3.1.1"
+jaq-json = { version = "2.0.3", features = ["serde"] }
+jaq-std = "3.0.3"
+index = { path = "../doc/index" }
+# The experimental native backend of `hapx serve lsp --experimental` is called
+# in-process through this workspace path dependency; `crates/hapx/src/lsp/native.rs`
+# is the only place CLI arguments become an `arkts_lsp::ServerConfig`. There is no
+# separate executable to shell out to: the language server is this library, so hapx
+# never depends on a server binary being on `PATH`
+arkts-lsp = { path = "../arkts/lsp" }
+# The debug-only black-box probe. Cargo cannot select a dependency
+# by profile, so this path dependency is unconditional: a release build still
+# compiles the library. The `debug` command, its argument types, completion and
+# dispatch are all behind `cfg(debug_assertions)`, so release compiles no use of
+# it and the linker drops the unused implementation from the final binary. The
+# two facts are stated separately in docs/verification.md "Release exclusion".
+hapx-debug = { path = "../hapx-debug" }
+pulldown-cmark = "0.13"
+rayon = "1.12"
+sha2 = "0.10"
+tantivy = "0.26"
+tempfile = "3.20"
+toml = "0.8"
+toml_edit = { version = "0.22", features = ["serde"] }
+notify = "8.2.1"
+
+# The Windows IPC transport of `hapx serve lsp-host`. Named pipes have
+# no std listener, so the Win32 calls live behind `cfg(windows)` in
+# `src/lsp/host/transport.rs`; every other target compiles no use of them.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_Pipes",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Threading",
+] }
+
+[dev-dependencies]
+# The process-level `SIGINT` test drives a real signal; the production
+# dependency already provides `libc`, so this adds no package to the graph.
+libc = "0.2"
+proptest = "1.11"
+trycmd = "1.2"
+# `in_memory` renders live progress into a real terminal buffer so tests can
+# assert the bytes a user sees; it is test-only and never part of the CLI
+# artifact. The workspace resolves dev-dependency features
+# separately, so this does not pull `vt100` into `cargo build`.
+indicatif = { version = "0.18", features = ["in_memory"] }
+# The canonical ArkUI page + hermetic SDK tree, so the `hapx serve lsp
+# --experimental` process test drives the same page as the in-memory, stdio and
+# real-SDK layers (docs/arkts-lsp-design.md §8).
+arkts-lsp-test-support = { path = "../arkts/test-support" }
+# The independent MS-NLMP oracle in the NTLM tests: the production path uses
+# `sspi`, and these crates only recompute the published NTLMv2/MIC construction
+# so a bug in the library and hapx cannot validate itself.
+hmac = "0.13"
+md-5 = "0.11"
+md4 = "0.11"
+# A real TLS handshake through the CONNECT tunnel, with a test-generated CA
+# and the same ring-backed rustls build ureq already uses.
+rcgen = "0.14"
+rustls = { version = "0.23", default-features = false, features = ["ring", "logging", "std", "tls12"] }

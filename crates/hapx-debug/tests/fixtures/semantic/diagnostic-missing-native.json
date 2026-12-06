@@ -1,0 +1,42 @@
+{
+ "fixture": "diagnostic-missing-native",
+ "caseId": "d6b84d471ff62142",
+ "method": "textDocument/diagnostic",
+ "file": "features/sampleFeatureA/src/main/ets/home/views/SampleView.ets",
+ "projectRoot": "/workspace/project",
+ "params": {
+  "textDocument": {
+   "uri": "file:///workspace/project/features/sampleFeatureA/src/main/ets/home/views/SampleView.ets"
+  }
+ },
+ "encoding": "utf-16",
+ "officialEncoding": "utf-16",
+ "native": {
+  "items": [],
+  "kind": "full",
+  "resultId": "620d51fc7e5958f1f35df64ea461e030eee8cd0c716c89d9e8e9d70578294dbb-r04f1ff016ce811697c3a2c15be372d61c57bb3e89a35b391098186bd91d6e392-ddc0ed7d51062ab8a91e22bbe49106dcaf2426b392291650bb92cfdcc34c6cbeb"
+ },
+ "official": {
+  "items": [
+   {
+    "code": 6133,
+    "data": "unusedSymbol",
+    "message": "'scrollY' is declared but its value is never read.",
+    "range": {
+     "end": {
+      "character": 17,
+      "line": 23
+     },
+     "start": {
+      "character": 10,
+      "line": 23
+     }
+    },
+    "severity": 2,
+    "source": "tsCheck"
+   }
+  ],
+  "kind": "full",
+  "resultId": "v1"
+ }
+}

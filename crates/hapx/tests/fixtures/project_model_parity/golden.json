@@ -1,0 +1,2340 @@
+{
+  "cases": {
+    "default-srcpath": {
+      "cli": {
+        "discover": {
+          "ok": "Project { root: \"<ROOT>\", modules: [Module { name: \"entry\", source_dir: \"<ROOT>/entry\", targets: [\"default\"] }], bundle_name: None }"
+        },
+        "load": {
+          "ok": {
+            "completions": {
+              "abilities": [],
+              "build_modes": [],
+              "modules": [
+                "entry",
+                "entry@default"
+              ],
+              "products": [
+                "default"
+              ]
+            },
+            "install_specs": {
+              "explicit": {
+                "error": "module 'missing' was not found"
+              },
+              "nested": {
+                "ok": "[\"entry\"]"
+              },
+              "root": {
+                "ok": "[\"entry\"]"
+              }
+            },
+            "module_specs": {
+              "all": {
+                "ok": "[\"entry\"]"
+              },
+              "first-target": {
+                "ok": "[\"entry@default\"]"
+              },
+              "missing": {
+                "error": "module 'missing' was not found"
+              },
+              "names": {
+                "ok": "[\"entry\"]"
+              }
+            },
+            "modules_from": {
+              "nested": [
+                "entry"
+              ],
+              "requested": [
+                "entry"
+              ],
+              "root": []
+            },
+            "project": {
+              "bundle_name": null,
+              "modules": [
+                {
+                  "name": "entry",
+                  "source_dir": "<ROOT>/entry",
+                  "targets": [
+                    "default"
+                  ]
+                }
+              ],
+              "root": "<ROOT>"
+            },
+            "run_target": {
+              "ability": {
+                "error": "UIAbility 'EntryAbility' was not found in this project"
+              },
+              "auto": {
+                "error": "no UIAbility was found in this project"
+              },
+              "missing-ability": {
+                "error": "UIAbility 'MissingAbility' was not found in this project"
+              }
+            }
+          }
+        }
+      },
+      "lsp": {
+        "root": {
+          "error": "missing required field `srcPath` (field `modules[0].srcPath`) in <ROOT>/build-profile.json5"
+        }
+      }
+    },
+    "duplicate-module-names": {
+      "cli": {
+        "discover": {
+          "ok": "Project { root: \"<ROOT>\", modules: [Module { name: \"entry\", source_dir: \"<ROOT>/./first\", targets: [] }, Module { name: \"entry\", source_dir: \"<ROOT>/./second\", targets: [] }], bundle_name: None }"
+        },
+        "load": {
+          "ok": {
+            "completions": {
+              "abilities": [
+                "FirstAbility",
+                "SecondAbility"
+              ],
+              "build_modes": [],
+              "modules": [
+                "entry",
+                "entry"
+              ],
+              "products": [
+                "default"
+              ]
+            },
+            "install_specs": {
+              "explicit": {
+                "error": "module 'missing' was not found"
+              },
+              "nested": {
+                "ok": "[\"entry\"]"
+              },
+              "root": {
+                "error": "multiple installable modules are available (entry, entry); select one with --modules"
+              }
+            },
+            "module_specs": {
+              "all": {
+                "ok": "[\"entry\", \"entry\"]"
+              },
+              "first-target": {
+                "ok": "[\"entry@default\"]"
+              },
+              "missing": {
+                "error": "module 'missing' was not found"
+              },
+              "names": {
+                "ok": "[\"entry\", \"entry\"]"
+              }
+            },
+            "modules_from": {
+              "nested": [
+                "entry"
+              ],
+              "requested": [
+                "entry,entry"
+              ],
+              "root": []
+            },
+            "project": {
+              "bundle_name": null,
+              "modules": [
+                {
+                  "name": "entry",
+                  "source_dir": "<ROOT>/./first",
+                  "targets": []
+                },
+                {
+                  "name": "entry",
+                  "source_dir": "<ROOT>/./second",
+                  "targets": []
+                }
+              ],
+              "root": "<ROOT>"
+            },
+            "run_target": {
+              "ability": {
+                "error": "UIAbility 'EntryAbility' was not found in this project"
+              },
+              "auto": {
+                "error": "multiple UIAbilities are available (entry/FirstAbility, entry/SecondAbility); specify --ability or narrow the selection with --modules"
+              },
+              "missing-ability": {
+                "error": "UIAbility 'MissingAbility' was not found in this project"
+              }
+            }
+          }
+        }
+      },
+      "lsp": {
+        "root": {
+          "error": "duplicate module name `entry` (first declared at modules[0]) (field `modules[1].name`) in <ROOT>/build-profile.json5"
+        }
+      }
+    },
+    "empty-directory": {
+      "cli": {
+        "discover": {
+          "error": "not in a valid HarmonyOS project (a project-level build-profile.json5 containing a modules array was not found)"
+        },
+        "load": {
+          "error": "failed to read <ROOT>/build-profile.json5: No such file or directory (os error 2)"
+        }
+      },
+      "lsp": {
+        "root": {
+          "error": "missing required file build-profile.json5 in <ROOT>/build-profile.json5"
+        }
+      }
+    },
+    "empty-modules": {
+      "cli": {
+        "discover": {
+          "ok": "Project { root: \"<ROOT>\", modules: [], bundle_name: Some(\"com.example.empty\") }"
+        },
+        "load": {
+          "ok": {
+            "completions": {
+              "abilities": [],
+              "build_modes": [],
+              "modules": [],
+              "products": [
+                "default"
+              ]
+            },
+            "install_specs": {
+              "explicit": {
+                "error": "module 'missing' was not found"
+              },
+              "nested": {
+                "error": "no installable modules were found in this project; only entry, feature, and shared modules produce installable HAP/HSP packages"
+              },
+              "root": {
+                "error": "no installable modules were found in this project; only entry, feature, and shared modules produce installable HAP/HSP packages"
+              }
+            },
+            "module_specs": {
+              "all": {
+                "ok": "[]"
+              },
+              "first-target": {
+                "error": "module 'entry' was not found"
+              },
+              "missing": {
+                "error": "module 'missing' was not found"
+              },
+              "names": {
+                "error": "module '' was not found"
+              }
+            },
+            "modules_from": {
+              "nested": [],
+              "requested": [
+                ""
+              ],
+              "root": []
+            },
+            "project": {
+              "bundle_name": "com.example.empty",
+              "modules": [],
+              "root": "<ROOT>"
+            },
+            "run_target": {
+              "ability": {
+                "error": "UIAbility 'EntryAbility' was not found in this project"
+              },
+              "auto": {
+                "error": "no UIAbility was found in this project"
+              },
+              "missing-ability": {
+                "error": "UIAbility 'MissingAbility' was not found in this project"
+              }
+            }
+          }
+        }
+      },
+      "lsp": {
+        "root": {
+          "ok": {
+            "case_sensitive_check": false,
+            "config_digest": "89fb65a2a002e0fb8b35d01a4afb7d9a17a9dd95181c0f8d685c85d4e1692115",
+            "issues": [],
+            "module_dependencies": {},
+            "modules": [],
+            "product_plan": {
+              "active": null,
+              "degraded": [],
+              "products": [],
+              "source_sets": {}
+            },
+            "products": [],
+            "root": "<ROOT>",
+            "sdk": {
+              "compatible": null,
+              "compile": null,
+              "target": null
+            },
+            "standalone_config_digest": "89fb65a2a002e0fb8b35d01a4afb7d9a17a9dd95181c0f8d685c85d4e1692115",
+            "workspace_uri": "file://<ROOT>"
+          }
+        }
+      }
+    },
+    "entry-without-name": {
+      "cli": {
+        "discover": {
+          "ok": "Project { root: \"<ROOT>\", modules: [Module { name: \"entry\", source_dir: \"<ROOT>/./entry\", targets: [] }], bundle_name: None }"
+        },
+        "load": {
+          "ok": {
+            "completions": {
+              "abilities": [],
+              "build_modes": [],
+              "modules": [
+                "entry"
+              ],
+              "products": [
+                "default"
+              ]
+            },
+            "install_specs": {
+              "explicit": {
+                "error": "module 'missing' was not found"
+              },
+              "nested": {
+                "error": "cannot determine whether module 'entry' is installable: failed to read <ROOT>/./entry/src/main/module.json5: No such file or directory (os error 2); select the modules to install with --modules"
+              },
+              "root": {
+                "error": "cannot determine whether module 'entry' is installable: failed to read <ROOT>/./entry/src/main/module.json5: No such file or directory (os error 2); select the modules to install with --modules"
+              }
+            },
+            "module_specs": {
+              "all": {
+                "ok": "[\"entry\"]"
+              },
+              "first-target": {
+                "ok": "[\"entry@default\"]"
+              },
+              "missing": {
+                "error": "module 'missing' was not found"
+              },
+              "names": {
+                "ok": "[\"entry\"]"
+              }
+            },
+            "modules_from": {
+              "nested": [],
+              "requested": [
+                "entry"
+              ],
+              "root": []
+            },
+            "project": {
+              "bundle_name": null,
+              "modules": [
+                {
+                  "name": "entry",
+                  "source_dir": "<ROOT>/./entry",
+                  "targets": []
+                }
+              ],
+              "root": "<ROOT>"
+            },
+            "run_target": {
+              "ability": {
+                "error": "UIAbility 'EntryAbility' was not found in this project"
+              },
+              "auto": {
+                "error": "no UIAbility was found in this project"
+              },
+              "missing-ability": {
+                "error": "UIAbility 'MissingAbility' was not found in this project"
+              }
+            }
+          }
+        }
+      },
+      "lsp": {
+        "root": {
+          "error": "missing required field `name` (field `modules[0].name`) in <ROOT>/build-profile.json5"
+        }
+      }
+    },
+    "escaping-srcpath": {
+      "cli": {
+        "discover": {
+          "ok": "Project { root: \"<ROOT>\", modules: [Module { name: \"escape\", source_dir: \"<ROOT>/../outside\", targets: [] }], bundle_name: None }"
+        },
+        "load": {
+          "ok": {
+            "completions": {
+              "abilities": [],
+              "build_modes": [],
+              "modules": [
+                "escape"
+              ],
+              "products": [
+                "default"
+              ]
+            },
+            "install_specs": {
+              "explicit": {
+                "error": "module 'missing' was not found"
+              },
+              "nested": {
+                "error": "cannot determine whether module 'escape' is installable: failed to read <ROOT>/../outside/src/main/module.json5: No such file or directory (os error 2); select the modules to install with --modules"
+              },
+              "root": {
+                "error": "cannot determine whether module 'escape' is installable: failed to read <ROOT>/../outside/src/main/module.json5: No such file or directory (os error 2); select the modules to install with --modules"
+              }
+            },
+            "module_specs": {
+              "all": {
+                "ok": "[\"escape\"]"
+              },
+              "first-target": {
+                "error": "module 'entry' was not found"
+              },
+              "missing": {
+                "error": "module 'missing' was not found"
+              },
+              "names": {
+                "ok": "[\"escape\"]"
+              }
+            },
+            "modules_from": {
+              "nested": [],
+              "requested": [
+                "escape"
+              ],
+              "root": []
+            },
+            "project": {
+              "bundle_name": null,
+              "modules": [
+                {
+                  "name": "escape",
+                  "source_dir": "<ROOT>/../outside",
+                  "targets": []
+                }
+              ],
+              "root": "<ROOT>"
+            },
+            "run_target": {
+              "ability": {
+                "error": "UIAbility 'EntryAbility' was not found in this project"
+              },
+              "auto": {
+                "error": "no UIAbility was found in this project"
+              },
+              "missing-ability": {
+                "error": "UIAbility 'MissingAbility' was not found in this project"
+              }
+            }
+          }
+        }
+      },
+      "lsp": {
+        "root": {
+          "error": "module srcPath ../outside escapes the project root <ROOT> (field `modules[0].srcPath`) in <ROOT>/build-profile.json5"
+        }
+      }
+    },
+    "flat-module-manifest": {
+      "cli": {
+        "discover": {
+          "ok": "Project { root: \"<ROOT>\", modules: [Module { name: \"entry\", source_dir: \"<ROOT>/./entry\", targets: [] }], bundle_name: None }"
+        },
+        "load": {
+          "ok": {
+            "completions": {
+              "abilities": [],
+              "build_modes": [],
+              "modules": [
+                "entry"
+              ],
+              "products": [
+                "default"
+              ]
+            },
+            "install_specs": {
+              "explicit": {
+                "error": "module 'missing' was not found"
+              },
+              "nested": {
+                "ok": "[\"entry\"]"
+              },
+              "root": {
+                "error": "cannot determine whether module 'entry' is installable: module type is missing from <ROOT>/./entry/src/main/module.json5; select the modules to install with --modules"
+              }
+            },
+            "module_specs": {
+              "all": {
+                "ok": "[\"entry\"]"
+              },
+              "first-target": {
+                "ok": "[\"entry@default\"]"
+              },
+              "missing": {
+                "error": "module 'missing' was not found"
+              },
+              "names": {
+                "ok": "[\"entry\"]"
+              }
+            },
+            "modules_from": {
+              "nested": [
+                "entry"
+              ],
+              "requested": [
+                "entry"
+              ],
+              "root": []
+            },
+            "project": {
+              "bundle_name": null,
+              "modules": [
+                {
+                  "name": "entry",
+                  "source_dir": "<ROOT>/./entry",
+                  "targets": []
+                }
+              ],
+              "root": "<ROOT>"
+            },
+            "run_target": {
+              "ability": {
+                "error": "UIAbility 'EntryAbility' was not found in this project"
+              },
+              "auto": {
+                "error": "no UIAbility was found in this project"
+              },
+              "missing-ability": {
+                "error": "UIAbility 'MissingAbility' was not found in this project"
+              }
+            }
+          }
+        }
+      },
+      "lsp": {
+        "root": {
+          "ok": {
+            "case_sensitive_check": false,
+            "config_digest": "a5793e93e739148f5970b3a655e325c45b198992caf89b75fc0919424bffbc4e",
+            "issues": [
+              {
+                "message": "missing optional file AppScope/app.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing optional file entry/oh-package.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing optional file entry/oh_modules/.ohpm/lock.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing source root entry/src/main/ts for module `entry`",
+                "severity": "Warning"
+              }
+            ],
+            "module_dependencies": {
+              "entry": []
+            },
+            "modules": [
+              {
+                "dependencies": {},
+                "language": "TypeScript",
+                "name": "entry",
+                "oh_modules_roots": [],
+                "root": "<ROOT>/entry",
+                "sdk": null,
+                "source_root": "<ROOT>/entry/src/main/ts"
+              }
+            ],
+            "product_plan": {
+              "active": null,
+              "degraded": [],
+              "products": [],
+              "source_sets": {
+                "entry": []
+              }
+            },
+            "products": [],
+            "root": "<ROOT>",
+            "sdk": {
+              "compatible": null,
+              "compile": null,
+              "target": null
+            },
+            "standalone_config_digest": "a5793e93e739148f5970b3a655e325c45b198992caf89b75fc0919424bffbc4e",
+            "workspace_uri": "file://<ROOT>"
+          }
+        }
+      }
+    },
+    "invalid-build-profile": {
+      "cli": {
+        "discover": {
+          "error": "invalid JSON5 in <ROOT>/build-profile.json5: EOF parsing value at line 1 column 1"
+        },
+        "load": {
+          "error": "invalid JSON5 in <ROOT>/build-profile.json5: EOF parsing value at line 1 column 1"
+        }
+      },
+      "lsp": {
+        "root": {
+          "error": "invalid JSON5: EOF parsing value at line 1 column 1 in <ROOT>/build-profile.json5"
+        }
+      }
+    },
+    "invalid-module-manifest": {
+      "cli": {
+        "discover": {
+          "ok": "Project { root: \"<ROOT>\", modules: [Module { name: \"entry\", source_dir: \"<ROOT>/./entry\", targets: [] }, Module { name: \"library\", source_dir: \"<ROOT>/./library\", targets: [] }], bundle_name: None }"
+        },
+        "load": {
+          "ok": {
+            "completions": {
+              "abilities": [],
+              "build_modes": [],
+              "modules": [
+                "entry",
+                "library"
+              ],
+              "products": [
+                "default"
+              ]
+            },
+            "install_specs": {
+              "explicit": {
+                "error": "module 'missing' was not found"
+              },
+              "nested": {
+                "ok": "[\"entry\"]"
+              },
+              "root": {
+                "error": "cannot determine whether module 'entry' is installable: invalid JSON5 in <ROOT>/./entry/src/main/module.json5: EOF parsing value at line 1 column 1; select the modules to install with --modules"
+              }
+            },
+            "module_specs": {
+              "all": {
+                "ok": "[\"entry\", \"library\"]"
+              },
+              "first-target": {
+                "ok": "[\"entry@default\"]"
+              },
+              "missing": {
+                "error": "module 'missing' was not found"
+              },
+              "names": {
+                "ok": "[\"entry\", \"library\"]"
+              }
+            },
+            "modules_from": {
+              "nested": [
+                "entry"
+              ],
+              "requested": [
+                "entry,library"
+              ],
+              "root": []
+            },
+            "project": {
+              "bundle_name": null,
+              "modules": [
+                {
+                  "name": "entry",
+                  "source_dir": "<ROOT>/./entry",
+                  "targets": []
+                },
+                {
+                  "name": "library",
+                  "source_dir": "<ROOT>/./library",
+                  "targets": []
+                }
+              ],
+              "root": "<ROOT>"
+            },
+            "run_target": {
+              "ability": {
+                "error": "UIAbility 'EntryAbility' was not found in this project"
+              },
+              "auto": {
+                "error": "no UIAbility was found in this project"
+              },
+              "missing-ability": {
+                "error": "UIAbility 'MissingAbility' was not found in this project"
+              }
+            }
+          }
+        }
+      },
+      "lsp": {
+        "root": {
+          "ok": {
+            "case_sensitive_check": false,
+            "config_digest": "ab97a816423ae46bdd4d2d8987706c82d299b266bb3c3bd78762303ab58a8380",
+            "issues": [
+              {
+                "message": "missing optional file AppScope/app.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing optional file entry/oh-package.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing optional file entry/oh_modules/.ohpm/lock.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing optional file library/oh-package.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing optional file library/oh_modules/.ohpm/lock.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing source root entry/src/main/ets for module `entry`",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing source root library/src/main/ets for module `library`",
+                "severity": "Warning"
+              },
+              {
+                "message": "required project input entry/src/main/module.json5 could not be parsed: invalid JSON5: EOF parsing value at line 1 column 1",
+                "severity": "Error"
+              }
+            ],
+            "module_dependencies": {
+              "entry": [],
+              "library": []
+            },
+            "modules": [
+              {
+                "dependencies": {},
+                "language": "ArkTs",
+                "name": "entry",
+                "oh_modules_roots": [],
+                "root": "<ROOT>/entry",
+                "sdk": null,
+                "source_root": "<ROOT>/entry/src/main/ets"
+              },
+              {
+                "dependencies": {},
+                "language": "ArkTs",
+                "name": "library",
+                "oh_modules_roots": [],
+                "root": "<ROOT>/library",
+                "sdk": null,
+                "source_root": "<ROOT>/library/src/main/ets"
+              }
+            ],
+            "product_plan": {
+              "active": null,
+              "degraded": [],
+              "products": [],
+              "source_sets": {
+                "entry": [],
+                "library": []
+              }
+            },
+            "products": [],
+            "root": "<ROOT>",
+            "sdk": {
+              "compatible": null,
+              "compile": null,
+              "target": null
+            },
+            "standalone_config_digest": "ab97a816423ae46bdd4d2d8987706c82d299b266bb3c3bd78762303ab58a8380",
+            "workspace_uri": "file://<ROOT>"
+          }
+        }
+      }
+    },
+    "missing-source-root": {
+      "cli": {
+        "discover": {
+          "ok": "Project { root: \"<ROOT>\", modules: [Module { name: \"entry\", source_dir: \"<ROOT>/./entry\", targets: [] }], bundle_name: None }"
+        },
+        "load": {
+          "ok": {
+            "completions": {
+              "abilities": [],
+              "build_modes": [],
+              "modules": [
+                "entry"
+              ],
+              "products": [
+                "default"
+              ]
+            },
+            "install_specs": {
+              "explicit": {
+                "error": "module 'missing' was not found"
+              },
+              "nested": {
+                "ok": "[\"entry\"]"
+              },
+              "root": {
+                "ok": "[\"entry\"]"
+              }
+            },
+            "module_specs": {
+              "all": {
+                "ok": "[\"entry\"]"
+              },
+              "first-target": {
+                "ok": "[\"entry@default\"]"
+              },
+              "missing": {
+                "error": "module 'missing' was not found"
+              },
+              "names": {
+                "ok": "[\"entry\"]"
+              }
+            },
+            "modules_from": {
+              "nested": [
+                "entry"
+              ],
+              "requested": [
+                "entry"
+              ],
+              "root": []
+            },
+            "project": {
+              "bundle_name": null,
+              "modules": [
+                {
+                  "name": "entry",
+                  "source_dir": "<ROOT>/./entry",
+                  "targets": []
+                }
+              ],
+              "root": "<ROOT>"
+            },
+            "run_target": {
+              "ability": {
+                "error": "UIAbility 'EntryAbility' was not found in this project"
+              },
+              "auto": {
+                "error": "no UIAbility was found in this project"
+              },
+              "missing-ability": {
+                "error": "UIAbility 'MissingAbility' was not found in this project"
+              }
+            }
+          }
+        }
+      },
+      "lsp": {
+        "root": {
+          "ok": {
+            "case_sensitive_check": false,
+            "config_digest": "b3e97fbc532188e6aea38e1ab5962128c42f513bbd44864f36dc7784b0294dcb",
+            "issues": [
+              {
+                "message": "missing optional file AppScope/app.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing optional file entry/oh-package.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing optional file entry/oh_modules/.ohpm/lock.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing source root entry/src/main/ets for module `entry`",
+                "severity": "Warning"
+              }
+            ],
+            "module_dependencies": {
+              "entry": []
+            },
+            "modules": [
+              {
+                "dependencies": {},
+                "language": "ArkTs",
+                "name": "entry",
+                "oh_modules_roots": [],
+                "root": "<ROOT>/entry",
+                "sdk": null,
+                "source_root": "<ROOT>/entry/src/main/ets"
+              }
+            ],
+            "product_plan": {
+              "active": null,
+              "degraded": [],
+              "products": [],
+              "source_sets": {
+                "entry": []
+              }
+            },
+            "products": [],
+            "root": "<ROOT>",
+            "sdk": {
+              "compatible": null,
+              "compile": null,
+              "target": null
+            },
+            "standalone_config_digest": "b3e97fbc532188e6aea38e1ab5962128c42f513bbd44864f36dc7784b0294dcb",
+            "workspace_uri": "file://<ROOT>"
+          }
+        }
+      }
+    },
+    "missing-srcpath": {
+      "cli": {
+        "discover": {
+          "ok": "Project { root: \"<ROOT>\", modules: [Module { name: \"entry\", source_dir: \"<ROOT>/entry\", targets: [] }], bundle_name: None }"
+        },
+        "load": {
+          "ok": {
+            "completions": {
+              "abilities": [],
+              "build_modes": [],
+              "modules": [
+                "entry"
+              ],
+              "products": [
+                "default"
+              ]
+            },
+            "install_specs": {
+              "explicit": {
+                "error": "module 'missing' was not found"
+              },
+              "nested": {
+                "ok": "[\"entry\"]"
+              },
+              "root": {
+                "ok": "[\"entry\"]"
+              }
+            },
+            "module_specs": {
+              "all": {
+                "ok": "[\"entry\"]"
+              },
+              "first-target": {
+                "ok": "[\"entry@default\"]"
+              },
+              "missing": {
+                "error": "module 'missing' was not found"
+              },
+              "names": {
+                "ok": "[\"entry\"]"
+              }
+            },
+            "modules_from": {
+              "nested": [
+                "entry"
+              ],
+              "requested": [
+                "entry"
+              ],
+              "root": []
+            },
+            "project": {
+              "bundle_name": null,
+              "modules": [
+                {
+                  "name": "entry",
+                  "source_dir": "<ROOT>/entry",
+                  "targets": []
+                }
+              ],
+              "root": "<ROOT>"
+            },
+            "run_target": {
+              "ability": {
+                "error": "UIAbility 'EntryAbility' was not found in this project"
+              },
+              "auto": {
+                "error": "no UIAbility was found in this project"
+              },
+              "missing-ability": {
+                "error": "UIAbility 'MissingAbility' was not found in this project"
+              }
+            }
+          }
+        }
+      },
+      "lsp": {
+        "root": {
+          "error": "missing required field `srcPath` (field `modules[0].srcPath`) in <ROOT>/build-profile.json5"
+        }
+      }
+    },
+    "missing-unknown-fields": {
+      "cli": {
+        "discover": {
+          "ok": "Project { root: \"<ROOT>\", modules: [Module { name: \"entry\", source_dir: \"<ROOT>/./entry\", targets: [\"default\"] }], bundle_name: None }"
+        },
+        "load": {
+          "ok": {
+            "completions": {
+              "abilities": [],
+              "build_modes": [],
+              "modules": [
+                "entry",
+                "entry@default"
+              ],
+              "products": [
+                "default"
+              ]
+            },
+            "install_specs": {
+              "explicit": {
+                "error": "module 'missing' was not found"
+              },
+              "nested": {
+                "ok": "[\"entry\"]"
+              },
+              "root": {
+                "ok": "[\"entry\"]"
+              }
+            },
+            "module_specs": {
+              "all": {
+                "ok": "[\"entry\"]"
+              },
+              "first-target": {
+                "ok": "[\"entry@default\"]"
+              },
+              "missing": {
+                "error": "module 'missing' was not found"
+              },
+              "names": {
+                "ok": "[\"entry\"]"
+              }
+            },
+            "modules_from": {
+              "nested": [
+                "entry"
+              ],
+              "requested": [
+                "entry"
+              ],
+              "root": []
+            },
+            "project": {
+              "bundle_name": null,
+              "modules": [
+                {
+                  "name": "entry",
+                  "source_dir": "<ROOT>/./entry",
+                  "targets": [
+                    "default"
+                  ]
+                }
+              ],
+              "root": "<ROOT>"
+            },
+            "run_target": {
+              "ability": {
+                "error": "UIAbility 'EntryAbility' was not found in this project"
+              },
+              "auto": {
+                "error": "no UIAbility was found in this project"
+              },
+              "missing-ability": {
+                "error": "UIAbility 'MissingAbility' was not found in this project"
+              }
+            }
+          }
+        }
+      },
+      "lsp": {
+        "root": {
+          "ok": {
+            "case_sensitive_check": false,
+            "config_digest": "dfd925e28f30d1459e01428cebb38272f2b7887013bcf6f964c9a165f807415a",
+            "issues": [
+              {
+                "message": "missing optional file AppScope/app.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing optional file entry/oh_modules/.ohpm/lock.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing source root entry/src/main/ets for module `entry`",
+                "severity": "Warning"
+              }
+            ],
+            "module_dependencies": {
+              "entry": []
+            },
+            "modules": [
+              {
+                "dependencies": {},
+                "language": "ArkTs",
+                "name": "entry",
+                "oh_modules_roots": [],
+                "root": "<ROOT>/entry",
+                "sdk": null,
+                "source_root": "<ROOT>/entry/src/main/ets"
+              }
+            ],
+            "product_plan": {
+              "active": null,
+              "degraded": [],
+              "products": [],
+              "source_sets": {
+                "entry": []
+              }
+            },
+            "products": [],
+            "root": "<ROOT>",
+            "sdk": {
+              "compatible": null,
+              "compile": null,
+              "target": null
+            },
+            "standalone_config_digest": "dfd925e28f30d1459e01428cebb38272f2b7887013bcf6f964c9a165f807415a",
+            "workspace_uri": "file://<ROOT>"
+          }
+        }
+      }
+    },
+    "module-level-build-profile": {
+      "cli": {
+        "discover": {
+          "ok": "Project { root: \"<ROOT>\", modules: [Module { name: \"entry\", source_dir: \"<ROOT>/./entry\", targets: [] }], bundle_name: None }"
+        },
+        "load": {
+          "ok": {
+            "completions": {
+              "abilities": [],
+              "build_modes": [],
+              "modules": [
+                "entry"
+              ],
+              "products": [
+                "default"
+              ]
+            },
+            "install_specs": {
+              "explicit": {
+                "error": "module 'missing' was not found"
+              },
+              "nested": {
+                "ok": "[\"entry\"]"
+              },
+              "root": {
+                "ok": "[\"entry\"]"
+              }
+            },
+            "module_specs": {
+              "all": {
+                "ok": "[\"entry\"]"
+              },
+              "first-target": {
+                "ok": "[\"entry@default\"]"
+              },
+              "missing": {
+                "error": "module 'missing' was not found"
+              },
+              "names": {
+                "ok": "[\"entry\"]"
+              }
+            },
+            "modules_from": {
+              "nested": [
+                "entry"
+              ],
+              "requested": [
+                "entry"
+              ],
+              "root": []
+            },
+            "project": {
+              "bundle_name": null,
+              "modules": [
+                {
+                  "name": "entry",
+                  "source_dir": "<ROOT>/./entry",
+                  "targets": []
+                }
+              ],
+              "root": "<ROOT>"
+            },
+            "run_target": {
+              "ability": {
+                "error": "UIAbility 'EntryAbility' was not found in this project"
+              },
+              "auto": {
+                "error": "no UIAbility was found in this project"
+              },
+              "missing-ability": {
+                "error": "UIAbility 'MissingAbility' was not found in this project"
+              }
+            }
+          }
+        }
+      },
+      "lsp": {
+        "from_cli_discover_path": {
+          "error": "missing required file build-profile.json5 in <ROOT>/entry/src/main/build-profile.json5"
+        },
+        "root": {
+          "ok": {
+            "case_sensitive_check": false,
+            "config_digest": "5a8fffd209a0e4101828af2c08304dae5ec851c862834dd07a011a9d38cab56c",
+            "issues": [
+              {
+                "message": "missing optional file AppScope/app.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing optional file entry/oh-package.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing optional file entry/oh_modules/.ohpm/lock.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing source root entry/src/main/ets for module `entry`",
+                "severity": "Warning"
+              }
+            ],
+            "module_dependencies": {
+              "entry": []
+            },
+            "modules": [
+              {
+                "dependencies": {},
+                "language": "ArkTs",
+                "name": "entry",
+                "oh_modules_roots": [],
+                "root": "<ROOT>/entry",
+                "sdk": null,
+                "source_root": "<ROOT>/entry/src/main/ets"
+              }
+            ],
+            "product_plan": {
+              "active": null,
+              "degraded": [],
+              "products": [],
+              "source_sets": {
+                "entry": []
+              }
+            },
+            "products": [],
+            "root": "<ROOT>",
+            "sdk": {
+              "compatible": null,
+              "compile": null,
+              "target": null
+            },
+            "standalone_config_digest": "5a8fffd209a0e4101828af2c08304dae5ec851c862834dd07a011a9d38cab56c",
+            "workspace_uri": "file://<ROOT>"
+          }
+        }
+      }
+    },
+    "modules-not-array": {
+      "cli": {
+        "discover": {
+          "error": "not in a valid HarmonyOS project (a project-level build-profile.json5 containing a modules array was not found)"
+        },
+        "load": {
+          "ok": {
+            "completions": {
+              "abilities": [],
+              "build_modes": [],
+              "modules": [],
+              "products": [
+                "default"
+              ]
+            },
+            "install_specs": {
+              "explicit": {
+                "error": "module 'missing' was not found"
+              },
+              "nested": {
+                "error": "no installable modules were found in this project; only entry, feature, and shared modules produce installable HAP/HSP packages"
+              },
+              "root": {
+                "error": "no installable modules were found in this project; only entry, feature, and shared modules produce installable HAP/HSP packages"
+              }
+            },
+            "module_specs": {
+              "all": {
+                "ok": "[]"
+              },
+              "first-target": {
+                "error": "module 'entry' was not found"
+              },
+              "missing": {
+                "error": "module 'missing' was not found"
+              },
+              "names": {
+                "error": "module '' was not found"
+              }
+            },
+            "modules_from": {
+              "nested": [],
+              "requested": [
+                ""
+              ],
+              "root": []
+            },
+            "project": {
+              "bundle_name": null,
+              "modules": [],
+              "root": "<ROOT>"
+            },
+            "run_target": {
+              "ability": {
+                "error": "UIAbility 'EntryAbility' was not found in this project"
+              },
+              "auto": {
+                "error": "no UIAbility was found in this project"
+              },
+              "missing-ability": {
+                "error": "UIAbility 'MissingAbility' was not found in this project"
+              }
+            }
+          }
+        }
+      },
+      "lsp": {
+        "root": {
+          "error": "invalid JSON5: expected opening bracket at line 1 column 12 in <ROOT>/build-profile.json5"
+        }
+      }
+    },
+    "multi-module-aliases": {
+      "cli": {
+        "discover": {
+          "ok": "Project { root: \"<ROOT>\", modules: [Module { name: \"phone\", source_dir: \"<ROOT>/./features/phone\", targets: [\"default\"] }, Module { name: \"wearable\", source_dir: \"<ROOT>/./wearable_module\", targets: [\"default\"] }, Module { name: \"entry\", source_dir: \"<ROOT>/./entry\", targets: [] }], bundle_name: None }"
+        },
+        "load": {
+          "ok": {
+            "completions": {
+              "abilities": [
+                "PhoneAbility",
+                "WearableAbility"
+              ],
+              "build_modes": [],
+              "modules": [
+                "phone",
+                "phone@default",
+                "wearable",
+                "wearable@default",
+                "entry"
+              ],
+              "products": [
+                "app-default"
+              ]
+            },
+            "install_specs": {
+              "explicit": {
+                "error": "module 'missing' was not found"
+              },
+              "nested": {
+                "ok": "[\"phone\"]"
+              },
+              "root": {
+                "error": "multiple installable modules are available (phone, wearable, entry); select one with --modules"
+              }
+            },
+            "module_specs": {
+              "all": {
+                "ok": "[\"phone\", \"wearable\", \"entry\"]"
+              },
+              "first-target": {
+                "ok": "[\"phone@default\"]"
+              },
+              "missing": {
+                "error": "module 'missing' was not found"
+              },
+              "names": {
+                "ok": "[\"phone\", \"wearable\", \"entry\"]"
+              }
+            },
+            "modules_from": {
+              "nested": [
+                "phone"
+              ],
+              "requested": [
+                "phone,wearable,entry"
+              ],
+              "root": []
+            },
+            "project": {
+              "bundle_name": null,
+              "modules": [
+                {
+                  "name": "phone",
+                  "source_dir": "<ROOT>/./features/phone",
+                  "targets": [
+                    "default"
+                  ]
+                },
+                {
+                  "name": "wearable",
+                  "source_dir": "<ROOT>/./wearable_module",
+                  "targets": [
+                    "default"
+                  ]
+                },
+                {
+                  "name": "entry",
+                  "source_dir": "<ROOT>/./entry",
+                  "targets": []
+                }
+              ],
+              "root": "<ROOT>"
+            },
+            "run_target": {
+              "ability": {
+                "error": "UIAbility 'EntryAbility' was not found in this project"
+              },
+              "auto": {
+                "error": "multiple UIAbilities are available (phone/PhoneAbility, wearable/WearableAbility); specify --ability or narrow the selection with --modules"
+              },
+              "missing-ability": {
+                "error": "UIAbility 'MissingAbility' was not found in this project"
+              }
+            }
+          }
+        }
+      },
+      "lsp": {
+        "from_cli_discover_path": {
+          "error": "missing required file build-profile.json5 in <ROOT>/features/phone/src/main/build-profile.json5"
+        },
+        "root": {
+          "ok": {
+            "case_sensitive_check": false,
+            "config_digest": "eafb5d1764bfd2d52d3129859036ec11e95749c63ffb226626ce91336198709d",
+            "issues": [
+              {
+                "message": "missing optional file AppScope/app.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing optional file entry/oh-package.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing optional file entry/oh_modules/.ohpm/lock.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing optional file features/phone/oh_modules/.ohpm/lock.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing optional file wearable_module/oh_modules/.ohpm/lock.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing source root entry/src/main/ets for module `entry`",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing source root features/phone/src/main/ets for module `phone`",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing source root wearable_module/src/main/ets for module `wearable`",
+                "severity": "Warning"
+              }
+            ],
+            "module_dependencies": {
+              "entry": [
+                {
+                  "name": "missing",
+                  "root": null,
+                  "spelling": "module-name"
+                },
+                {
+                  "name": "phone",
+                  "root": "<ROOT>/features/phone",
+                  "spelling": "module-name"
+                }
+              ],
+              "phone": [],
+              "wearable": []
+            },
+            "modules": [
+              {
+                "dependencies": {},
+                "language": "ArkTs",
+                "name": "entry",
+                "oh_modules_roots": [],
+                "root": "<ROOT>/entry",
+                "sdk": null,
+                "source_root": "<ROOT>/entry/src/main/ets"
+              },
+              {
+                "dependencies": {},
+                "language": "ArkTs",
+                "name": "phone",
+                "oh_modules_roots": [],
+                "root": "<ROOT>/features/phone",
+                "sdk": null,
+                "source_root": "<ROOT>/features/phone/src/main/ets"
+              },
+              {
+                "dependencies": {},
+                "language": "TypeScript",
+                "name": "wearable",
+                "oh_modules_roots": [],
+                "root": "<ROOT>/wearable_module",
+                "sdk": null,
+                "source_root": "<ROOT>/wearable_module/src/main/ets"
+              }
+            ],
+            "product_plan": {
+              "active": "default",
+              "degraded": [],
+              "products": [
+                "default",
+                "tablet"
+              ],
+              "source_sets": {
+                "entry": [],
+                "phone": [],
+                "wearable": []
+              }
+            },
+            "products": [
+              {
+                "modules": [],
+                "name": "default"
+              },
+              {
+                "modules": [],
+                "name": "tablet"
+              }
+            ],
+            "root": "<ROOT>",
+            "sdk": {
+              "compatible": null,
+              "compile": null,
+              "target": null
+            },
+            "standalone_config_digest": "eafb5d1764bfd2d52d3129859036ec11e95749c63ffb226626ce91336198709d",
+            "workspace_uri": "file://<ROOT>"
+          }
+        }
+      }
+    },
+    "no-app-scope": {
+      "cli": {
+        "discover": {
+          "ok": "Project { root: \"<ROOT>\", modules: [Module { name: \"entry\", source_dir: \"<ROOT>/./entry\", targets: [] }], bundle_name: None }"
+        },
+        "load": {
+          "ok": {
+            "completions": {
+              "abilities": [],
+              "build_modes": [],
+              "modules": [
+                "entry"
+              ],
+              "products": [
+                "default"
+              ]
+            },
+            "install_specs": {
+              "explicit": {
+                "error": "module 'missing' was not found"
+              },
+              "nested": {
+                "ok": "[\"entry\"]"
+              },
+              "root": {
+                "ok": "[\"entry\"]"
+              }
+            },
+            "module_specs": {
+              "all": {
+                "ok": "[\"entry\"]"
+              },
+              "first-target": {
+                "ok": "[\"entry@default\"]"
+              },
+              "missing": {
+                "error": "module 'missing' was not found"
+              },
+              "names": {
+                "ok": "[\"entry\"]"
+              }
+            },
+            "modules_from": {
+              "nested": [
+                "entry"
+              ],
+              "requested": [
+                "entry"
+              ],
+              "root": []
+            },
+            "project": {
+              "bundle_name": null,
+              "modules": [
+                {
+                  "name": "entry",
+                  "source_dir": "<ROOT>/./entry",
+                  "targets": []
+                }
+              ],
+              "root": "<ROOT>"
+            },
+            "run_target": {
+              "ability": {
+                "error": "UIAbility 'EntryAbility' was not found in this project"
+              },
+              "auto": {
+                "error": "no UIAbility was found in this project"
+              },
+              "missing-ability": {
+                "error": "UIAbility 'MissingAbility' was not found in this project"
+              }
+            }
+          }
+        }
+      },
+      "lsp": {
+        "root": {
+          "ok": {
+            "case_sensitive_check": false,
+            "config_digest": "571a9bb23431df462902d3d749a80b395b0944d30ffe0ceaa0a8efd9264f225c",
+            "issues": [
+              {
+                "message": "missing optional file AppScope/app.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing optional file entry/oh_modules/.ohpm/lock.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing source root entry/src/main/ets for module `entry`",
+                "severity": "Warning"
+              }
+            ],
+            "module_dependencies": {
+              "entry": []
+            },
+            "modules": [
+              {
+                "dependencies": {
+                  "dep": "file:../dep"
+                },
+                "language": "ArkTs",
+                "name": "entry",
+                "oh_modules_roots": [],
+                "root": "<ROOT>/entry",
+                "sdk": null,
+                "source_root": "<ROOT>/entry/src/main/ets"
+              }
+            ],
+            "product_plan": {
+              "active": null,
+              "degraded": [],
+              "products": [],
+              "source_sets": {
+                "entry": []
+              }
+            },
+            "products": [],
+            "root": "<ROOT>",
+            "sdk": {
+              "compatible": null,
+              "compile": null,
+              "target": null
+            },
+            "standalone_config_digest": "571a9bb23431df462902d3d749a80b395b0944d30ffe0ceaa0a8efd9264f225c",
+            "workspace_uri": "file://<ROOT>"
+          }
+        }
+      }
+    },
+    "no-modules-key": {
+      "cli": {
+        "discover": {
+          "error": "not in a valid HarmonyOS project (a project-level build-profile.json5 containing a modules array was not found)"
+        },
+        "load": {
+          "ok": {
+            "completions": {
+              "abilities": [],
+              "build_modes": [],
+              "modules": [],
+              "products": [
+                "default"
+              ]
+            },
+            "install_specs": {
+              "explicit": {
+                "error": "module 'missing' was not found"
+              },
+              "nested": {
+                "error": "no installable modules were found in this project; only entry, feature, and shared modules produce installable HAP/HSP packages"
+              },
+              "root": {
+                "error": "no installable modules were found in this project; only entry, feature, and shared modules produce installable HAP/HSP packages"
+              }
+            },
+            "module_specs": {
+              "all": {
+                "ok": "[]"
+              },
+              "first-target": {
+                "error": "module 'entry' was not found"
+              },
+              "missing": {
+                "error": "module 'missing' was not found"
+              },
+              "names": {
+                "error": "module '' was not found"
+              }
+            },
+            "modules_from": {
+              "nested": [],
+              "requested": [
+                ""
+              ],
+              "root": []
+            },
+            "project": {
+              "bundle_name": null,
+              "modules": [],
+              "root": "<ROOT>"
+            },
+            "run_target": {
+              "ability": {
+                "error": "UIAbility 'EntryAbility' was not found in this project"
+              },
+              "auto": {
+                "error": "no UIAbility was found in this project"
+              },
+              "missing-ability": {
+                "error": "UIAbility 'MissingAbility' was not found in this project"
+              }
+            }
+          }
+        }
+      },
+      "lsp": {
+        "root": {
+          "error": "missing required field `modules` (field `modules`) in <ROOT>/build-profile.json5"
+        }
+      }
+    },
+    "products-at-top-level": {
+      "cli": {
+        "discover": {
+          "ok": "Project { root: \"<ROOT>\", modules: [Module { name: \"entry\", source_dir: \"<ROOT>/./entry\", targets: [\"default\", \"default\", \"tablet\", \"phone\", \"ohosTest\", \"empty\"] }], bundle_name: Some(\"com.example.products\") }"
+        },
+        "load": {
+          "ok": {
+            "completions": {
+              "abilities": [
+                "EntryAbility"
+              ],
+              "build_modes": [],
+              "modules": [
+                "entry",
+                "entry@default",
+                "entry@default",
+                "entry@tablet",
+                "entry@phone",
+                "entry@ohosTest",
+                "entry@empty"
+              ],
+              "products": [
+                "default"
+              ]
+            },
+            "install_specs": {
+              "explicit": {
+                "error": "module 'missing' was not found"
+              },
+              "nested": {
+                "ok": "[\"entry\"]"
+              },
+              "root": {
+                "ok": "[\"entry\"]"
+              }
+            },
+            "module_specs": {
+              "all": {
+                "ok": "[\"entry\"]"
+              },
+              "first-target": {
+                "ok": "[\"entry@default\"]"
+              },
+              "missing": {
+                "error": "module 'missing' was not found"
+              },
+              "names": {
+                "ok": "[\"entry\"]"
+              }
+            },
+            "modules_from": {
+              "nested": [
+                "entry"
+              ],
+              "requested": [
+                "entry"
+              ],
+              "root": []
+            },
+            "project": {
+              "bundle_name": "com.example.products",
+              "modules": [
+                {
+                  "name": "entry",
+                  "source_dir": "<ROOT>/./entry",
+                  "targets": [
+                    "default",
+                    "default",
+                    "tablet",
+                    "phone",
+                    "ohosTest",
+                    "empty"
+                  ]
+                }
+              ],
+              "root": "<ROOT>"
+            },
+            "run_target": {
+              "ability": {
+                "ok": "([\"entry\"], \"entry\", \"EntryAbility\")"
+              },
+              "auto": {
+                "ok": "([\"entry\"], \"entry\", \"EntryAbility\")"
+              },
+              "missing-ability": {
+                "error": "UIAbility 'MissingAbility' was not found in this project"
+              }
+            }
+          }
+        }
+      },
+      "lsp": {
+        "root": {
+          "ok": {
+            "case_sensitive_check": true,
+            "config_digest": "4ce7b70eb16b401772c7f2147baff0102a679e0e0fbf6af0a584e661946aa72b",
+            "issues": [
+              {
+                "message": "missing optional file entry/oh-package.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing optional file entry/oh_modules/.ohpm/lock.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing source root entry/src/main/ets for module `entry`",
+                "severity": "Warning"
+              }
+            ],
+            "module_dependencies": {
+              "entry": []
+            },
+            "modules": [
+              {
+                "dependencies": {},
+                "language": "ArkTs",
+                "name": "entry",
+                "oh_modules_roots": [],
+                "root": "<ROOT>/entry",
+                "sdk": null,
+                "source_root": "<ROOT>/entry/src/main/ets"
+              }
+            ],
+            "product_plan": {
+              "active": "default",
+              "degraded": [],
+              "products": [
+                "default",
+                "tablet"
+              ],
+              "source_sets": {
+                "entry": [
+                  {
+                    "applies_to": null,
+                    "name": "phone",
+                    "resource_root": "<ROOT>/entry/src/phone/resources",
+                    "root": "<ROOT>/entry/src/phone"
+                  }
+                ]
+              }
+            },
+            "products": [
+              {
+                "modules": [],
+                "name": "default"
+              },
+              {
+                "modules": [],
+                "name": "tablet"
+              }
+            ],
+            "root": "<ROOT>",
+            "sdk": {
+              "compatible": null,
+              "compile": "5.0.0(12)",
+              "target": null
+            },
+            "standalone_config_digest": "4ce7b70eb16b401772c7f2147baff0102a679e0e0fbf6af0a584e661946aa72b",
+            "workspace_uri": "file://<ROOT>"
+          }
+        }
+      }
+    },
+    "products-under-app": {
+      "cli": {
+        "discover": {
+          "ok": "Project { root: \"<ROOT>\", modules: [Module { name: \"entry\", source_dir: \"<ROOT>/./entry\", targets: [\"tablet\"] }], bundle_name: None }"
+        },
+        "load": {
+          "ok": {
+            "completions": {
+              "abilities": [],
+              "build_modes": [],
+              "modules": [
+                "entry",
+                "entry@tablet"
+              ],
+              "products": [
+                "tablet"
+              ]
+            },
+            "install_specs": {
+              "explicit": {
+                "error": "module 'missing' was not found"
+              },
+              "nested": {
+                "ok": "[\"entry\"]"
+              },
+              "root": {
+                "ok": "[\"entry\"]"
+              }
+            },
+            "module_specs": {
+              "all": {
+                "ok": "[\"entry\"]"
+              },
+              "first-target": {
+                "ok": "[\"entry@tablet\"]"
+              },
+              "missing": {
+                "error": "module 'missing' was not found"
+              },
+              "names": {
+                "ok": "[\"entry\"]"
+              }
+            },
+            "modules_from": {
+              "nested": [
+                "entry"
+              ],
+              "requested": [
+                "entry"
+              ],
+              "root": []
+            },
+            "project": {
+              "bundle_name": null,
+              "modules": [
+                {
+                  "name": "entry",
+                  "source_dir": "<ROOT>/./entry",
+                  "targets": [
+                    "tablet"
+                  ]
+                }
+              ],
+              "root": "<ROOT>"
+            },
+            "run_target": {
+              "ability": {
+                "error": "UIAbility 'EntryAbility' was not found in this project"
+              },
+              "auto": {
+                "error": "no UIAbility was found in this project"
+              },
+              "missing-ability": {
+                "error": "UIAbility 'MissingAbility' was not found in this project"
+              }
+            }
+          }
+        }
+      },
+      "lsp": {
+        "root": {
+          "ok": {
+            "case_sensitive_check": false,
+            "config_digest": "6cafdbc06502a36fe34ebcf6d6d6a1002c34cc1ea3ef1f7c407bdea1b95762d3",
+            "issues": [
+              {
+                "message": "missing optional file AppScope/app.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing optional file entry/oh-package.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing optional file entry/oh_modules/.ohpm/lock.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing source root entry/src/main/ets for module `entry`",
+                "severity": "Warning"
+              }
+            ],
+            "module_dependencies": {
+              "entry": []
+            },
+            "modules": [
+              {
+                "dependencies": {},
+                "language": "ArkTs",
+                "name": "entry",
+                "oh_modules_roots": [],
+                "root": "<ROOT>/entry",
+                "sdk": null,
+                "source_root": "<ROOT>/entry/src/main/ets"
+              }
+            ],
+            "product_plan": {
+              "active": "tablet",
+              "degraded": [],
+              "products": [
+                "tablet"
+              ],
+              "source_sets": {
+                "entry": [
+                  {
+                    "applies_to": [
+                      "tablet"
+                    ],
+                    "name": "tablet",
+                    "resource_root": "<ROOT>/entry/src/tablet/resources",
+                    "root": "<ROOT>/entry/src/tablet"
+                  }
+                ]
+              }
+            },
+            "products": [
+              {
+                "modules": [],
+                "name": "tablet"
+              }
+            ],
+            "root": "<ROOT>",
+            "sdk": {
+              "compatible": "4.1.0(11)",
+              "compile": "5.0.0(12)",
+              "target": "6.0.0(20)"
+            },
+            "standalone_config_digest": "6cafdbc06502a36fe34ebcf6d6d6a1002c34cc1ea3ef1f7c407bdea1b95762d3",
+            "workspace_uri": "file://<ROOT>"
+          }
+        }
+      }
+    },
+    "single-module": {
+      "cli": {
+        "discover": {
+          "ok": "Project { root: \"<ROOT>\", modules: [Module { name: \"entry\", source_dir: \"<ROOT>/./entry\", targets: [\"default\", \"tablet\"] }], bundle_name: Some(\"com.example.single\") }"
+        },
+        "load": {
+          "ok": {
+            "completions": {
+              "abilities": [
+                "EntryAbility"
+              ],
+              "build_modes": [],
+              "modules": [
+                "entry",
+                "entry@default",
+                "entry@tablet"
+              ],
+              "products": [
+                "default"
+              ]
+            },
+            "install_specs": {
+              "explicit": {
+                "error": "module 'missing' was not found"
+              },
+              "nested": {
+                "ok": "[\"entry\"]"
+              },
+              "root": {
+                "ok": "[\"entry\"]"
+              }
+            },
+            "module_specs": {
+              "all": {
+                "ok": "[\"entry\"]"
+              },
+              "first-target": {
+                "ok": "[\"entry@default\"]"
+              },
+              "missing": {
+                "error": "module 'missing' was not found"
+              },
+              "names": {
+                "ok": "[\"entry\"]"
+              }
+            },
+            "modules_from": {
+              "nested": [
+                "entry"
+              ],
+              "requested": [
+                "entry"
+              ],
+              "root": []
+            },
+            "project": {
+              "bundle_name": "com.example.single",
+              "modules": [
+                {
+                  "name": "entry",
+                  "source_dir": "<ROOT>/./entry",
+                  "targets": [
+                    "default",
+                    "tablet"
+                  ]
+                }
+              ],
+              "root": "<ROOT>"
+            },
+            "run_target": {
+              "ability": {
+                "ok": "([\"entry\"], \"entry\", \"EntryAbility\")"
+              },
+              "auto": {
+                "ok": "([\"entry\"], \"entry\", \"EntryAbility\")"
+              },
+              "missing-ability": {
+                "error": "UIAbility 'MissingAbility' was not found in this project"
+              }
+            }
+          }
+        }
+      },
+      "lsp": {
+        "from_cli_discover_path": {
+          "error": "missing required file build-profile.json5 in <ROOT>/entry/src/main/ets/pages/build-profile.json5"
+        },
+        "root": {
+          "ok": {
+            "case_sensitive_check": false,
+            "config_digest": "c5f17c92f2a50c590646b1ee35e66af1bbd237c526e686beb7b67a93c82f69b2",
+            "issues": [],
+            "module_dependencies": {
+              "entry": []
+            },
+            "modules": [
+              {
+                "dependencies": {
+                  "@ohos/hypium": "1.0.19",
+                  "@ohos/router": "1.0.0"
+                },
+                "language": "ArkTs",
+                "name": "entry",
+                "oh_modules_roots": [
+                  "<ROOT>/entry/oh_modules"
+                ],
+                "root": "<ROOT>/entry",
+                "sdk": null,
+                "source_root": "<ROOT>/entry/src/main/ets"
+              }
+            ],
+            "product_plan": {
+              "active": "default",
+              "degraded": [],
+              "products": [
+                "default"
+              ],
+              "source_sets": {
+                "entry": []
+              }
+            },
+            "products": [
+              {
+                "modules": [],
+                "name": "default"
+              }
+            ],
+            "root": "<ROOT>",
+            "sdk": {
+              "compatible": "5.0.0(12)",
+              "compile": "5.0.0(12)",
+              "target": "5.0.0(12)"
+            },
+            "standalone_config_digest": "c5f17c92f2a50c590646b1ee35e66af1bbd237c526e686beb7b67a93c82f69b2",
+            "workspace_uri": "file://<ROOT>"
+          }
+        }
+      }
+    },
+    "types-only-manifest": {
+      "cli": {
+        "discover": {
+          "ok": "Project { root: \"<ROOT>\", modules: [Module { name: \"entry\", source_dir: \"<ROOT>/./entry\", targets: [] }], bundle_name: None }"
+        },
+        "load": {
+          "ok": {
+            "completions": {
+              "abilities": [],
+              "build_modes": [],
+              "modules": [
+                "entry"
+              ],
+              "products": [
+                "default"
+              ]
+            },
+            "install_specs": {
+              "explicit": {
+                "error": "module 'missing' was not found"
+              },
+              "nested": {
+                "ok": "[\"entry\"]"
+              },
+              "root": {
+                "error": "cannot determine whether module 'entry' is installable: module type is missing from <ROOT>/./entry/src/main/module.json5; select the modules to install with --modules"
+              }
+            },
+            "module_specs": {
+              "all": {
+                "ok": "[\"entry\"]"
+              },
+              "first-target": {
+                "ok": "[\"entry@default\"]"
+              },
+              "missing": {
+                "error": "module 'missing' was not found"
+              },
+              "names": {
+                "ok": "[\"entry\"]"
+              }
+            },
+            "modules_from": {
+              "nested": [
+                "entry"
+              ],
+              "requested": [
+                "entry"
+              ],
+              "root": []
+            },
+            "project": {
+              "bundle_name": null,
+              "modules": [
+                {
+                  "name": "entry",
+                  "source_dir": "<ROOT>/./entry",
+                  "targets": []
+                }
+              ],
+              "root": "<ROOT>"
+            },
+            "run_target": {
+              "ability": {
+                "error": "UIAbility 'EntryAbility' was not found in this project"
+              },
+              "auto": {
+                "error": "no UIAbility was found in this project"
+              },
+              "missing-ability": {
+                "error": "UIAbility 'MissingAbility' was not found in this project"
+              }
+            }
+          }
+        }
+      },
+      "lsp": {
+        "root": {
+          "ok": {
+            "case_sensitive_check": false,
+            "config_digest": "161a947771e1a3ae8dfcad60040fdd42ffc20d383ae18836be2692abd16f65d3",
+            "issues": [
+              {
+                "message": "missing optional file AppScope/app.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing optional file entry/oh-package.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing optional file entry/oh_modules/.ohpm/lock.json5",
+                "severity": "Warning"
+              },
+              {
+                "message": "missing source root entry/src/main/ets for module `entry`",
+                "severity": "Warning"
+              },
+              {
+                "message": "required project input entry/src/main/module.json5 could not be parsed: missing required field `module`",
+                "severity": "Error"
+              }
+            ],
+            "module_dependencies": {
+              "entry": []
+            },
+            "modules": [
+              {
+                "dependencies": {},
+                "language": "ArkTs",
+                "name": "entry",
+                "oh_modules_roots": [],
+                "root": "<ROOT>/entry",
+                "sdk": null,
+                "source_root": "<ROOT>/entry/src/main/ets"
+              }
+            ],
+            "product_plan": {
+              "active": null,
+              "degraded": [],
+              "products": [],
+              "source_sets": {
+                "entry": []
+              }
+            },
+            "products": [],
+            "root": "<ROOT>",
+            "sdk": {
+              "compatible": null,
+              "compile": null,
+              "target": null
+            },
+            "standalone_config_digest": "161a947771e1a3ae8dfcad60040fdd42ffc20d383ae18836be2692abd16f65d3",
+            "workspace_uri": "file://<ROOT>"
+          }
+        }
+      }
+    }
+  },
+  "schema": "hapx project model parity v1"
+}

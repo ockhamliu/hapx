@@ -1,0 +1,197 @@
+{
+  "title": "JSON schema for CodeLinter configuration files",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "propertyNames": {
+    "enum": [
+      "files",
+      "ignore",
+      "plugins",
+      "ruleSet",
+      "rules",
+      "overrides",
+      "extRuleSet"
+    ]
+  },
+  "definitions": {
+    "ruleSeverity": {
+      "oneOf": [
+        {
+          "description": "Alarm severity. 0 - turns the rule off; 1 - warning; 2 - error; 3 - suggestion.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        {
+          "description": "Alarm severity. Set it to error, warn, suggestion, or off as appropriate.",
+          "type": "string",
+          "enum": ["off", "suggestion", "warn", "error"]
+        }
+      ]
+    },
+    "rule": {
+      "oneOf": [
+        {
+          "$ref": "#/definitions/ruleSeverity"
+        },
+        {
+          "type": "array",
+          "items": [
+            {
+              "$ref": "#/definitions/ruleSeverity"
+            },
+            {
+              "oneOf": [
+                {
+                  "type": "object"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          ],
+          "minItems": 1,
+          "additionalItems": true
+        }
+      ]
+    },
+    "all": {
+      "properties": {
+        "@typescript-eslint/no-explicit-any": {
+          "$ref": "#/definitions/rule",
+          "description": "Disallow usage of the `any` type"
+        },
+        "@performance/no-high-loaded-frame-rate-range": {
+          "$ref": "#/definitions/rule",
+          "description": "Disallow fixed high frame rates"
+        },
+        "@security/no-unsafe-aes": {
+          "$ref": "#/definitions/rule",
+          "description": "This rule forbids unsafe aes algorithm"
+        },
+        "@hw-stylistic/quotes": {
+          "$ref": "#/definitions/rule",
+          "description": "Enforce the consistent use of single quotes"
+        },
+        "@cross-device-app-dev/color-value": {
+          "$ref": "#/definitions/rule",
+          "description": "This rule validates the value of the color"
+        },
+        "eqeqeq": {
+          "$ref": "#/definitions/rule",
+          "description": "Require the use of '===' and '!=='"
+        }
+      }
+    }
+  },
+  "properties": {
+    "files": {
+      "description": "An array of glob patterns indicating a set of files to which the configuration applies.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "ignore": {
+      "description": "An array of glob patterns indicating a set of files to which the configuration should not apply.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "plugins": {
+      "description": "Reserved field, which is used to load custom rule sets.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "ruleSet": {
+      "description": "Rule set to be applied. Only the built-in rule sets, all and recommended, are supported.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "plugin:@typescript-eslint/recommended",
+          "plugin:@typescript-eslint/all",
+          "plugin:@cross-device-app-dev/recommended",
+          "plugin:@hw-stylistic/recommended",
+          "plugin:@performance/recommended",
+          "plugin:@security/recommended",
+          "plugin:@correctness/recommended"
+        ]
+      }
+    },
+    "rules": {
+      "description": "Rules different from those in the specified rule set.",
+      "type": "object",
+      "$ref": "#/definitions/all"
+    },
+    "overrides": {
+      "type": "array",
+      "description": "Provides custom configuration that only applies to files and folders that match specific glob patterns.",
+      "items": {
+        "type": "object",
+        "propertyNames": {
+          "enum": ["files", "excluded", "rules", "extRules"]
+        },
+        "properties": {
+          "files": {
+            "description": "An array of glob patterns indicating files and folders to which the overrides configuration applies, relative to the directory of the configuration file.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "contains": {
+              "type": "string"
+            }
+          },
+          "excluded": {
+            "description": "An array of glob patterns indicating files and folders to be excluded.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rules": {
+            "description": "Custom rules different from those in the common configuration.",
+            "$ref": "#/properties/rules"
+          },
+          "extRules": {
+            "description": "Custom rules",
+            "type": "object"
+          }
+        },
+        "required": ["files"]
+      }
+    },
+    "extRuleSet": {
+      "type": "array",
+      "description": "Ext Rule Set.",
+      "items": {
+        "type": "object",
+        "propertyNames": {
+          "enum": ["ruleSetName", "packagePath", "extRules"]
+        },
+        "properties": {
+          "ruleSetName": {
+            "description": "Rule set name.",
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^(@(?![0-9\\-_])[a-z0-9\\-_]+(?<![\\-_])/)?(?![0-9\\-_.])[a-z0-9\\-_.]+(?<![\\-_.])$"
+          },
+          "packagePath": {
+            "description": "PackagePath.",
+            "type": "string"
+          },
+          "extRules": {
+            "description": "Custom rules",
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}

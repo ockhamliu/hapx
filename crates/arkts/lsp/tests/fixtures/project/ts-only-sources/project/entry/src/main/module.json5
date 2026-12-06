@@ -1,0 +1,10 @@
+{
+  "module": {
+    "name": "entry",
+    "type": "entry",
+    "srcEntry": "./ts/app.ts",
+    "deviceTypes": [
+      "phone"
+    ]
+  }
+}

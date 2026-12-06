@@ -1,0 +1,5 @@
+# Keep source text stable across checkout platforms.
+* text=auto eol=lf
+
+# Test fixtures are byte-exact inputs; some intentionally contain CRLF.
+**/tests/fixtures/** -text

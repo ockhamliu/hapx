@@ -1,0 +1,628 @@
+{
+ "schemaVersion": 1,
+ "caseKind": "type-checker",
+ "scope": "semantic",
+ "note": "Callable/constructable (TS 2349/2351) plus the existing call-diagnostic family, measured batch-wise. This corpus is deliberately self-contained TypeScript: the reference collector runs vanilla TypeScript 4.9.5, NOT the DevEco build the blessed type oracle names. See callable_baseline.json for the compiler identity and the exact regeneration command.",
+ "cases": [
+  {
+   "id": "call-number",
+   "note": "2349 on a number binding",
+   "source": "const n = 1;\nn();\n"
+  },
+  {
+   "id": "call-string",
+   "note": "2349 on a string binding",
+   "source": "const s = 'x';\ns();\n"
+  },
+  {
+   "id": "call-boolean",
+   "note": "2349 on a boolean binding",
+   "source": "const b = true;\nb();\n"
+  },
+  {
+   "id": "call-bigint",
+   "note": "2349 on a bigint binding",
+   "source": "const g = 1n;\ng();\n"
+  },
+  {
+   "id": "call-void",
+   "note": "2349 on a void binding",
+   "source": "declare const v: void;\nv();\n"
+  },
+  {
+   "id": "call-never",
+   "note": "2349 on a never binding",
+   "source": "declare const nv: never;\nnv();\n"
+  },
+  {
+   "id": "call-object-keyword",
+   "note": "2349 on `object` (prints `{}`)",
+   "source": "declare const o: object;\no();\n"
+  },
+  {
+   "id": "call-object-literal",
+   "note": "2349 on an expression object literal",
+   "source": "const o = { a: 1 };\no();\n"
+  },
+  {
+   "id": "call-object-type-literal",
+   "note": "2349 on a signature-less type literal",
+   "source": "declare const o: { a: number };\no();\n"
+  },
+  {
+   "id": "call-array",
+   "note": "2349 on an array",
+   "source": "const arr = [1];\narr();\n"
+  },
+  {
+   "id": "call-tuple",
+   "note": "2349 on a tuple",
+   "source": "declare const t: [number];\nt();\n"
+  },
+  {
+   "id": "call-parenthesised",
+   "note": "the anchor keeps the parentheses",
+   "source": "const n = 1;\n(n)();\n"
+  },
+  {
+   "id": "call-string-literal",
+   "note": "a literal widens to its apparent primitive",
+   "source": "const s: 'a' = 'a';\ns();\n"
+  },
+  {
+   "id": "new-number",
+   "note": "2351 on a number binding",
+   "source": "const n = 1;\nnew n();\n"
+  },
+  {
+   "id": "new-object-literal",
+   "note": "2351 on an expression object literal",
+   "source": "const o = { a: 1 };\nnew o();\n"
+  },
+  {
+   "id": "new-array",
+   "note": "2351 on an array",
+   "source": "declare const a: number[];\nnew a();\n"
+  },
+  {
+   "id": "new-tuple",
+   "note": "2351 on a tuple",
+   "source": "declare const t: [number];\nnew t();\n"
+  },
+  {
+   "id": "new-void",
+   "note": "2351 on a void binding",
+   "source": "declare const v: void;\nnew v();\n"
+  },
+  {
+   "id": "new-never",
+   "note": "2351 on a never binding",
+   "source": "declare const nv: never;\nnew nv();\n"
+  },
+  {
+   "id": "new-object-keyword",
+   "note": "2351 on `object` (prints `{}`)",
+   "source": "declare const o: object;\nnew o();\n"
+  },
+  {
+   "id": "new-parenthesised",
+   "note": "the anchor keeps the parentheses",
+   "source": "const n = 1;\nnew (n)();\n"
+  },
+  {
+   "id": "ok-function",
+   "note": "a plain callable function",
+   "source": "function f(x: number): number { return x; }\nf(1);\n"
+  },
+  {
+   "id": "ok-function-type",
+   "note": "a function-typed value",
+   "source": "const f: (x: number) => number = (x: number) => x;\nf(1);\n"
+  },
+  {
+   "id": "ok-arrow",
+   "note": "an arrow value",
+   "source": "const g = (x: number): number => x;\nconst y: number = g(1);\n"
+  },
+  {
+   "id": "ok-method",
+   "note": "an object-literal method",
+   "source": "const o = { m(x: number): number { return x; } };\no.m(1);\n"
+  },
+  {
+   "id": "ok-class-method",
+   "note": "a class method through an instance",
+   "source": "class A { m(x: number): number { return x; } }\nconst a = new A();\na.m(1);\n"
+  },
+  {
+   "id": "ok-new-class",
+   "note": "a class constructor",
+   "source": "class A { constructor(x: number) {} }\nnew A(1);\n"
+  },
+  {
+   "id": "ok-overload",
+   "note": "a function overload group",
+   "source": "function f(x: number): string;\nfunction f(x: string): string;\nfunction f(x: number | string): string { return ''; }\nf(1);\n"
+  },
+  {
+   "id": "ok-type-call-signature",
+   "note": "an inline call-signature type literal",
+   "source": "declare const f: { (): void };\nf();\n"
+  },
+  {
+   "id": "ok-type-construct-signature",
+   "note": "an inline construct-signature type literal",
+   "source": "declare const C: { new (): Date };\nnew C();\n"
+  },
+  {
+   "id": "ok-type-index-signature",
+   "note": "an index-signature type literal (silent in both)",
+   "source": "declare const o: { [k: string]: number };\no();\n"
+  },
+  {
+   "id": "arg-2345",
+   "note": "an argument relation",
+   "source": "function f(x: number): void {}\nf('a');\n"
+  },
+  {
+   "id": "too-many-2554",
+   "note": "excess arguments",
+   "source": "function f(x: number): void {}\nf(1, 2);\n"
+  },
+  {
+   "id": "too-few-2554",
+   "note": "missing arguments",
+   "source": "function f(x: number, y: number): void {}\nf(1);\n"
+  },
+  {
+   "id": "rest-2555",
+   "note": "a rest parameter's lower bound",
+   "source": "function f(x: number, ...xs: string[]): void {}\nf();\n"
+  },
+  {
+   "id": "type-args-2558",
+   "note": "a wrong type-argument count",
+   "source": "function id<T>(x: T): T { return x; }\nid<number, string>(1);\n"
+  },
+  {
+   "id": "overload-no-match-2769",
+   "note": "the reference's TS 2769 family (not implemented)",
+   "source": "function f(x: number): void;\nfunction f(x: string): void;\nfunction f(x: number | string): void {}\nf(true);\n"
+  },
+  {
+   "id": "ctor-arg-2345",
+   "note": "a constructor argument relation",
+   "source": "class A { constructor(x: number) {} }\nnew A('x');\n"
+  },
+  {
+   "id": "ctor-too-few-2554",
+   "note": "a missing constructor argument",
+   "source": "class A { constructor(x: number) {} }\nnew A();\n"
+  },
+  {
+   "id": "ctor-too-many-2554",
+   "note": "an excess constructor argument",
+   "source": "class A {}\nnew A(1);\n"
+  },
+  {
+   "id": "ctor-ok-optional",
+   "note": "an optional constructor parameter",
+   "source": "class A { constructor(x?: number) {} }\nnew A();\n"
+  },
+  {
+   "id": "ctor-ok-overload",
+   "note": "a constructor overload group's accepted call",
+   "source": "class A { constructor(x: number); constructor(x: string); constructor(x: number | string) {} }\nnew A(1);\n"
+  },
+  {
+   "id": "ctor-overload-2769",
+   "note": "the reference's TS 2769 family for constructors (not implemented)",
+   "source": "class A { constructor(x: number); constructor(x: string); constructor(x: number | string) {} }\nnew A(true);\n"
+  },
+  {
+   "id": "ctor-defaulted-ok",
+   "note": "a defaulted constructor parameter is optional",
+   "source": "class A { constructor(x: number, y = 1) {} }\nnew A(1, 2);\n"
+  },
+  {
+   "id": "ctor-defaulted-too-few",
+   "note": "the defaulted tail's lower bound",
+   "source": "class A { constructor(x: number, y = 1) {} }\nnew A();\n"
+  },
+  {
+   "id": "ctor-rest-2555",
+   "note": "a constructor rest parameter's lower bound",
+   "source": "class A { constructor(x: number, ...xs: string[]) {} }\nnew A();\n"
+  },
+  {
+   "id": "ctor-type-args-2558",
+   "note": "type arguments on a non-generic constructor: the HIR records the list, so the 2558 agrees",
+   "source": "class A { constructor(x: number) {} }\nnew A<number>('x');\n"
+  },
+  {
+   "id": "ctor-single-sig-arg",
+   "note": "one bodyless signature beside its implementation: the signature is the candidate",
+   "source": "class A { constructor(x: number); constructor(x: number) {} }\nnew A('x');\n"
+  },
+  {
+   "id": "ctor-sig-narrower-impl",
+   "note": "a narrower public signature decides the argument, not the wider implementation",
+   "source": "class A { constructor(x: number); constructor(x: number | string) {} }\nnew A('x');\n"
+  },
+  {
+   "id": "ctor-sig-two-params-impl-one",
+   "note": "the public signature's arity, not the implementation's",
+   "source": "class A { constructor(x: number, y: number); constructor(x: number) {} }\nnew A(1);\n"
+  },
+  {
+   "id": "ctor-inherited-ok",
+   "note": "a derived class inherits its base's constructor signature",
+   "source": "class Base { constructor(x: number) {} }\nclass Derived extends Base {}\nnew Derived(1);\n"
+  },
+  {
+   "id": "ctor-inherited-mismatch",
+   "note": "the inherited parameter type still rejects the argument",
+   "source": "class Base { constructor(x: number) {} }\nclass Derived extends Base {}\nnew Derived('x');\n"
+  },
+  {
+   "id": "ctor-inherited-chain",
+   "note": "the constructor signature is inherited through two levels",
+   "source": "class Base { constructor(x: number) {} }\nclass Mid extends Base {}\nclass Leaf extends Mid {}\nnew Leaf('x');\n"
+  },
+  {
+   "id": "ctor-qualified-base",
+   "note": "a qualified heritage base fails closed instead of following a same-named local class",
+   "source": "class ns { constructor(x: string) {} }\nnamespace ns { export class Base { constructor(x: number) {} } }\nclass D extends ns.Base {}\nnew D(1);\n"
+  },
+  {
+   "id": "ctor-qualified-base-mismatch",
+   "note": "the same shape's mismatch: the reference reports against ns.Base, this stage fails closed (recorded miss)",
+   "source": "class ns { constructor(x: string) {} }\nnamespace ns { export class Base { constructor(x: number) {} } }\nclass D extends ns.Base {}\nnew D('x');\n"
+  },
+  {
+   "id": "ctor-typeargs-generic-count",
+   "note": "a generic class counts its declared type parameters",
+   "source": "class Box<T> { constructor(v: T) {} }\nnew Box<number, string>(1);\n"
+  },
+  {
+   "id": "ctor-typeargs-generic-ok",
+   "note": "a generic class accepts exactly its declared type-argument count",
+   "source": "class Box<T> { constructor(v: T) {} }\nnew Box<number>(1);\n"
+  },
+  {
+   "id": "ctor-typeargs-generic-noctor",
+   "note": "a generic class with the implicit zero-argument constructor",
+   "source": "class Box<T> {}\nnew Box<number>();\n"
+  },
+  {
+   "id": "ctor-generic-infer-number",
+   "note": "the class type parameter is inferred from a number argument",
+   "source": "class Box<T> { constructor(v: T) {} }\nnew Box(1);\n"
+  },
+  {
+   "id": "ctor-generic-infer-string",
+   "note": "the class type parameter is inferred from a string argument",
+   "source": "class Box<T> { constructor(v: T) {} }\nnew Box('x');\n"
+  },
+  {
+   "id": "ctor-generic-explicit-mismatch",
+   "note": "a written type argument instantiates the constructor parameter",
+   "source": "class Box<T> { constructor(v: T) {} }\nnew Box<number>('x');\n"
+  },
+  {
+   "id": "ctor-generic-two-params",
+   "note": "two class type parameters bind positionally",
+   "source": "class Pair<A, B> { constructor(a: A, b: B) {} }\nnew Pair(1, 'x');\n"
+  },
+  {
+   "id": "ctor-generic-two-params-mismatch",
+   "note": "the second bound parameter rejects its argument",
+   "source": "class Pair<A, B> { constructor(a: A, b: B) {} }\nconst p = new Pair<number, string>(1, 2);\n"
+  },
+  {
+   "id": "ctor-generic-noctor-arity",
+   "note": "the implicit zero-argument constructor keeps its arity relation",
+   "source": "class B<T> {}\nnew B<number>(1);\n"
+  },
+  {
+   "id": "ctor-generic-zero-args",
+   "note": "an unbound type parameter still reports the declared arity",
+   "source": "class Box<T> { constructor(v: T) {} }\nnew Box();\n"
+  },
+  {
+   "id": "ctor-generic-constraint-violated",
+   "note": "a class type parameter's extends clause is not lowered (recorded miss)",
+   "source": "class Box<T extends number> { constructor(v: T) {} }\nnew Box<string>('x');\n"
+  },
+  {
+   "id": "ctor-generic-repeated-parameter",
+   "note": "one class parameter at two argument positions is unprovable (recorded miss)",
+   "source": "class Pair<T> { constructor(a: T, b: T) {} }\nnew Pair(1, 'x');\n"
+  },
+  {
+   "id": "ctor-compare-argument",
+   "note": "a comparison is not a type-argument list",
+   "source": "class A { constructor(x: boolean) {} }\nnew A(1 < 2);\n"
+  },
+  {
+   "id": "ctor-compare-excess",
+   "note": "an excess argument beside a comparison still reports the arity",
+   "source": "class A { constructor(x: boolean) {} }\nnew A(1 < 2, 3);\n"
+  },
+  {
+   "id": "new-noargs-typeargs-nongeneric",
+   "note": "a type-argument list with no argument list, on a non-generic class",
+   "source": "class A {}\nnew A<number>;\n"
+  },
+  {
+   "id": "new-noargs-typeargs-generic-arities",
+   "note": "the same spelling on a generic class keeps its declared arity",
+   "source": "class Box<T>{constructor(v:T){}}\nlet b = new Box<number>;\n"
+  },
+  {
+   "id": "new-noargs-generic-zero",
+   "note": "a generic class with no list and no arguments",
+   "source": "class Box<T>{constructor(v:T){}}\nnew Box;\n"
+  },
+  {
+   "id": "new-nested-class-typeargs",
+   "note": "a class declared in a function body: the count is not reached (recorded miss)",
+   "source": "function f() { class A {} new A<number>(); }\n"
+  },
+  {
+   "id": "new-nested-class-arg",
+   "note": "a class declared in a function body: its constructor relation is not reached (recorded miss)",
+   "source": "function f() { class A { constructor(x: number) {} } new A('x'); }\n"
+  },
+  {
+   "id": "new-class-expression-typeargs",
+   "note": "a class expression's type-argument count is not reached (recorded miss)",
+   "source": "const C = class {};\nnew C<number>();\n"
+  },
+  {
+   "id": "new-class-expression-arg",
+   "note": "a class expression's constructor relation is not reached (recorded miss)",
+   "source": "const C = class { constructor(x: number) {} };\nnew C('x');\n"
+  },
+  {
+   "id": "new-namespace-class-typeargs",
+   "note": "a namespace-qualified class's type-argument count is not reached (recorded miss)",
+   "source": "namespace ns { export class C {} }\nnew ns.C<number>();\n"
+  },
+  {
+   "id": "new-namespace-class-arg",
+   "note": "a namespace-qualified class's constructor relation is not reached (recorded miss)",
+   "source": "namespace ns { export class C { constructor(x: number) {} } }\nnew ns.C('x');\n"
+  },
+  {
+   "id": "name-class-value-call",
+   "note": "a class value called, by its own name",
+   "source": "class A {}\nA();\n"
+  },
+  {
+   "id": "name-class-value-binding-call",
+   "note": "a binding that names the class value",
+   "source": "class A {}\nconst b = A;\nb();\n"
+  },
+  {
+   "id": "name-class-instance-call",
+   "note": "an instance produced by `new`",
+   "source": "class A {}\nconst a = new A();\na();\n"
+  },
+  {
+   "id": "name-class-instance-new",
+   "note": "`new` over an instance",
+   "source": "class A {}\nconst a = new A();\nnew a();\n"
+  },
+  {
+   "id": "name-class-value-new",
+   "note": "`new` over a class value is the reference's silence",
+   "source": "class A {}\nconst b = A;\nnew b();\n"
+  },
+  {
+   "id": "name-instance-annotation",
+   "note": "a class annotation denotes the instance side",
+   "source": "class A {}\ndeclare const a: A;\na();\n"
+  },
+  {
+   "id": "name-parenthesised-instance-new",
+   "note": "a parenthesised `new` expression is an instance",
+   "source": "class A {}\nnew (new A());\n"
+  },
+  {
+   "id": "name-optional-instance-call",
+   "note": "an optional call reads the same instance",
+   "source": "class A {}\nconst a = new A();\na?.();\n"
+  },
+  {
+   "id": "name-callable-interface",
+   "note": "an interface with a call signature is callable",
+   "source": "interface F { (x: number): void }\ndeclare const f: F;\nf(1);\n"
+  },
+  {
+   "id": "name-constructable-interface",
+   "note": "an interface with a construct signature is constructable",
+   "source": "interface C { new (): Date }\ndeclare const c: C;\nnew c();\n"
+  },
+  {
+   "id": "name-plain-interface-call",
+   "note": "an interface with neither signature is not callable",
+   "source": "interface I { a: number }\ndeclare const i: I;\ni();\n"
+  },
+  {
+   "id": "name-plain-interface-new",
+   "note": "an interface with neither signature is not constructable",
+   "source": "interface I { a: number }\ndeclare const i: I;\nnew i();\n"
+  },
+  {
+   "id": "name-call-interface-new",
+   "note": "`new` over a call-only interface is the reference's 7009 family (recorded miss)",
+   "source": "interface F { (x: number): void }\ndeclare const f: F;\nnew f();\n"
+  },
+  {
+   "id": "name-parameter-instance-call",
+   "note": "a parameter annotated with a class is not reached (recorded miss)",
+   "source": "class A {}\nfunction g(x: A) { x(); }\n"
+  },
+  {
+   "id": "name-class-value-ctor-arg",
+   "note": "a class value's constructor arguments are not gathered (recorded miss)",
+   "source": "class A { constructor(x: number) {} }\nconst b = A;\nnew b('x');\n"
+  },
+  {
+   "id": "name-type-alias-call",
+   "note": "a type alias used as a callee is not expanded (recorded miss)",
+   "source": "type C = { a: number };\ndeclare const c: C;\nc();\n"
+  },
+  {
+   "id": "index-signature-new",
+   "note": "`new` over an index-signature type literal",
+   "source": "declare const o: { [k: string]: number };\nnew o();\n"
+  },
+  {
+   "id": "index-signature-number-key",
+   "note": "a number-keyed index signature",
+   "source": "declare const o: { [k: number]: string };\no();\n"
+  },
+  {
+   "id": "index-signature-with-property",
+   "note": "an index signature beside a property prints first",
+   "source": "declare const o: { a: number; [k: string]: number };\no();\n"
+  },
+  {
+   "id": "index-signature-with-call-signature",
+   "note": "a call signature keeps the literal fail-closed",
+   "source": "declare const o: { [k: string]: number; (): void };\no();\n"
+  },
+  {
+   "id": "name-merged-interface-call",
+   "note": "declarations of one interface merge: a call signature in either makes the merged one callable",
+   "source": "interface F { (x: number): void }\ninterface F { a: number }\ndeclare const f: F;\nf(1);\n"
+  },
+  {
+   "id": "name-merged-interface-call-reversed",
+   "note": "the same merge with the declarations in the other order",
+   "source": "interface F { a: number }\ninterface F { (x: number): void }\ndeclare const f: F;\nf(1);\n"
+  },
+  {
+   "id": "name-merged-interface-new",
+   "note": "a merged construct signature is constructable",
+   "source": "interface C { new (): Date }\ninterface C { a: number }\ndeclare const c: C;\nnew c();\n"
+  },
+  {
+   "id": "name-merged-interface-new-reversed",
+   "note": "the same merge with the declarations in the other order",
+   "source": "interface C { a: number }\ninterface C { new (): Date }\ndeclare const c: C;\nnew c();\n"
+  },
+  {
+   "id": "name-construct-only-call",
+   "note": "a construct-only interface called: 2348 with the type's own spelling",
+   "source": "interface C { new (): Date }\ndeclare const c: C;\nc();\n"
+  },
+  {
+   "id": "name-construct-only-call-args",
+   "note": "the same report spans the whole call when it has arguments",
+   "source": "interface C { new (x: number): Date }\ndeclare const c: C;\nc(1);\n"
+  },
+  {
+   "id": "name-construct-only-new",
+   "note": "`new` over a construct-only interface is silent",
+   "source": "interface C { new (): Date }\ndeclare const c: C;\nnew c();\n"
+  },
+  {
+   "id": "index-readonly-call",
+   "note": "a readonly index signature keeps its modifier",
+   "source": "declare const o: { readonly [k: string]: number };\no();\n"
+  },
+  {
+   "id": "index-readonly-new",
+   "note": "the same modifier on the construct side",
+   "source": "declare const o: { readonly [k: string]: number };\nnew o();\n"
+  },
+  {
+   "id": "index-readonly-property-name",
+   "note": "`readonly` without a following name is the property's name",
+   "source": "declare const o: { readonly: number };\no();\n"
+  },
+  {
+   "id": "name-generic-annotation-call",
+   "note": "a generic class annotation denotes the instance side",
+   "source": "class A<T> {}\ndeclare const a: A<number>;\na();\n"
+  },
+  {
+   "id": "name-typeof-annotation-call",
+   "note": "a `typeof A` annotation is not modelled (recorded miss)",
+   "source": "class A {}\ndeclare const b: typeof A;\nb();\n"
+  },
+  {
+   "id": "name-method-literal-call",
+   "note": "a method member's spelling is not modelled (recorded miss)",
+   "source": "declare const o: { m(): void };\no();\n"
+  },
+  {
+   "id": "name-method-index-literal-call",
+   "note": "a method beside an index signature is the same recorded miss",
+   "source": "declare const o: { m(): void; [k: string]: unknown };\no();\n"
+  },
+  {
+   "id": "name-readonly-property-call",
+   "note": "a readonly property's modifier is not modelled (recorded miss)",
+   "source": "declare const o: { readonly a: number };\no();\n"
+  },
+  {
+   "id": "name-recovered-call-signature",
+   "note": "a body the ArkTS parser recovers must not produce a nominal answer",
+   "source": "interface F { <T>(x: T): void }\ndeclare const f: F;\nf(1);\n"
+  },
+  {
+   "id": "name-readonly-string-property-call",
+   "note": "a readonly string-named property is not modelled (recorded miss)",
+   "source": "declare const o: { readonly \"a\": number };\no();\n"
+  },
+  {
+   "id": "name-readonly-number-property-call",
+   "note": "a readonly numeric property is not modelled (recorded miss)",
+   "source": "declare const o: { readonly 1: number };\no();\n"
+  },
+  {
+   "id": "name-readonly-computed-property-call",
+   "note": "a readonly computed property is not modelled (recorded miss)",
+   "source": "declare const o: { readonly ['a']: number };\no();\n"
+  },
+  {
+   "id": "name-readonly-index-and-string-property",
+   "note": "a readonly index signature beside a readonly string property (recorded miss)",
+   "source": "declare const o: { readonly [k: string]: number; readonly \"a\": number };\no();\n"
+  },
+  {
+   "id": "index-readonly-param-named-readonly",
+   "note": "the parameter may itself be named readonly",
+   "source": "declare const o: { readonly [readonly: string]: number };\no();\n"
+  },
+  {
+   "id": "method-overload-2769",
+   "note": "a class method overload group with no winner (TS 2769)",
+   "source": "class C { m(x: number): void; m(x: string): void; m(x: number | string): void {} }\nconst c = new C();\nc.m(true);\n"
+  },
+  {
+   "id": "overload-optional-params-2769",
+   "note": "optional parameters in the candidate line spell `y?: string | undefined` (recorded miss)",
+   "source": "function f(x: number, y?: string): void;\nfunction f(x: string, y?: string): void;\nfunction f(x: any, y?: any): void {}\nf(true);\n"
+  },
+  {
+   "id": "overload-rest-params-2769",
+   "note": "rest parameters in the candidate line spell `...xs: string[]` (recorded miss)",
+   "source": "function f(x: number, ...xs: string[]): void;\nfunction f(x: string, ...xs: number[]): void;\nfunction f(x: any, ...xs: any[]): void {}\nf(true, true);\n"
+  },
+  {
+   "id": "overload-four-signatures-2769",
+   "note": "more than three candidates use the reference's last-overload wording (recorded miss)",
+   "source": "function f(x: number): void;\nfunction f(x: string): void;\nfunction f(x: boolean): void;\nfunction f(x: null): void;\nfunction f(x: any): void {}\nf(1n);\n"
+  },
+  {
+   "id": "overload-arity-ineligible-2769",
+   "note": "an arity-ineligible candidate makes the reference report a single 2345 (recorded miss)",
+   "source": "function f(x: number): void;\nfunction f(x: string, y: string): void;\nfunction f(x: any, y?: any): void {}\nf(true);\n"
+  }
+ ]
+}

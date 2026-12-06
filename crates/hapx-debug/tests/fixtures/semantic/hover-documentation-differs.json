@@ -1,0 +1,50 @@
+{
+  "fixture": "hover-documentation-differs",
+  "caseId": "d0fdfbd872de8a35",
+  "method": "textDocument/hover",
+  "file": "features/sampleFeatureC/src/main/ets/account/components/SampleLogin.ets",
+  "projectRoot": "/workspace/project",
+  "params": {
+    "position": {
+      "character": 14,
+      "line": 142
+    },
+    "textDocument": {
+      "uri": "file:///workspace/project/features/sampleFeatureC/src/main/ets/account/components/SampleLogin.ets"
+    }
+  },
+  "encoding": "utf-16",
+  "officialEncoding": "utf-16",
+  "native": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```ets\nenum SampleType\n```\n\nSample type documentation from the native model.\n\n@since 1\n\ndeclared at line 61, character 13 in sample.d.ts"
+    },
+    "range": {
+      "end": {
+        "character": 24,
+        "line": 142
+      },
+      "start": {
+        "character": 14,
+        "line": 142
+      }
+    }
+  },
+  "official": {
+    "contents": {
+      "kind": "plaintext",
+      "value": "{\"info\":[{\"code\":{\"language\":\"ts\",\"value\":\"enum SampleType\"},\"data\":[{\"document\":\"Sample type documentation from the vendor model with a {@link SampleMethod#sample } link.\",\"tags\":[\"@since 1\"]}]}]}"
+    },
+    "range": {
+      "end": {
+        "character": 24,
+        "line": 142
+      },
+      "start": {
+        "character": 14,
+        "line": 142
+      }
+    }
+  }
+}

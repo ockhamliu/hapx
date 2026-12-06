@@ -1,0 +1,50 @@
+{
+  "fixture": "hover-vendor-plaintext-equivalent",
+  "caseId": "bd2fe8f9827758e5",
+  "method": "textDocument/hover",
+  "file": "entry/src/main/ets/view/DemoComponent.ets",
+  "projectRoot": "/workspace/project",
+  "params": {
+    "position": {
+      "character": 9,
+      "line": 17
+    },
+    "textDocument": {
+      "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+    }
+  },
+  "encoding": "utf-16",
+  "officialEncoding": "utf-16",
+  "native": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```ets\nclass SampleConstants\n```\n\ndeclared at line 15, character 13 in SampleConstants.ets"
+    },
+    "range": {
+      "end": {
+        "character": 23,
+        "line": 17
+      },
+      "start": {
+        "character": 9,
+        "line": 17
+      }
+    }
+  },
+  "official": {
+    "contents": {
+      "kind": "plaintext",
+      "value": "{\"info\":[{\"code\":{\"language\":\"ts\",\"value\":\"class SampleConstants\"},\"data\":[{\"document\":\"\",\"tags\":[]}]}]}"
+    },
+    "range": {
+      "end": {
+        "character": 23,
+        "line": 17
+      },
+      "start": {
+        "character": 9,
+        "line": 17
+      }
+    }
+  }
+}

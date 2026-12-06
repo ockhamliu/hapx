@@ -1,0 +1,17 @@
+{
+  "app": {
+    "signingConfigs": [],
+    "compileSdkVersion": "5.0.0(12)"
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default"
+        }
+      ]
+    }
+  ]
+}

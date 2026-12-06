@@ -1,0 +1,111 @@
+{
+  "title": "Hvigor configuration",
+  "description": "Build configuration and scripts in the DevEco hvigor System.",
+  "type": "object",
+  "propertyNames": {
+    "enum": [
+      "modelVersion",
+      "dependencies",
+      "execution",
+      "logging",
+      "debugging",
+      "nodeOptions",
+      "javaOptions",
+      "parameterFile",
+      "properties"
+    ]
+  },
+  "properties": {
+    "modelVersion": {
+      "description": "Identifies the development version.",
+      "type": "string"
+    },
+    "parameterFile": {
+      "description": "The path to the user customized parameter configuration file.",
+      "type": "string",
+      "pattern": "^(\\./|\\.\\./|/)[\\s\\S]+$"
+    },
+    "dependencies": {
+      "description": "Define the plugins and dependency libraries used in the build.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "execution": {
+      "description": "Define the running mode or capability of the hvigor.",
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "analyze",
+          "daemon",
+          "incremental",
+          "parallel",
+          "typeCheck",
+          "optimizationStrategy"
+        ]
+      },
+      "properties": {
+        "analyze": {
+          "description": "Define the build analyze mode or capability of the hvigor.",
+          "type": ["string", "boolean"],
+          "default": "default",
+          "enum": ["default", "verbose", "normal", "advanced", "ultrafine", false]
+        },
+        "daemon": {
+          "description": "Indicate whether to execute the build in daemon mode.",
+          "type": "boolean",
+          "default": true
+        },
+        "incremental": {
+          "description": "Indicate whether to enable the incremental build capability.",
+          "type": "boolean",
+          "default": true
+        },
+        "parallel": {
+          "description": "Indicate whether to enable the parallel build capability.",
+          "type": "boolean",
+          "default": true
+        },
+        "typeCheck": {
+          "description": "Whether to enable type checking for the build script hvigorfile.ts.",
+          "type": "boolean",
+          "default": false
+        },
+        "optimizationStrategy": {
+          "description": "Define the optimization strategy.",
+          "type": "string",
+          "enum": ["memory", "performance"]
+        }
+      }
+    },
+    "logging": {
+      "description": "Define the log capability of the Hvigor.",
+      "type": "object",
+      "propertyName": {
+        "enum": ["level"]
+      },
+      "properties": {
+        "level": {
+          "description": "Select the hvigor log level.",
+          "type": "string",
+          "enum": ["debug", "info", "warn", "error"]
+        }
+      }
+    },
+    "properties": {
+      "description": "Define the properties capability of the Hvigor.",
+      "type": "object",
+      "additionalProperties": {
+        "type": ["boolean", "string", "integer", "number"]
+      },
+      "properties": {
+        "hvigor.cacheDir": {
+          "description": "Define the specified storage path for the .hvigor cache folder under the project root directory.",
+          "type": "string"
+        }
+      }
+    }
+  },
+  "required": ["modelVersion", "dependencies"]
+}

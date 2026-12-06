@@ -1,0 +1,259 @@
+{
+ "fixture": "references-toolchain-resolution",
+ "caseId": "4606651af2d2fffc",
+ "method": "textDocument/references",
+ "file": "features/sampleFeatureB/src/main/ets/map/pages/SampleGroupList.ets",
+ "projectRoot": "/workspace/project",
+ "params": {
+  "context": {
+   "includeDeclaration": true
+  },
+  "position": {
+   "character": 39,
+   "line": 34
+  },
+  "textDocument": {
+   "uri": "file:///workspace/project/features/sampleFeatureB/src/main/ets/map/pages/SampleGroupList.ets"
+  }
+ },
+ "encoding": "utf-16",
+ "officialEncoding": "utf-16",
+ "native": [
+  {
+   "range": {
+    "end": {
+     "character": 32,
+     "line": 33
+    },
+    "start": {
+     "character": 10,
+     "line": 33
+    }
+   },
+   "uri": "file:///toolchain/hapx/ide/sdk/default/hms/ets/api/@hms.core.map.map.d.ts"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 52,
+     "line": 33
+    },
+    "start": {
+     "character": 30,
+     "line": 33
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureB/src/main/ets/map/pages/SampleGroupList.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 61,
+     "line": 34
+    },
+    "start": {
+     "character": 39,
+     "line": 34
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureB/src/main/ets/map/pages/SampleGroupList.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 61,
+     "line": 89
+    },
+    "start": {
+     "character": 39,
+     "line": 89
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureI/src/main/ets/mapService/components/SampleMapPage.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 52,
+     "line": 90
+    },
+    "start": {
+     "character": 30,
+     "line": 90
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureI/src/main/ets/mapService/components/SampleMapPage.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 61,
+     "line": 34
+    },
+    "start": {
+     "character": 39,
+     "line": 34
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureJ/src/main/ets/travel/components/SampleMapPage.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 52,
+     "line": 35
+    },
+    "start": {
+     "character": 30,
+     "line": 35
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureJ/src/main/ets/travel/components/SampleMapPage.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 52,
+     "line": 36
+    },
+    "start": {
+     "character": 30,
+     "line": 36
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureJ/src/main/ets/travel/components/SampleRouterPlan.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 61,
+     "line": 38
+    },
+    "start": {
+     "character": 39,
+     "line": 38
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureJ/src/main/ets/travel/components/SampleRouterPlan.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 57,
+     "line": 43
+    },
+    "start": {
+     "character": 35,
+     "line": 43
+    }
+   },
+   "uri": "file:///toolchain/hapx/ide/sdk/default/hms/ets/api/@hms.core.map.MapComponent.d.ets"
+  }
+ ],
+ "official": [
+  {
+   "range": {
+    "end": {
+     "character": 52,
+     "line": 33
+    },
+    "start": {
+     "character": 30,
+     "line": 33
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureB/src/main/ets/map/pages/SampleGroupList.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 61,
+     "line": 34
+    },
+    "start": {
+     "character": 39,
+     "line": 34
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureB/src/main/ets/map/pages/SampleGroupList.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 61,
+     "line": 89
+    },
+    "start": {
+     "character": 39,
+     "line": 89
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureI/src/main/ets/mapService/components/SampleMapPage.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 52,
+     "line": 90
+    },
+    "start": {
+     "character": 30,
+     "line": 90
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureI/src/main/ets/mapService/components/SampleMapPage.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 61,
+     "line": 34
+    },
+    "start": {
+     "character": 39,
+     "line": 34
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureJ/src/main/ets/travel/components/SampleMapPage.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 52,
+     "line": 35
+    },
+    "start": {
+     "character": 30,
+     "line": 35
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureJ/src/main/ets/travel/components/SampleMapPage.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 52,
+     "line": 36
+    },
+    "start": {
+     "character": 30,
+     "line": 36
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureJ/src/main/ets/travel/components/SampleRouterPlan.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 61,
+     "line": 38
+    },
+    "start": {
+     "character": 39,
+     "line": 38
+    }
+   },
+   "uri": "file:///workspace/project/features/sampleFeatureJ/src/main/ets/travel/components/SampleRouterPlan.ets"
+  }
+ ]
+}

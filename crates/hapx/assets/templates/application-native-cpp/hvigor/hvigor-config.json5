@@ -1,0 +1,8 @@
+{
+  modelVersion: '{{model_version}}',
+  dependencies: {},
+  execution: {},
+  logging: {},
+  debugging: {},
+  nodeOptions: {}
+}

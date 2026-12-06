@@ -1,0 +1,446 @@
+```console
+$ hapx --version
+hapx 0.0.1 ([..])
+
+```
+
+```console
+$ hapx log
+? 2
+error: unrecognized subcommand 'log'
+
+Usage: hapx[EXE] [OPTIONS] <COMMAND>
+
+For more information, try '--help'.
+
+```
+
+```console
+$ hapx serve lsp --help
+Usage: hapx[EXE] serve lsp [OPTIONS]
+
+Options:
+      --project-path <PROJECT_PATHS>
+          Accurate HarmonyOS project root; may be repeated. It names the project itself, not a directory to search upward from. When omitted, the working directory is the workspace root and the session discovers projects within it
+
+      --discovery <MODE>
+          How the native server discovers projects: `auto` (bounded downward scan from the workspace root), `on-demand` (no downward scan) or `explicit` (only --project-path). Default: auto. A workspace with no project is served as a detached file service either way. A value omitted here may be supplied by the client's initializationOptions.hapx.discovery
+
+      --scan-depth <N>
+          Native-server initial downward scan depth, in directory levels (0 checks only the workspace root). Default: 8. Inert in the on-demand and explicit modes; a value omitted here may be supplied by initializationOptions.hapx.discovery
+
+      --max-projects <N>
+          How many automatically discovered projects one native session may load (default 16; must be at least 1). Explicit --project-path projects do not count against it; a value omitted here may be supplied by initializationOptions.hapx.discovery
+
+      --experimental
+          Run the native Rust ArkTS language server instead of the DevEco broker (technical preview)
+
+      --shared
+          Bridge stdio to the current user's shared lsp-host over its default endpoint instead of running a standalone session (requires --experimental)
+          
+          The host owns the session, project discovery and document state; this command forwards standard LSP frames only. It never starts the host and never falls back to a standalone server. `--discovery`, `--scan-depth` and `--max-projects` are merged over the client's `initializationOptions.hapx.discovery` (command line wins).
+
+      --transport <TRANSPORT>
+          Transport for the shared host's default endpoint: ipc (current user) or tcp (loopback only); requires --shared
+
+          Possible values:
+          - ipc: The current user's IPC endpoint (Unix socket or Windows named pipe)
+          - tcp: A loopback TCP endpoint
+
+      --endpoint <ENDPOINT>
+          Complete endpoint of the shared host; requires --shared
+          
+          The same spellings as `hapx serve lsp-host --endpoint`: `unix:<absolute path>`, `pipe:<name>` or `tcp:<loopback-ip>:<port>`, plus the bare absolute path, pipe name and `<ip>:<port>` shapes.
+
+      --max-files <MAX_FILES>
+          Maximum file reads one project load may perform (default 4096)
+
+      --max-dirs <MAX_DIRS>
+          Maximum directory listings one project load may perform (default 1024)
+
+      --max-rounds <MAX_ROUNDS>
+          Maximum import-walk rounds one project load may perform (default 32)
+
+      --batch-files <BATCH_FILES>
+          Provider reads one *step* of a stepped project build may perform (default 4096)
+
+      --build-steps <BUILD_STEPS>
+          Project-build steps one message may advance before it is answered (default 8)
+
+      --build-tick-ms <BUILD_TICK_MS>
+          Milliseconds between autonomous advances of an in-flight project build (default 25)
+
+      --memory-stats <LEVEL>
+          Sample the native server's runtime memory statistics: off (default), basic or detailed (requires --experimental)
+          
+          [default: off]
+
+      --memory-stats-interval <SPAN>
+          Sampling interval for --memory-stats, e.g. 500ms, 5s, 2m (default 5s; requires --memory-stats and --experimental)
+
+      --backing-policy <POLICY>
+          Source-text backing policy for the native server: owned (default), immutable-generations (requires --backing-root) or trusted-files (requires --experimental)
+          
+          [default: owned]
+
+      --backing-root <DIR>
+          Host-declared immutable generation root of readable source text (repeatable; required by --backing-policy=immutable-generations). Every root is canonicalized at startup (relative to the current directory, symlinks to their target) and at least one must be the project root or an ancestor, otherwise the invocation is refused before stdio starts (exit 1, no stdout bytes). When the command line names no --project-path, a workspace the client declares in initialize (workspaceFolders/rootUri) is not re-validated: files no root covers are owned and counted as not-an-immutable-generation in arkts/runtimeStats backing.refusals (requires --experimental)
+
+      --backing-cache-bytes <BYTES>
+          Bytes of mapped text generations the loader may retain between reads (default 0: retain nothing; requires a mapping --backing-policy)
+          
+          [default: 0]
+
+      --max-memory-bytes <BYTES>
+          Accounted cache-memory envelope for one native LSP session. It covers shared/private input payloads, parse, semantic, inference and member candidate caches; it is not a process RSS limit. Smaller values trade recomputation for memory (requires --experimental)
+
+      --analysis-cache-bytes <BYTES>
+          Session-wide accounted budget for parse, semantic and inference caches. Zero disables retention and the value cannot exceed the analysis share of --max-memory-bytes (standalone --experimental only)
+
+      --persistent-index
+          Warm-load the persistent public-surface index after the first terminal project publication (startup), rebuild it exactly on any validation failure, and report its shape through arkts/runtimeStats (default off; requires --experimental)
+
+      --lsp-trace-dir <LSP_TRACE_DIR>
+          Write the LSP protocol trace as JSONL below this directory (debug builds only; the default is <hapx logs>/lsp-trace)
+
+      --no-lsp-trace
+          Do not write the LSP protocol trace (debug builds only)
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+Output control:
+      --verbose
+          Print resolved tools and every external command before execution
+
+  -q, --quiet
+          Reduce non-essential output across commands
+
+      --color <COLOR>
+          Controls when to use color
+          
+          [default: auto]
+          [possible values: auto, always, never]
+
+Project and toolchain:
+      --toolchain <NAME>
+          DevEco Studio or Command Line Tools toolchain, by its exact, case-sensitive registered name (run `hapx toolchain list` for the selectable names)
+
+  -C, --directory <DIR>
+          Change to this directory before running the command
+
+Performance:
+      --perf-record[=<KINDS>]
+          Record a performance report for this run (bare: cpu,memory)
+          
+          Opt-in only: omitting it starts no sampler thread, no helper process and no report. An explicit list must use `=`, so `hapx --perf-record build` never swallows the subcommand as a value.
+          
+          [possible values: cpu, memory]
+
+      --perf-output <FILE>
+          Write the performance report to this file (requires --perf-record)
+          
+          The report is a ZIP file. A directory, an empty path or a non-`.zip` name is refused before any work starts; the path cannot be supplied without `--perf-record`.
+
+Network:
+      --proxy <URL>
+          Proxy URL for network tools, e.g. http://proxy.example:8080
+
+      --proxy-auth <SCHEME>
+          Proxy authentication scheme
+          
+          [possible values: basic, ntlm]
+
+      --proxy-user <USER>
+          Proxy user name
+
+      --proxy-password <PASSWORD>
+          Proxy password (prefer HAPX_PROXY_PASSWORD)
+
+      --proxy-domain <DOMAIN>
+          NTLM domain (requires --proxy-auth ntlm)
+
+      --no-proxy
+          Disable all proxying, removing inherited proxy variables from tools
+
+```
+
+```console
+$ hapx serve lsp --cpp
+? 2
+error: unexpected argument '--cpp' found
+
+Usage: hapx[EXE] serve lsp [OPTIONS]
+
+For more information, try '--help'.
+
+```
+
+```console
+$ hapx --bogus-flag
+? 2
+error: unexpected argument '--bogus-flag' found
+
+Usage: hapx[EXE] [OPTIONS] <COMMAND>
+
+For more information, try '--help'.
+
+```
+
+```console
+$ hapx sync --help
+Install the project's dependencies and synchronize its build configuration, without compiling
+
+A run executes the selected toolchain's own `ohpm install --all` and Hvigor `--sync`, in that order, and then verifies the required project inputs and the products it can observe. Success means the dependencies are installed and the build configuration is synchronized; it is **not** a compilation result and does not claim the project builds.
+
+`--product`, `--modules` and `--build-mode` are the same engineering selection `hapx build` accepts, with the same defaults and validation. The official installation and synchronization are project-wide: `--modules` narrows what a later compilation prepares and builds, not what `ohpm install --all` installs or what Hvigor synchronizes.
+
+This command writes. It may use the network, run package/build scripts, write tool-managed artifacts and update the project's lockfile. It does not delete `oh_modules`, lockfiles, caches, sources or an external toolchain, it never assembles or packages, and a failed or cancelled run exits non-zero so a retry starts from the tools' own state.
+
+Usage: hapx[EXE] sync [OPTIONS]
+
+Options:
+  -h, --help
+          Print help (see a summary with '-h')
+
+Engineering selection:
+      --product <PRODUCT>
+          Product defined in build-profile.json5 (default: default)
+
+      --modules <MODULES>...
+          Modules to select while synchronizing, as module or module@target. Repeated flags and comma-separated lists are accepted; at the project root the implicit selection is the product's effective module set, and inside a module that module is selected. `ohpm install --all` and Hvigor's `--sync` remain project-wide: this selection narrows only what a later compilation prepares and builds.
+
+      --build-mode <BUILD_MODE>
+          Build mode defined in build-profile.json5 (default: debug)
+
+Dependency preparation:
+      --registry <REGISTRY>
+          OHPM package registry for dependency installation (overrides hapx configuration)
+          
+          The command-line value wins over the user, project-shared and project-local hapx configuration. Only `build`, `sync`, `install` and `run` honour it. `--modules` never limits what this registry installs: `ohpm install --all` is project-wide.
+
+Output control:
+      --verbose
+          Print resolved tools and every external command before execution
+
+  -q, --quiet
+          Reduce non-essential output across commands
+
+      --color <COLOR>
+          Controls when to use color
+          
+          [default: auto]
+          [possible values: auto, always, never]
+
+Project and toolchain:
+      --toolchain <NAME>
+          DevEco Studio or Command Line Tools toolchain, by its exact, case-sensitive registered name (run `hapx toolchain list` for the selectable names)
+
+  -C, --directory <DIR>
+          Change to this directory before running the command
+
+Performance:
+      --perf-record[=<KINDS>]
+          Record a performance report for this run (bare: cpu,memory)
+          
+          Opt-in only: omitting it starts no sampler thread, no helper process and no report. An explicit list must use `=`, so `hapx --perf-record build` never swallows the subcommand as a value.
+          
+          [possible values: cpu, memory]
+
+      --perf-output <FILE>
+          Write the performance report to this file (requires --perf-record)
+          
+          The report is a ZIP file. A directory, an empty path or a non-`.zip` name is refused before any work starts; the path cannot be supplied without `--perf-record`.
+
+Network:
+      --proxy <URL>
+          Proxy URL for network tools, e.g. http://proxy.example:8080
+
+      --proxy-auth <SCHEME>
+          Proxy authentication scheme
+          
+          [possible values: basic, ntlm]
+
+      --proxy-user <USER>
+          Proxy user name
+
+      --proxy-password <PASSWORD>
+          Proxy password (prefer HAPX_PROXY_PASSWORD)
+
+      --proxy-domain <DOMAIN>
+          NTLM domain (requires --proxy-auth ntlm)
+
+      --no-proxy
+          Disable all proxying, removing inherited proxy variables from tools
+
+```
+
+```console
+$ hapx config --help
+Read, persist or locate hapx configuration
+
+Usage: hapx[EXE] config [OPTIONS] <COMMAND>
+
+Commands:
+  path   Print the user-global configuration file path
+  get    Show the effective setting and its source, or read one scope
+  set    Persist a setting (defaults to user-project, like toolchain use --save)
+  unset  Remove a setting from one scope; missing values are left unchanged
+
+Options:
+  -h, --help
+          Print help (see a summary with '-h')
+
+Output control:
+      --verbose
+          Print resolved tools and every external command before execution
+
+  -q, --quiet
+          Reduce non-essential output across commands
+
+      --color <COLOR>
+          Controls when to use color
+          
+          [default: auto]
+          [possible values: auto, always, never]
+
+Project and toolchain:
+      --toolchain <NAME>
+          DevEco Studio or Command Line Tools toolchain, by its exact, case-sensitive registered name (run `hapx toolchain list` for the selectable names)
+
+  -C, --directory <DIR>
+          Change to this directory before running the command
+
+Performance:
+      --perf-record[=<KINDS>]
+          Record a performance report for this run (bare: cpu,memory)
+          
+          Opt-in only: omitting it starts no sampler thread, no helper process and no report. An explicit list must use `=`, so `hapx --perf-record build` never swallows the subcommand as a value.
+          
+          [possible values: cpu, memory]
+
+      --perf-output <FILE>
+          Write the performance report to this file (requires --perf-record)
+          
+          The report is a ZIP file. A directory, an empty path or a non-`.zip` name is refused before any work starts; the path cannot be supplied without `--perf-record`.
+
+Network:
+      --proxy <URL>
+          Proxy URL for network tools, e.g. http://proxy.example:8080
+
+      --proxy-auth <SCHEME>
+          Proxy authentication scheme
+          
+          [possible values: basic, ntlm]
+
+      --proxy-user <USER>
+          Proxy user name
+
+      --proxy-password <PASSWORD>
+          Proxy password (prefer HAPX_PROXY_PASSWORD)
+
+      --proxy-domain <DOMAIN>
+          NTLM domain (requires --proxy-auth ntlm)
+
+      --no-proxy
+          Disable all proxying, removing inherited proxy variables from tools
+
+```
+
+```console
+$ hapx config set --help
+Persist a setting (defaults to user-project, like toolchain use --save)
+
+Usage: hapx[EXE] config set [OPTIONS] <KEY> <VALUE>
+
+Arguments:
+  <KEY>
+          [possible values: ohpm.registry]
+
+  <VALUE>
+          
+
+Options:
+      --scope <SCOPE>
+          [default: user-project]
+          [possible values: user-project, project-shared, project-local, user-default]
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+Output control:
+      --verbose
+          Print resolved tools and every external command before execution
+
+  -q, --quiet
+          Reduce non-essential output across commands
+
+      --color <COLOR>
+          Controls when to use color
+          
+          [default: auto]
+          [possible values: auto, always, never]
+
+Project and toolchain:
+      --toolchain <NAME>
+          DevEco Studio or Command Line Tools toolchain, by its exact, case-sensitive registered name (run `hapx toolchain list` for the selectable names)
+
+  -C, --directory <DIR>
+          Change to this directory before running the command
+
+Performance:
+      --perf-record[=<KINDS>]
+          Record a performance report for this run (bare: cpu,memory)
+          
+          Opt-in only: omitting it starts no sampler thread, no helper process and no report. An explicit list must use `=`, so `hapx --perf-record build` never swallows the subcommand as a value.
+          
+          [possible values: cpu, memory]
+
+      --perf-output <FILE>
+          Write the performance report to this file (requires --perf-record)
+          
+          The report is a ZIP file. A directory, an empty path or a non-`.zip` name is refused before any work starts; the path cannot be supplied without `--perf-record`.
+
+Network:
+      --proxy <URL>
+          Proxy URL for network tools, e.g. http://proxy.example:8080
+
+      --proxy-auth <SCHEME>
+          Proxy authentication scheme
+          
+          [possible values: basic, ntlm]
+
+      --proxy-user <USER>
+          Proxy user name
+
+      --proxy-password <PASSWORD>
+          Proxy password (prefer HAPX_PROXY_PASSWORD)
+
+      --proxy-domain <DOMAIN>
+          NTLM domain (requires --proxy-auth ntlm)
+
+      --no-proxy
+          Disable all proxying, removing inherited proxy variables from tools
+
+```
+
+```console
+$ hapx serve lsp-host --help
+Serve a user-global LSP host over IPC or loopback TCP
+
+...
+Usage: hapx[EXE] serve lsp-host [OPTIONS]
+
+Options:
+...
+      --transport <TRANSPORT>
+...
+      --endpoint <ENDPOINT>
+...
+      --shutdown-timeout <SPAN>
+...
+      --idle-timeout <SPAN>
+...
+  -h, --help
+...
+```

@@ -1,0 +1,5 @@
+{
+  "a": 1, /* first
+  second */
+  "b": [1, 2,], // trailing
+}

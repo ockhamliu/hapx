@@ -1,0 +1,9 @@
+// Independent expected template contract for hapx new.
+{
+  "buildOption": {
+    "strictMode": {
+      "caseSensitiveCheck": true,
+      "useNormalizedOHMUrl": true
+    }
+  }
+}

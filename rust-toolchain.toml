@@ -1,0 +1,13 @@
+# The toolchain every contributor, agent and CI job uses.
+#
+# The release validation runs `cargo fmt`, `cargo clippy` and `cargo test`.
+# Clippy gains and changes lints between releases, so an unpinned runner
+# toolchain (for example a newer `stable` baked into the runner image) can fail
+# a pull request that is clean for every developer.
+#
+# Pinning the channel makes local, agent and CI results identical. The runner
+# image must provide this toolchain (`rustup toolchain install 1.95.0 --profile
+# minimal --component clippy,rustfmt`), otherwise each job downloads it.
+[toolchain]
+channel = "1.95.0"
+components = ["clippy", "rustfmt"]

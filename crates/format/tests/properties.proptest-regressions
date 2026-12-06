@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc e5dfc0f591f361237c08bdbf374b0647637a0fd06ffbc308588cb404c630cb3c # shrinks to shape = Indent(Concat([Soft, Concat([Indent(Text("aaaa")), Text("aaaaaaaa")])])), options = FormatOptions { indent_style: Tabs, indent_width: 0, line_width: 8, line_ending: Lf, final_newline: false }

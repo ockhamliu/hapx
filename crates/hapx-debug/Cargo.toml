@@ -1,0 +1,56 @@
+[package]
+name = "hapx-debug"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+description = "Black-box LSP probe for the hapx CLI (developer tool, debug builds only)."
+license.workspace = true
+# A developer tool: it is built by the workspace and linked only into a debug
+# `hapx`, but it is never published or installed on its own.
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+# General-purpose libraries only. The crate must never depend on `hapx`,
+# `arkts-lsp` or `arkts-lsp-test-support`: the server under test is a black box
+# reached through its public CLI and standard LSP, so nothing here may share its
+# analysis internals.
+anyhow = "1.0"
+globset = "0.4"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+
+[dev-dependencies]
+tempfile = "3.20"
+
+# The black-box driver tests start a mock LSP server from the same sources. A
+# bin target (rather than a `harness = false` test target) is what makes Cargo
+# build it before the integration test and expose `CARGO_BIN_EXE_...`, so a
+# test run can never pick up a stale mock executable. It is a developer-only
+# fixture: the crate is `publish = false`.
+[[bin]]
+name = "hapx-debug-mock-lsp"
+path = "src/bin/mock_lsp.rs"
+
+# Offline adjudication tool for recorded compare reports. It is
+# a developer-only binary in a `publish = false` crate.
+[[bin]]
+name = "hapx-debug-semantic-ledger"
+path = "src/bin/semantic_ledger.rs"
+
+# Collection-level audit for semantic differences, business residuals, latency
+# breaches and Issue ownership.
+[[bin]]
+name = "hapx-debug-case-audit"
+path = "src/bin/case_audit.rs"
+
+[[test]]
+name = "blackbox"
+harness = true
+
+[[test]]
+name = "jsonl_roundtrip"
+harness = true

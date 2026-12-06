@@ -1,0 +1,13 @@
+{
+  "name": "demo",
+  "version": "1.0.0",
+  "items": [
+    1,
+    2,
+    3
+  ],
+  "nested": {
+    "enabled": true,
+    "ratio": 0.5
+  }
+}

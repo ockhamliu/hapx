@@ -1,0 +1,10 @@
+# Capabilities
+
+update_time: 2026-08-25T18:02:19.637644503Z
+
+# Docs
+
+- [Guide-Basics-Platform-Model-Overview](https://docs.example.test/guide/basics/platform/model-overview.md):Model overview
+- [Guide-Basics-Platform-Model-Overview](https://docs.example.test/guide/basics/platform/model-faq.md):Model questions
+- [Guide-Basics-Layout-Overview](https://docs.example.test/guide/basics/layout/overview.md):Layout overview
+- [Guide-Design-Icons-Size](https://docs.example.test/guide/design/icons/icon-size.md):Icon size

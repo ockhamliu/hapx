@@ -1,0 +1,12 @@
+{
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry"
+    },
+    {
+      "name": "entry",
+      "srcPath": "./entry2"
+    }
+  ]
+}

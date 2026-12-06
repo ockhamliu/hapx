@@ -1,0 +1,11 @@
+{
+  "module": {
+    "name": "entry",
+    "type": "entry",
+    "language": "ts",
+    "srcEntry": "./ts/app.ts",
+    "deviceTypes": [
+      "tablet"
+    ]
+  }
+}

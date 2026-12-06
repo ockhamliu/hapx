@@ -1,0 +1,6 @@
+# Linux CPU stack sampling walks the frame-pointer chain, so Linux builds
+# keep `rbp`/`x29` as a frame pointer. This changes no optimization level and
+# macOS keeps its default. The measured binary size and runtime cost are
+# traceable through docs/verification.md.
+[target.'cfg(target_os = "linux")']
+rustflags = ["-C", "force-frame-pointers=yes"]

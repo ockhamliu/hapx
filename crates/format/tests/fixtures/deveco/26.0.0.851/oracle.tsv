@@ -1,0 +1,8 @@
+key	value
+product_name	DevEco Studio
+product_version	26.0.0.851
+build_number	261.23567.138.36.2600851
+build_identity	DS-261.23567.138.36.2600851
+format_sh	bin/format.sh
+format_sh_sha256	b8197ce9b980ec5fd27f0ae478b5ea301427fa00f39dfb654b2d2e21363006fc
+args	-allowDefaults

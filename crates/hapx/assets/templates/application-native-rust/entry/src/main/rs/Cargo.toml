@@ -1,0 +1,20 @@
+[package]
+name = "entry"
+version = "1.0.0"
+edition = "2021"
+publish = false
+
+# Keep generated projects independent of any enclosing Cargo workspace.
+[workspace]
+
+[lib]
+name = "entry"
+crate-type = ["cdylib"]
+path = "lib.rs"
+
+[dependencies]
+napi-ohos = "1.2"
+napi-derive-ohos = "1.2"
+
+[build-dependencies]
+napi-build-ohos = "1.2"

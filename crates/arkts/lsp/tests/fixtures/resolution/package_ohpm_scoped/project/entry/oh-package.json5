@@ -1,0 +1,6 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "Resolution fixture module",
+  "dependencies": { "@ohos/hypium": "1.0.0" },
+}

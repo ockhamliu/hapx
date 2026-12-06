@@ -1,0 +1,10 @@
+import { ArkTSUtils } from 'arkts';
+
+@Entry
+@Component
+struct Index {
+  build() {
+    Column() {
+    }
+  }
+}

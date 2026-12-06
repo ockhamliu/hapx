@@ -1,0 +1,4 @@
+<resources>
+    <string name="a">Hello</string>
+    <color name="c">#fff</color>
+</resources>

@@ -1,0 +1,5 @@
+@Component
+struct GoodComponent {
+  build() {
+  }
+}

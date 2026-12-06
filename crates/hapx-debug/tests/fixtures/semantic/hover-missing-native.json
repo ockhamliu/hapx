@@ -1,0 +1,35 @@
+{
+ "fixture": "hover-missing-native",
+ "caseId": "2be72e412f09536a",
+ "method": "textDocument/hover",
+ "file": "entry/src/main/ets/view/DemoComponent.ets",
+ "projectRoot": "/workspace/project",
+ "params": {
+  "position": {
+   "character": 26,
+   "line": 15
+  },
+  "textDocument": {
+   "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+  }
+ },
+ "encoding": "utf-16",
+ "officialEncoding": "utf-16",
+ "native": null,
+ "official": {
+  "contents": {
+   "kind": "plaintext",
+   "value": "{\"info\":[{\"code\":{\"language\":\"ts\",\"value\":\"module \\\"/workspace/project/entry/src/main/ets/viewmodel/DemoItem\\\"\"},\"data\":[{\"document\":\"\",\"tags\":[]}]}]}"
+  },
+  "range": {
+   "end": {
+    "character": 46,
+    "line": 15
+   },
+   "start": {
+    "character": 22,
+    "line": 15
+   }
+  }
+ }
+}

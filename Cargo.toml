@@ -1,0 +1,61 @@
+[workspace]
+# Rust packages live under crates/ and editor extensions under editors/.
+members = [
+    "crates/hapx",
+    "editors/zed-arkts",
+    "crates/doc/index",
+    "crates/format",
+    # The shared configuration-language boundary; its manifest
+    # records the dependency direction.
+    "crates/config",
+    # The dev-only corpus/oracle seam shared by the format backends.
+    "crates/format/test-support",
+    # The shared HarmonyOS project manifest/fact model both consumers use
+    # Leaf crate: no hapx, arkts-lsp, LSP protocol or analysis
+    # database dependency, and no implicit IO.
+    "crates/hapx-project",
+    # The debug-only black-box LSP probe; a leaf crate linked only
+    # into a debug `hapx`.
+    "crates/hapx-debug",
+    "crates/lsp-test-server",
+    # The protocol- and IO-free ArkTS/TypeScript lexer, parser, lossless CST
+    # and typed AST the server and formatter share.
+    "crates/arkts/syntax",
+    # The protocol- and IO-free ArkTS/ETS/TS/JS formatter; the CLI
+    # and language server depend on it, never the reverse.
+    "crates/arkts/format",
+    "crates/arkts/lsp",
+    "crates/arkts/test-support",
+    # The one unchecked operation the server cannot express in safe Rust — a
+    # validated read-only mapping — isolated behind a safe API.
+    "crates/arkts/mmap-text",
+]
+resolver = "3"
+
+[workspace.package]
+version = "0.0.1"
+authors = ["Ockham Liu <ockhamliu@outlook.com>"]
+edition = "2024"
+license = "Apache-2.0"
+
+# Workspace-wide lint policy; member manifests must not define their own.
+# Never silence warnings with `#[allow(...)]`; deny the attribute so any
+# future allowance fails `cargo clippy --all-targets -- -D warnings`.
+[workspace.lints]
+clippy.allow_attributes = "deny"
+
+# The release profile keeps `panic = "unwind"` (the default) because the
+# language server's protocol contract depends on it: a panic must not cross the
+# request boundary — the request is answered with a JSON-RPC internal error and
+# the server keeps serving (docs/arkts-lsp-design.md §8.4, §14.1) — and
+# `catch_unwind` can only contain a panic while panics unwind. Cargo allows one
+# panic strategy for the whole graph, so this is all-or-nothing per workspace:
+# `panic = "abort"` makes every panic a process abort. Measured cost of
+# unwinding with these settings across the four release binaries: +8.6% to
+# +22.8% binary size.
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "unwind"
+strip = "symbols"

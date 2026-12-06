@@ -1,0 +1,13 @@
+// build profile
+{
+  "app": {
+    "versionName": "1.0.0", // display
+    /* the module table */
+    "modules": [
+      {
+        "name": "entry",
+        "srcPath": "./entry",
+      },
+    ],
+  },
+}

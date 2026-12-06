@@ -1,0 +1,24 @@
+{
+ "fixture": "diagnostic-empty-representation",
+ "caseId": "95125599d89fc5a3",
+ "method": "textDocument/diagnostic",
+ "file": "entry/src/main/ets/view/DemoComponent.ets",
+ "projectRoot": "/workspace/project",
+ "params": {
+  "textDocument": {
+   "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+  }
+ },
+ "encoding": "utf-16",
+ "officialEncoding": "utf-16",
+ "native": {
+  "items": [],
+  "kind": "full",
+  "resultId": "351c90dab17ab04e183b99e74774ac2bdf64e86423162fb0eaa604142ad0403d-r04f1ff016ce811697c3a2c15be372d61c57bb3e89a35b391098186bd91d6e392-ddc0ed7d51062ab8a91e22bbe49106dcaf2426b392291650bb92cfdcc34c6cbeb"
+ },
+ "official": {
+  "items": [],
+  "kind": "full",
+  "resultId": "v1"
+ }
+}

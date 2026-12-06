@@ -1,0 +1,25 @@
+{
+  "app": {
+    "signingConfigs": []
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry"
+    }
+  ],
+  "products": [
+    {
+      "name": "default",
+      "modules": [
+        "entry"
+      ]
+    },
+    {
+      "name": "tablet",
+      "modules": [
+        "entry"
+      ]
+    }
+  ]
+}

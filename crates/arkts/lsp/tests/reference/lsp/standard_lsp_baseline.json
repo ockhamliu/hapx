@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "tests/oracle/update_standard_lsp_baseline.js",
+  "request": {
+    "relativePath": "entry/src/main/ets/pages/Index.ets",
+    "source": "const value = 'unterminated"
+  },
+  "reference": {
+    "devecoVersion": "26.0.0.821",
+    "standardIndexSha256": "7b95eac4b3247ad2aa19eb5bfdf82532cb4fee8bd86d1d686eebf29170dbcf41",
+    "compilerSha256": "a5edb97fa194adb6a0cb4dd45ec924371c98982e051303c580dec3721169d514"
+  },
+  "resultId": "v1",
+  "diagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 0,
+          "character": 27
+        },
+        "end": {
+          "line": 0,
+          "character": 27
+        }
+      },
+      "severity": 1,
+      "message": "Unterminated string literal.",
+      "code": 1002,
+      "data": 1002,
+      "source": "tsCheck"
+    }
+  ],
+  "publishDiagnostics": {
+    "uri": "file:///<PROJECT>/entry/src/main/ets/pages/Index.ets",
+    "version": 2000,
+    "diagnostics": [
+      {
+        "range": {
+          "start": {
+            "line": 0,
+            "character": 27
+          },
+          "end": {
+            "line": 0,
+            "character": 27
+          }
+        },
+        "severity": 1,
+        "message": "Unterminated string literal.",
+        "code": 1002,
+        "data": 1002,
+        "source": "tsCheck"
+      }
+    ]
+  }
+}

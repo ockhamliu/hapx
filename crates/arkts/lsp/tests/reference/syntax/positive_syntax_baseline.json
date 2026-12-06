@@ -1,0 +1,3286 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "tests/oracle/update_syntax_baseline.js",
+  "reference": {
+    "devecoVersion": "26.0.0.821",
+    "standardIndexSha256": "7b95eac4b3247ad2aa19eb5bfdf82532cb4fee8bd86d1d686eebf29170dbcf41",
+    "compilerVersion": "4.9.5",
+    "packageVersion": "4.9.5-h1.AllScenario.devecostudio.r578",
+    "compilerSha256": "a5edb97fa194adb6a0cb4dd45ec924371c98982e051303c580dec3721169d514",
+    "syntaxKindCount": 365
+  },
+  "requestSha256": "68f5d8d6074b306d72739e0db6323749b60221d0f07efc5aa780e28e4e1cef46",
+  "compilerOptions": {
+    "ets": {
+      "render": {
+        "method": [
+          "build"
+        ],
+        "decorator": "Builder",
+        "loop": [
+          "ForEach",
+          "LazyForEach",
+          "Repeat"
+        ]
+      },
+      "components": [
+        "Blank",
+        "Button",
+        "Canvas",
+        "Column",
+        "Flex",
+        "ForEach",
+        "Form",
+        "Grid",
+        "GridItem",
+        "Image",
+        "LazyForEach",
+        "List",
+        "ListItem",
+        "LoadingProgress",
+        "NavDestination",
+        "Navigation",
+        "RelativeContainer",
+        "Repeat",
+        "Row",
+        "Scroll",
+        "Stack",
+        "Swiper",
+        "TabContent",
+        "Tabs",
+        "Text",
+        "TextInput"
+      ],
+      "extend": {
+        "decorator": [
+          "Extend",
+          "AnimatableExtend"
+        ],
+        "components": [
+          {
+            "name": "Blank",
+            "type": "BlankAttribute",
+            "instance": "BlankInstance"
+          },
+          {
+            "name": "Button",
+            "type": "ButtonAttribute",
+            "instance": "ButtonInstance"
+          },
+          {
+            "name": "Canvas",
+            "type": "CanvasAttribute",
+            "instance": "CanvasInstance"
+          },
+          {
+            "name": "Column",
+            "type": "ColumnAttribute",
+            "instance": "ColumnInstance"
+          },
+          {
+            "name": "Flex",
+            "type": "FlexAttribute",
+            "instance": "FlexInstance"
+          },
+          {
+            "name": "ForEach",
+            "type": "ForEachAttribute",
+            "instance": "ForEachInstance"
+          },
+          {
+            "name": "Form",
+            "type": "FormAttribute",
+            "instance": "FormInstance"
+          },
+          {
+            "name": "Grid",
+            "type": "GridAttribute",
+            "instance": "GridInstance"
+          },
+          {
+            "name": "GridItem",
+            "type": "GridItemAttribute",
+            "instance": "GridItemInstance"
+          },
+          {
+            "name": "Image",
+            "type": "ImageAttribute",
+            "instance": "ImageInstance"
+          },
+          {
+            "name": "LazyForEach",
+            "type": "LazyForEachAttribute",
+            "instance": "LazyForEachInstance"
+          },
+          {
+            "name": "List",
+            "type": "ListAttribute",
+            "instance": "ListInstance"
+          },
+          {
+            "name": "ListItem",
+            "type": "ListItemAttribute",
+            "instance": "ListItemInstance"
+          },
+          {
+            "name": "LoadingProgress",
+            "type": "LoadingProgressAttribute",
+            "instance": "LoadingProgressInstance"
+          },
+          {
+            "name": "NavDestination",
+            "type": "NavDestinationAttribute",
+            "instance": "NavDestinationInstance"
+          },
+          {
+            "name": "Navigation",
+            "type": "NavigationAttribute",
+            "instance": "NavigationInstance"
+          },
+          {
+            "name": "RelativeContainer",
+            "type": "RelativeContainerAttribute",
+            "instance": "RelativeContainerInstance"
+          },
+          {
+            "name": "Repeat",
+            "type": "RepeatAttribute",
+            "instance": "RepeatInstance"
+          },
+          {
+            "name": "Row",
+            "type": "RowAttribute",
+            "instance": "RowInstance"
+          },
+          {
+            "name": "Scroll",
+            "type": "ScrollAttribute",
+            "instance": "ScrollInstance"
+          },
+          {
+            "name": "Stack",
+            "type": "StackAttribute",
+            "instance": "StackInstance"
+          },
+          {
+            "name": "Swiper",
+            "type": "SwiperAttribute",
+            "instance": "SwiperInstance"
+          },
+          {
+            "name": "TabContent",
+            "type": "TabContentAttribute",
+            "instance": "TabContentInstance"
+          },
+          {
+            "name": "Tabs",
+            "type": "TabsAttribute",
+            "instance": "TabsInstance"
+          },
+          {
+            "name": "Text",
+            "type": "TextAttribute",
+            "instance": "TextInstance"
+          },
+          {
+            "name": "TextInput",
+            "type": "TextInputAttribute",
+            "instance": "TextInputInstance"
+          }
+        ]
+      },
+      "styles": {
+        "decorator": "Styles",
+        "component": {
+          "name": "Common",
+          "type": "T",
+          "instance": "CommonInstance"
+        },
+        "property": "stateStyles"
+      },
+      "concurrent": {
+        "decorator": "Concurrent"
+      }
+    },
+    "etsAnnotationsEnable": true
+  },
+  "results": [
+    {
+      "id": "empty",
+      "diagnostics": [],
+      "statements": []
+    },
+    {
+      "id": "comments",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 2,
+            "character": 0
+          },
+          "end": {
+            "line": 2,
+            "character": 16
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "unicode-identifiers",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 26
+          },
+          "children": []
+        },
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 1,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 14
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "numeric-literals",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 61
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "escaped-strings",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 21
+          },
+          "children": []
+        },
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 1,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 20
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "template-interpolation",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 21
+          },
+          "children": []
+        },
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 1,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 30
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "side-effect-import",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "ImportDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 20
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "default-import",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "ImportDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 34
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "namespace-import",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "ImportDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 36
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "named-imports",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "ImportDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 68
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "mixed-import",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "ImportDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 64
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "named-export",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "ExportDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 41
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "re-export",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "ExportDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 29
+          },
+          "children": []
+        },
+        {
+          "kind": "ExportDeclaration",
+          "start": {
+            "line": 1,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 32
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "export-declarations",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 33
+          },
+          "children": []
+        },
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 1,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 49
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "variables-and-collections",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 40
+          },
+          "children": []
+        },
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 1,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 25
+          },
+          "children": []
+        },
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 2,
+            "character": 0
+          },
+          "end": {
+            "line": 2,
+            "character": 28
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "object-literal",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 53
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "typed-function",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 78
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "generic-function",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 66
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "async-function",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 80
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "arrow-functions",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 83
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "optional-and-nullish",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 57
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "type-aliases",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "TypeAliasDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 34
+          },
+          "children": []
+        },
+        {
+          "kind": "TypeAliasDeclaration",
+          "start": {
+            "line": 1,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 22
+          },
+          "children": []
+        },
+        {
+          "kind": "TypeAliasDeclaration",
+          "start": {
+            "line": 2,
+            "character": 0
+          },
+          "end": {
+            "line": 2,
+            "character": 37
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "interface-members",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "InterfaceDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 119
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "generic-interface",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "InterfaceDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 97
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "basic-class",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "ClassDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 121
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "class-inheritance",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "ClassDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 167
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "abstract-class",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "ClassDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 102
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "numeric-enum",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "EnumDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 44
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "string-enum",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "EnumDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 64
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "namespace",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "ModuleDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 116
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "control-flow",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 142
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "loops",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 148
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "switch",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 127
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "try-catch-finally",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 134
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "ambient-function",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 81
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "automatic-semicolon-insertion",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 15
+          },
+          "children": []
+        },
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 1,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 16
+          },
+          "children": []
+        },
+        {
+          "kind": "TypeAliasDeclaration",
+          "start": {
+            "line": 2,
+            "character": 0
+          },
+          "end": {
+            "line": 2,
+            "character": 19
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "generator-declarations",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 49
+          },
+          "children": []
+        },
+        {
+          "kind": "ClassDeclaration",
+          "start": {
+            "line": 1,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 58
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "private-fields-and-accessors",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "ClassDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 127
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "annotation-declaration",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "AnnotationDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 61
+          },
+          "children": []
+        },
+        {
+          "kind": "ClassDeclaration",
+          "start": {
+            "line": 1,
+            "character": 0
+          },
+          "end": {
+            "line": 2,
+            "character": 13
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "index-signature",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "InterfaceDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 78
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "accessors",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "ClassDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 144
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "conditional-mapped-types",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "TypeAliasDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 55
+          },
+          "children": []
+        },
+        {
+          "kind": "TypeAliasDeclaration",
+          "start": {
+            "line": 1,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 45
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "nested-generic-parameters",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 83
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "entry-state-component",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 2,
+            "character": 125
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "prop-link-object-link",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 120
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "storage-and-provide",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 240
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "observed-class",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "ClassDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 120
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "track-and-observed-v2",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "ClassDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 74
+          },
+          "children": []
+        },
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 2,
+            "character": 0
+          },
+          "end": {
+            "line": 3,
+            "character": 103
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "require-once-event",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 215
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "top-level-builder",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 2,
+            "character": 17
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "local-builder",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 2,
+            "character": 25
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "builder-param",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 159
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "styles-decorator",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 96
+          },
+          "children": []
+        },
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 2,
+            "character": 0
+          },
+          "end": {
+            "line": 3,
+            "character": 58
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "extend-decorator",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 89
+          },
+          "children": []
+        },
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 2,
+            "character": 0
+          },
+          "end": {
+            "line": 3,
+            "character": 73
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "column-row-stack",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 5,
+            "character": 52
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "flex-relative-container",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 4,
+            "character": 93
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "scroll-list",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 2,
+            "character": 73
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "grid",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 3,
+            "character": 82
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "tabs-swiper",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 3,
+            "character": 87
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "arkui-trailing-block",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 2,
+            "character": 69
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "arkui-trailing-block-nested",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 3,
+            "character": 28
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "arkui-trailing-block-chain",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 98
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "if-else-rendering",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 143
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "foreach-rendering",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 2,
+            "character": 45
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "lazy-foreach",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 192
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "repeat-rendering",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 204
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "custom-dialog",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 3,
+            "character": 50
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "navigation",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 2,
+            "character": 341
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "text-input-form",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 3,
+            "character": 56
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "media-and-resources",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 2,
+            "character": 72
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "canvas",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 336
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "gesture",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 290
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "animation-transition",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 314
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "drag-drop",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 2,
+            "character": 83
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "component-lifecycle",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 2,
+            "character": 279
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "reusable-component",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 2,
+            "character": 186
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "multiple-components",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 44
+          },
+          "children": []
+        },
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 2,
+            "character": 0
+          },
+          "end": {
+            "line": 3,
+            "character": 44
+          },
+          "children": []
+        },
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 4,
+            "character": 0
+          },
+          "end": {
+            "line": 8,
+            "character": 14
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "unicode-escape-ascii-identifier",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 29
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "unicode-escape-non-ascii-identifier",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 35
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "unicode-codepoint-escape-identifier",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 33
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "unicode-combining-identifier",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 29
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "unicode-astral-identifier",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 26
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "regexp-basic",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 35
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "regexp-character-class",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 47
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "regexp-unicode-property",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 43
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "regexp-escaped-slash",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 49
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "numeric-separator-boundaries",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 60
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "numeric-bigint-radices",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 43
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "numeric-decimal-forms",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 42
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "nested-template-interpolation",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "InterfaceDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 34
+          },
+          "children": []
+        },
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 1,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 68
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "tagged-template",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 61
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "object-destructuring",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 51
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "array-destructuring",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 45
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "rest-and-optional-parameters",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 132
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "function-overloads",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 38
+          },
+          "children": []
+        },
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 1,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 38
+          },
+          "children": []
+        },
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 2,
+            "character": 0
+          },
+          "end": {
+            "line": 2,
+            "character": 73
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "dynamic-import",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 83
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "type-only-import-export",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "ImportDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 54
+          },
+          "children": []
+        },
+        {
+          "kind": "ExportDeclaration",
+          "start": {
+            "line": 1,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 31
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "non-null-assertion",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 35
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "const-assertion",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 43
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "constructor-and-call-types",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "TypeAliasDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 42
+          },
+          "children": []
+        },
+        {
+          "kind": "InterfaceDeclaration",
+          "start": {
+            "line": 1,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 76
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "optional-readonly-tuple",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "TypeAliasDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 80
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "template-literal-type",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "TypeAliasDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 56
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "mapped-key-remapping",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "TypeAliasDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 83
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "indexed-access-types",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "TypeAliasDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 27
+          },
+          "children": []
+        },
+        {
+          "kind": "TypeAliasDeclaration",
+          "start": {
+            "line": 1,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 26
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "arkui-entry-options",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 2,
+            "character": 44
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "arkui-preview-component",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 2,
+            "character": 68
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "arkui-watch-state",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 168
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "arkui-monitor-v2",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 158
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "arkui-provider-consumer-alias",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 108
+          },
+          "children": []
+        },
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 2,
+            "character": 0
+          },
+          "end": {
+            "line": 3,
+            "character": 88
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "arkui-param-event-once",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 217
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "arkui-local-builder-decorator",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 2,
+            "character": 27
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "arkui-member-styles",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 141
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "arkui-animatable-extend",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 59
+          },
+          "children": []
+        },
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 2,
+            "character": 0
+          },
+          "end": {
+            "line": 3,
+            "character": 102
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "arkui-builder-param-trailing-block",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 92
+          },
+          "children": []
+        },
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 2,
+            "character": 0
+          },
+          "end": {
+            "line": 4,
+            "character": 71
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "arkui-sendable-model",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "ClassDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 59
+          },
+          "children": []
+        },
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 2,
+            "character": 0
+          },
+          "end": {
+            "line": 3,
+            "character": 110
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "arkui-concurrent-function",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 63
+          },
+          "children": []
+        },
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 2,
+            "character": 0
+          },
+          "end": {
+            "line": 3,
+            "character": 57
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "arkui-reusable-v2",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "StructDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 2,
+            "character": 171
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-precedence-chain",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 38
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-exponent-right-assoc",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 25
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-logical-mix",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 51
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-optional-call-chain",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 44
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-optional-call",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 31
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-optional-call-trailing",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 23
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-ternary-chain",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 91
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-new-with-args",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 35
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-new-generic",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 47
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-new-without-args-parens",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 26
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-nested-template",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 44
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-tagged-template-multi",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 67
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-tagged-template-short",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 84
+          },
+          "children": []
+        },
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 1,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 24
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-as-chain",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 40
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-angle-assertion",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 27
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-arrow-block-body",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 66
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-async-arrow",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 45
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-arrow-variadic",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 93
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-sequence-comma",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 77
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-comma-in-for",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 101
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-class-field-initializer",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "ClassDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 105
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-prefix-postfix",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 86
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-spread-call-array",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 140
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-call-argument-spread",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 70
+          },
+          "children": []
+        },
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 1,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 25
+          },
+          "children": []
+        },
+        {
+          "kind": "ExpressionStatement",
+          "start": {
+            "line": 2,
+            "character": 0
+          },
+          "end": {
+            "line": 2,
+            "character": 15
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-compound-assignment",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 120
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-bitwise-shift",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 43
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-index-member-chain",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 49
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-typeof-in",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 117
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-await-sequence",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 146
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-nullish-assignment-prop",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 93
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-numeric-literals",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FirstStatement",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 56
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "expr-generator-yield-delegate",
+      "diagnostics": [],
+      "statements": [
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 48
+          },
+          "children": []
+        },
+        {
+          "kind": "FunctionDeclaration",
+          "start": {
+            "line": 1,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 64
+          },
+          "children": []
+        }
+      ]
+    }
+  ]
+}

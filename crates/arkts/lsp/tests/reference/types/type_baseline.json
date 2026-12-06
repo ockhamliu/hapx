@@ -1,0 +1,6806 @@
+{
+  "schemaVersion": 1,
+  "normalizationVersion": 1,
+  "generatedBy": "tests/oracle/update_type_baseline.js",
+  "blessed": true,
+  "caseKind": "type-checker",
+  "scope": "semantic",
+  "reference": {
+    "devecoVersion": "26.0.0.821",
+    "devecoBuild": "261.23567.138.36.2600821",
+    "standardIndexSha256": "7b95eac4b3247ad2aa19eb5bfdf82532cb4fee8bd86d1d686eebf29170dbcf41",
+    "compilerVersion": "4.9.5",
+    "packageVersion": "4.9.5-h1.AllScenario.devecostudio.r578",
+    "compilerSha256": "a5edb97fa194adb6a0cb4dd45ec924371c98982e051303c580dec3721169d514",
+    "syntaxKindCount": 365,
+    "sdk": {
+      "available": true,
+      "apiVersion": "26",
+      "version": "26.0.0.105",
+      "platformVersion": "26.0.0",
+      "declarationCount": 2174,
+      "declarationsSha256": "08f0c9ff299cb622b9e9d308cacaf57f0403b47e6ab2725ea2c1a899dd45f154"
+    },
+    "node": {
+      "version": "v24.14.1",
+      "path": "tools/node/bin/node"
+    },
+    "os": {
+      "platform": "darwin",
+      "arch": "arm64",
+      "release": "27.0.0"
+    }
+  },
+  "requestSha256": "a12ff63561ce2c0e2cb70d294129ca319a593d7bba7a94b5d60d609f71fb64f9",
+  "compilerOptions": {
+    "target": 99,
+    "module": 99,
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "experimentalDecorators": true,
+    "types": [],
+    "lib": [
+      "lib.esnext.d.ts"
+    ],
+    "etsAnnotationsEnable": true,
+    "ets": {
+      "render": {
+        "method": [
+          "build"
+        ],
+        "decorator": "Builder",
+        "loop": [
+          "ForEach",
+          "LazyForEach",
+          "Repeat"
+        ]
+      },
+      "components": [
+        "Button",
+        "Column",
+        "ForEach",
+        "List",
+        "ListItem",
+        "Repeat",
+        "Row",
+        "Text"
+      ],
+      "extend": {
+        "decorator": [
+          "Extend",
+          "AnimatableExtend"
+        ],
+        "components": [
+          {
+            "name": "Button",
+            "type": "ButtonAttribute",
+            "instance": "ButtonInstance"
+          },
+          {
+            "name": "Column",
+            "type": "ColumnAttribute",
+            "instance": "ColumnInstance"
+          },
+          {
+            "name": "ForEach",
+            "type": "ForEachAttribute",
+            "instance": "ForEachInstance"
+          },
+          {
+            "name": "List",
+            "type": "ListAttribute",
+            "instance": "ListInstance"
+          },
+          {
+            "name": "ListItem",
+            "type": "ListItemAttribute",
+            "instance": "ListItemInstance"
+          },
+          {
+            "name": "Repeat",
+            "type": "RepeatAttribute",
+            "instance": "RepeatInstance"
+          },
+          {
+            "name": "Row",
+            "type": "RowAttribute",
+            "instance": "RowInstance"
+          },
+          {
+            "name": "Text",
+            "type": "TextAttribute",
+            "instance": "TextInstance"
+          }
+        ]
+      },
+      "styles": {
+        "decorator": "Styles",
+        "component": {
+          "name": "Common",
+          "type": "T",
+          "instance": "CommonInstance"
+        },
+        "property": "stateStyles"
+      },
+      "concurrent": {
+        "decorator": "Concurrent"
+      }
+    }
+  },
+  "skipped": [],
+  "expectationMismatches": [
+    {
+      "id": "arkui-builder-param",
+      "expectation": "positive",
+      "semanticDiagnosticCount": 1
+    },
+    {
+      "id": "arkui-extend-function",
+      "expectation": "positive",
+      "semanticDiagnosticCount": 1
+    },
+    {
+      "id": "arkui-wrong-attribute-arg",
+      "expectation": "negative",
+      "semanticDiagnosticCount": 0
+    },
+    {
+      "id": "arkui-entry-missing-build",
+      "expectation": "negative",
+      "semanticDiagnosticCount": 0
+    },
+    {
+      "id": "arkui-prop-wrong-type",
+      "expectation": "negative",
+      "semanticDiagnosticCount": 0
+    }
+  ],
+  "results": [
+    {
+      "id": "prim-boolean-annot",
+      "category": "primitive",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "prim-number-annot",
+      "category": "primitive",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "prim-string-annot",
+      "category": "primitive",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "prim-bigint-annot",
+      "category": "primitive",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "prim-symbol-annot",
+      "category": "primitive",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "prim-null-to-nullable",
+      "category": "primitive",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "prim-undefined-annot",
+      "category": "primitive",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "prim-void-return",
+      "category": "primitive",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "prim-object-annot",
+      "category": "primitive",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "prim-unknown-annot",
+      "category": "primitive",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "prim-never-return",
+      "category": "primitive",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "prim-null-in-union",
+      "category": "primitive",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "prim-undefined-optional-field",
+      "category": "primitive",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "prim-boolean-number-mismatch",
+      "category": "primitive",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type 'number' is not assignable to type 'boolean'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "prim-number-string-mismatch",
+      "category": "primitive",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "prim-string-number-mismatch",
+      "category": "primitive",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type 'number' is not assignable to type 'string'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "prim-bigint-number-mismatch",
+      "category": "primitive",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type 'number' is not assignable to type 'bigint'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "prim-number-bigint-mismatch",
+      "category": "primitive",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type 'bigint' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "prim-null-to-nonnullable",
+      "category": "primitive",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type 'null' is not assignable to type 'string'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "prim-undefined-to-defined",
+      "category": "primitive",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type 'undefined' is not assignable to type 'string'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "prim-void-value-mismatch",
+      "category": "primitive",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 28,
+          "endOffset": 31,
+          "message": "Type 'void' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "prim-symbol-string-mismatch",
+      "category": "primitive",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type 'string' is not assignable to type 'symbol'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "prim-object-primitive-mismatch",
+      "category": "primitive",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type 'string' is not assignable to type 'object'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "lit-number-integer",
+      "category": "literal",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "lit-number-fraction",
+      "category": "literal",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "lit-number-hex",
+      "category": "literal",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "lit-number-exponent",
+      "category": "literal",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "lit-string",
+      "category": "literal",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "lit-boolean-true",
+      "category": "literal",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "lit-boolean-false",
+      "category": "literal",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "lit-bigint",
+      "category": "literal",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "lit-const-narrows",
+      "category": "literal",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "lit-let-widens",
+      "category": "literal",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "lit-union-of-literals",
+      "category": "literal",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "lit-union-member-assign",
+      "category": "literal",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "lit-boolean-union-expands",
+      "category": "literal",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "lit-param-narrows",
+      "category": "literal",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "lit-number-wrong-value",
+      "category": "literal",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type '2' is not assignable to type '1'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "lit-number-float-wrong",
+      "category": "literal",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type '0.2' is not assignable to type '0.1'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "lit-string-wrong-value",
+      "category": "literal",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type '\"stop\"' is not assignable to type '\"go\"'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "lit-string-case-sensitive",
+      "category": "literal",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type '\"go\"' is not assignable to type '\"Go\"'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "lit-boolean-wrong-value",
+      "category": "literal",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type 'false' is not assignable to type 'true'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "lit-bigint-wrong-value",
+      "category": "literal",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type '20n' is not assignable to type '10n'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "lit-union-literal-miss",
+      "category": "literal",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2820,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 32,
+          "endOffset": 35,
+          "message": "Type '\"UP\"' is not assignable to type 'Dir'. Did you mean '\"up\"'?"
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "lit-boolean-number-mismatch",
+      "category": "literal",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type '1' is not assignable to type 'true'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "lit-negative-mismatch",
+      "category": "literal",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type '1' is not assignable to type '-1'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "uni-two-primitives-decl",
+      "category": "union",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "uni-assign-first-member",
+      "category": "union",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "uni-assign-second-member",
+      "category": "union",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "uni-three-members",
+      "category": "union",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "uni-with-null",
+      "category": "union",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "uni-with-undefined",
+      "category": "union",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "uni-literal-and-primitive",
+      "category": "union",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "uni-flattens-nested",
+      "category": "union",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "uni-tuple-member",
+      "category": "union",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "uni-function-member",
+      "category": "union",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "uni-object-member",
+      "category": "union",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "uni-duplicate-members",
+      "category": "union",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "uni-array-of-union",
+      "category": "union",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "uni-optional-param-undefined",
+      "category": "union",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "uni-assign-mismatch",
+      "category": "union",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 33,
+          "endOffset": 36,
+          "message": "Type 'boolean' is not assignable to type 'Id'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "uni-literal-case-miss",
+      "category": "union",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2820,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 32,
+          "endOffset": 35,
+          "message": "Type '\"UP\"' is not assignable to type 'Dir'. Did you mean '\"up\"'?"
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "uni-null-not-member",
+      "category": "union",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 33,
+          "endOffset": 36,
+          "message": "Type 'null' is not assignable to type 'Id'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "uni-undefined-not-member",
+      "category": "union",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 33,
+          "endOffset": 36,
+          "message": "Type 'undefined' is not assignable to type 'Id'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "uni-array-element-mismatch",
+      "category": "union",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 34
+          },
+          "end": {
+            "line": 0,
+            "character": 38
+          },
+          "startOffset": 34,
+          "endOffset": 38,
+          "message": "Type 'boolean' is not assignable to type 'string | number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "uni-never-uninhabited",
+      "category": "union",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 32,
+          "endOffset": 35,
+          "message": "Type 'number' is not assignable to type 'never'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "uni-object-member-miss",
+      "category": "union",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 21
+          },
+          "end": {
+            "line": 1,
+            "character": 25
+          },
+          "startOffset": 65,
+          "endOffset": 69,
+          "message": "Type '{ z: number; }' is not assignable to type 'Shape'.\n  Object literal may only specify known properties, and 'z' does not exist in type 'Shape'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "uni-method-return-union",
+      "category": "union",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 45
+          },
+          "end": {
+            "line": 0,
+            "character": 57
+          },
+          "startOffset": 45,
+          "endOffset": 57,
+          "message": "Type 'boolean' is not assignable to type 'string | number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "fn-decl-typed",
+      "category": "function",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "fn-optional-param",
+      "category": "function",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "fn-default-param",
+      "category": "function",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "fn-array-param",
+      "category": "function",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "fn-arrow-typed",
+      "category": "function",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "fn-type-alias",
+      "category": "function",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "fn-void-return-assign",
+      "category": "function",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "fn-callback-signature",
+      "category": "function",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "fn-method-syntax",
+      "category": "function",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "fn-overload-decl",
+      "category": "function",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "fn-generic",
+      "category": "function",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "fn-fewer-callback-params",
+      "category": "function",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "fn-void-return-undefined",
+      "category": "function",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "fn-async-promise",
+      "category": "function",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "fn-return-mismatch",
+      "category": "function",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 25
+          },
+          "end": {
+            "line": 0,
+            "character": 36
+          },
+          "startOffset": 25,
+          "endOffset": 36,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "fn-param-mismatch",
+      "category": "function",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2345,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 2
+          },
+          "end": {
+            "line": 1,
+            "character": 5
+          },
+          "startOffset": 27,
+          "endOffset": 30,
+          "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "fn-too-many-args",
+      "category": "function",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2554,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 5
+          },
+          "end": {
+            "line": 1,
+            "character": 6
+          },
+          "startOffset": 30,
+          "endOffset": 31,
+          "message": "Expected 1 arguments, but got 2."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "fn-too-few-args",
+      "category": "function",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2554,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 3
+          },
+          "startOffset": 25,
+          "endOffset": 28,
+          "message": "Expected 1 arguments, but got 0."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "fn-required-after-optional",
+      "category": "function",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 1016,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 23
+          },
+          "end": {
+            "line": 0,
+            "character": 24
+          },
+          "startOffset": 23,
+          "endOffset": 24,
+          "message": "A required parameter cannot follow an optional parameter."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "fn-value-from-void",
+      "category": "function",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 28,
+          "endOffset": 31,
+          "message": "Type 'void' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "fn-callback-param-mismatch",
+      "category": "function",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2345,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 2
+          },
+          "end": {
+            "line": 1,
+            "character": 19
+          },
+          "startOffset": 41,
+          "endOffset": 58,
+          "message": "Argument of type '(v: string) => void' is not assignable to parameter of type '(v: number) => void'.\n  Types of parameters 'v' and 'v' are incompatible.\n    Type 'number' is not assignable to type 'string'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "fn-more-callback-params",
+      "category": "function",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2345,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 2
+          },
+          "end": {
+            "line": 1,
+            "character": 30
+          },
+          "startOffset": 41,
+          "endOffset": 69,
+          "message": "Argument of type '(a: number, b: number) => void' is not assignable to parameter of type '(a: number) => void'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "fn-arrow-return-mismatch",
+      "category": "function",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 32
+          },
+          "end": {
+            "line": 0,
+            "character": 35
+          },
+          "startOffset": 32,
+          "endOffset": 35,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "obj-interface-decl",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-anon-type",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-assign-full",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-optional-property",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-optional-undefined-assign",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-readonly-marker",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-method-member",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-nested-interface",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-property-order-irrelevant",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-class-structural",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-empty-interface",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-empty-object-assign",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-empty-type-return-string",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-empty-type-union-return-string",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-empty-type-annot-string",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-empty-type-annot-number",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-empty-type-annot-object",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-empty-type-annot-null",
+      "category": "object",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {"line": 0, "character": 6},
+          "end": {"line": 0, "character": 7},
+          "startOffset": 6,
+          "endOffset": 7,
+          "message": "Type 'null' is not assignable to type '{}'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "obj-empty-type-annot-undefined",
+      "category": "object",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {"line": 0, "character": 6},
+          "end": {"line": 0, "character": 15},
+          "startOffset": 6,
+          "endOffset": 15,
+          "message": "Type 'undefined' is not assignable to type '{}'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "obj-nullable-prop",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-mixed-method-and-field",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-readonly-annotated-var",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-missing-property",
+      "category": "object",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2741,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 44,
+          "endOffset": 47,
+          "message": "Property 'y' is missing in type '{ x: number; }' but required in type 'P'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "obj-wrong-prop-type",
+      "category": "object",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 17
+          },
+          "end": {
+            "line": 1,
+            "character": 18
+          },
+          "startOffset": 44,
+          "endOffset": 45,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "obj-readonly-write",
+      "category": "object",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2540,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 23
+          },
+          "end": {
+            "line": 1,
+            "character": 25
+          },
+          "startOffset": 62,
+          "endOffset": 64,
+          "message": "Cannot assign to 'id' because it is a read-only property."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "obj-excess-property",
+      "category": "object",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 23
+          },
+          "end": {
+            "line": 1,
+            "character": 27
+          },
+          "startOffset": 50,
+          "endOffset": 54,
+          "message": "Type '{ x: number; y: number; }' is not assignable to type 'P'.\n  Object literal may only specify known properties, and 'y' does not exist in type 'P'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "obj-duplicate-prop",
+      "category": "object",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2300,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 14
+          },
+          "end": {
+            "line": 0,
+            "character": 15
+          },
+          "startOffset": 14,
+          "endOffset": 15,
+          "message": "Duplicate identifier 'x'."
+        },
+        {
+          "code": 2300,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 25
+          },
+          "end": {
+            "line": 0,
+            "character": 26
+          },
+          "startOffset": 25,
+          "endOffset": 26,
+          "message": "Duplicate identifier 'x'."
+        },
+        {
+          "code": 2717,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 25
+          },
+          "end": {
+            "line": 0,
+            "character": 26
+          },
+          "startOffset": 25,
+          "endOffset": 26,
+          "message": "Subsequent property declarations must have the same type.  Property 'x' must be of type 'number', but here has type 'string'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "obj-method-mismatch",
+      "category": "object",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 17
+          },
+          "end": {
+            "line": 1,
+            "character": 21
+          },
+          "startOffset": 49,
+          "endOffset": 53,
+          "message": "Type 'string' is not assignable to type '() => number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "obj-nested-prop-mismatch",
+      "category": "object",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 2,
+            "character": 30
+          },
+          "end": {
+            "line": 2,
+            "character": 31
+          },
+          "startOffset": 95,
+          "endOffset": 96,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "obj-unknown-prop-read",
+      "category": "object",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2339,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 36
+          },
+          "end": {
+            "line": 1,
+            "character": 37
+          },
+          "startOffset": 63,
+          "endOffset": 64,
+          "message": "Property 'z' does not exist on type 'P'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "gen-type-param-alias",
+      "category": "generic",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "gen-array-of-t-return",
+      "category": "generic",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "gen-explicit-args",
+      "category": "generic",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "gen-inferred-args",
+      "category": "generic",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "gen-constraint-extends",
+      "category": "generic",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "gen-default-type-param",
+      "category": "generic",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "gen-multiple-params",
+      "category": "generic",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "gen-array-annot",
+      "category": "generic",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "gen-generic-class",
+      "category": "generic",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "gen-generic-interface-impl",
+      "category": "generic",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "gen-constraint-primitive",
+      "category": "generic",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "gen-nested-generics",
+      "category": "generic",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "gen-generic-union-alias",
+      "category": "generic",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "gen-bounded-class",
+      "category": "generic",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "gen-promise-annot",
+      "category": "generic",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "gen-generic-method",
+      "category": "generic",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "gen-constraint-violated",
+      "category": "generic",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2345,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 4
+          },
+          "end": {
+            "line": 1,
+            "character": 5
+          },
+          "startOffset": 82,
+          "endOffset": 83,
+          "message": "Argument of type 'number' is not assignable to parameter of type '{ length: number; }'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "gen-missing-type-args",
+      "category": "generic",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2314,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 11
+          },
+          "end": {
+            "line": 1,
+            "character": 14
+          },
+          "startOffset": 39,
+          "endOffset": 42,
+          "message": "Generic type 'Box' requires 1 type argument(s)."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "gen-wrong-arg-count",
+      "category": "generic",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2314,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 11
+          },
+          "end": {
+            "line": 1,
+            "character": 23
+          },
+          "startOffset": 51,
+          "endOffset": 63,
+          "message": "Generic type 'Pair' requires 2 type argument(s)."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "gen-array-annot-mismatch",
+      "category": "generic",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 28
+          },
+          "end": {
+            "line": 0,
+            "character": 31
+          },
+          "startOffset": 28,
+          "endOffset": 31,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "gen-constraint-primitive-violated",
+      "category": "generic",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2345,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 2
+          },
+          "end": {
+            "line": 1,
+            "character": 3
+          },
+          "startOffset": 54,
+          "endOffset": 55,
+          "message": "Argument of type 'number' is not assignable to parameter of type 'string'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "gen-inference-result-mismatch",
+      "category": "generic",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 44,
+          "endOffset": 47,
+          "message": "Type 'number' is not assignable to type 'string'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "gen-impl-return-mismatch",
+      "category": "generic",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 56
+          },
+          "end": {
+            "line": 1,
+            "character": 67
+          },
+          "startOffset": 88,
+          "endOffset": 99,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "flow-typeof-narrow",
+      "category": "flow",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "flow-typeof-else-narrow",
+      "category": "flow",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "flow-truthiness-narrow",
+      "category": "flow",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "flow-negation-narrow",
+      "category": "flow",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "flow-null-check",
+      "category": "flow",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "flow-definite-assignment",
+      "category": "flow",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "flow-definite-branch-assignment",
+      "category": "flow",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "flow-discriminant-narrow",
+      "category": "flow",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "flow-narrowed-to-number",
+      "category": "flow",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "flow-instanceof-narrow",
+      "category": "flow",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "flow-loop-narrow",
+      "category": "flow",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "flow-reassign-widens",
+      "category": "flow",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "flow-null-else-branch",
+      "category": "flow",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "flow-optional-chain-narrow",
+      "category": "flow",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "flow-equality-narrow",
+      "category": "flow",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "flow-use-before-assign",
+      "category": "flow",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2454,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 20
+          },
+          "end": {
+            "line": 1,
+            "character": 21
+          },
+          "startOffset": 35,
+          "endOffset": 36,
+          "message": "Variable 'x' is used before being assigned."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "flow-missing-return-path",
+      "category": "flow",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2366,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 23
+          },
+          "end": {
+            "line": 0,
+            "character": 29
+          },
+          "startOffset": 23,
+          "endOffset": 29,
+          "message": "Function lacks ending return statement and return type does not include 'undefined'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "flow-cast-unrelated",
+      "category": "flow",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 41
+          },
+          "end": {
+            "line": 0,
+            "character": 61
+          },
+          "startOffset": 41,
+          "endOffset": 61,
+          "message": "Type 'boolean' is not assignable to type 'string'."
+        },
+        {
+          "code": 2846,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 48
+          },
+          "end": {
+            "line": 0,
+            "character": 60
+          },
+          "startOffset": 48,
+          "endOffset": 60,
+          "message": "Conversion of type 'string | number' to type 'boolean' may be a mistake because neither type sufficiently overlaps with the other.\n  Type 'number' is not comparable to type 'boolean'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "flow-narrow-mismatch",
+      "category": "flow",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 70
+          },
+          "end": {
+            "line": 0,
+            "character": 90
+          },
+          "startOffset": 70,
+          "endOffset": 90,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "flow-use-after-null-check",
+      "category": "flow",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 57
+          },
+          "end": {
+            "line": 0,
+            "character": 66
+          },
+          "startOffset": 57,
+          "endOffset": 66,
+          "message": "Type 'null' is not assignable to type 'string'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "flow-branch-partial-assign",
+      "category": "flow",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2454,
+          "category": "Error",
+          "start": {
+            "line": 3,
+            "character": 20
+          },
+          "end": {
+            "line": 3,
+            "character": 21
+          },
+          "startOffset": 100,
+          "endOffset": 101,
+          "message": "Variable 'x' is used before being assigned."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "flow-discriminant-leaf-mismatch",
+      "category": "flow",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2339,
+          "category": "Error",
+          "start": {
+            "line": 2,
+            "character": 59
+          },
+          "end": {
+            "line": 2,
+            "character": 65
+          },
+          "startOffset": 129,
+          "endOffset": 135,
+          "message": "Property 'length' does not exist on type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-struct-component",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "arkui-entry-component",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "arkui-state-typed",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "arkui-prop-decorator",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "arkui-link-decorator",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "arkui-builder-function",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "arkui-builder-call-typed-arg",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "arkui-builder-param",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2564,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 31
+          },
+          "end": {
+            "line": 1,
+            "character": 38
+          },
+          "startOffset": 42,
+          "endOffset": 49,
+          "message": "Property 'content' has no initializer and is not definitely assigned in the constructor."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-foreach-typed-items",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "arkui-foreach-key-closure",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "arkui-attribute-chaining",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "arkui-styles-function",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "arkui-extend-function",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2749,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 21
+          },
+          "end": {
+            "line": 1,
+            "character": 25
+          },
+          "startOffset": 35,
+          "endOffset": 39,
+          "message": "'Text' refers to a value, but is being used as a type here. Did you mean 'typeof Text'?"
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-conditional-builder",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "arkui-list-foreach",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "arkui-state-type-mismatch",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 21
+          },
+          "end": {
+            "line": 1,
+            "character": 26
+          },
+          "startOffset": 32,
+          "endOffset": 37,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-unknown-component",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2304,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 24
+          },
+          "end": {
+            "line": 1,
+            "character": 28
+          },
+          "startOffset": 35,
+          "endOffset": 39,
+          "message": "Cannot find name 'Nope'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-wrong-attribute-arg",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "arkui-entry-missing-build",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "arkui-builder-arg-mismatch",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2345,
+          "category": "Error",
+          "start": {
+            "line": 3,
+            "character": 29
+          },
+          "end": {
+            "line": 3,
+            "character": 32
+          },
+          "startOffset": 97,
+          "endOffset": 100,
+          "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-builder-param-call-arg",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2564,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 31
+          },
+          "end": {
+            "line": 1,
+            "character": 38
+          },
+          "startOffset": 42,
+          "endOffset": 49,
+          "message": "Property 'content' has no initializer and is not definitely assigned in the constructor."
+        },
+        {
+          "code": 2554,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 75
+          },
+          "end": {
+            "line": 1,
+            "character": 76
+          },
+          "startOffset": 86,
+          "endOffset": 87,
+          "message": "Expected 0 arguments, but got 1."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-foreach-item-mismatch",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2345,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 64
+          },
+          "end": {
+            "line": 1,
+            "character": 68
+          },
+          "startOffset": 75,
+          "endOffset": 79,
+          "message": "Argument of type 'number' is not assignable to parameter of type 'string | Resource | undefined'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-attribute-on-noncomponent",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2339,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 34
+          },
+          "end": {
+            "line": 1,
+            "character": 49
+          },
+          "startOffset": 45,
+          "endOffset": 60,
+          "message": "Property 'noSuchAttribute' does not exist on type 'TextAttribute'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-prop-wrong-type",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "prim-tuple-annot",
+      "category": "primitive",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": [
+        {
+          "label": "pair",
+          "expression": "pair",
+          "status": "resolved",
+          "nodeKind": "Identifier",
+          "matchCount": 1,
+          "type": "[string, number]",
+          "typeFlags": "Object"
+        }
+      ]
+    },
+    {
+      "id": "prim-readonly-array",
+      "category": "primitive",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": [
+        {
+          "label": "xs",
+          "expression": "xs",
+          "status": "resolved",
+          "nodeKind": "Identifier",
+          "matchCount": 1,
+          "type": "readonly number[]",
+          "typeFlags": "Object"
+        }
+      ]
+    },
+    {
+      "id": "prim-enum-annot",
+      "category": "primitive",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": [
+        {
+          "label": "e",
+          "expression": "e",
+          "status": "resolved",
+          "nodeKind": "Identifier",
+          "matchCount": 1,
+          "type": "E",
+          "typeFlags": "EnumLiteral|Union"
+        }
+      ]
+    },
+    {
+      "id": "prim-optional-nullish",
+      "category": "primitive",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "prim-typeof-narrow",
+      "category": "primitive",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "prim-intersection-alias",
+      "category": "primitive",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "prim-void-call",
+      "category": "primitive",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "prim-any-annot",
+      "category": "primitive",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": [
+        {
+          "label": "a",
+          "expression": "a",
+          "status": "resolved",
+          "nodeKind": "Identifier",
+          "matchCount": 1,
+          "type": "any",
+          "typeFlags": "Any"
+        }
+      ]
+    },
+    {
+      "id": "prim-nested-array",
+      "category": "primitive",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "prim-tuple-order-mismatch",
+      "category": "primitive",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 31
+          },
+          "end": {
+            "line": 0,
+            "character": 32
+          },
+          "startOffset": 31,
+          "endOffset": 32,
+          "message": "Type 'number' is not assignable to type 'string'."
+        },
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 34
+          },
+          "end": {
+            "line": 0,
+            "character": 37
+          },
+          "startOffset": 34,
+          "endOffset": 37,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "prim-readonly-array-push",
+      "category": "primitive",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2339,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 3
+          },
+          "end": {
+            "line": 1,
+            "character": 7
+          },
+          "startOffset": 38,
+          "endOffset": 42,
+          "message": "Property 'push' does not exist on type 'readonly number[]'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "prim-enum-string-mismatch",
+      "category": "primitive",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 19,
+          "endOffset": 22,
+          "message": "Type '\"A\"' is not assignable to type 'E'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "prim-tuple-arity-mismatch",
+      "category": "primitive",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type '[string]' is not assignable to type '[string, number]'.\n  Source has 1 element(s) but target requires 2."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "prim-number-object-mismatch",
+      "category": "primitive",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type '{}' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "prim-object-number-mismatch",
+      "category": "primitive",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type 'number' is not assignable to type 'object'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "prim-boolean-return-mismatch",
+      "category": "primitive",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 26
+          },
+          "end": {
+            "line": 0,
+            "character": 35
+          },
+          "startOffset": 26,
+          "endOffset": 35,
+          "message": "Type 'number' is not assignable to type 'boolean'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "prim-arg-undefined",
+      "category": "primitive",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2345,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 2
+          },
+          "end": {
+            "line": 1,
+            "character": 11
+          },
+          "startOffset": 27,
+          "endOffset": 36,
+          "message": "Argument of type 'undefined' is not assignable to parameter of type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "prim-void-to-string",
+      "category": "primitive",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 28,
+          "endOffset": 31,
+          "message": "Type 'void' is not assignable to type 'string'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "prim-null-to-number",
+      "category": "primitive",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type 'null' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "prim-array-element-mismatch",
+      "category": "primitive",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 26
+          },
+          "end": {
+            "line": 0,
+            "character": 29
+          },
+          "startOffset": 26,
+          "endOffset": 29,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "prim-nested-array-mismatch",
+      "category": "primitive",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 31
+          },
+          "end": {
+            "line": 0,
+            "character": 34
+          },
+          "startOffset": 31,
+          "endOffset": 34,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "lit-const-object-as-const",
+      "category": "literal",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": [
+        {
+          "label": "kind",
+          "expression": "obj.kind",
+          "status": "resolved",
+          "nodeKind": "PropertyAccessExpression",
+          "matchCount": 1,
+          "type": "\"a\"",
+          "typeFlags": "StringLiteral"
+        }
+      ]
+    },
+    {
+      "id": "lit-template-literal-type",
+      "category": "literal",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "lit-negative-number-type",
+      "category": "literal",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "lit-true-const",
+      "category": "literal",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": [
+        {
+          "label": "flag",
+          "expression": "flag",
+          "status": "resolved",
+          "nodeKind": "Identifier",
+          "matchCount": 2,
+          "type": "true",
+          "typeFlags": "BooleanLiteral"
+        }
+      ]
+    },
+    {
+      "id": "lit-bigint-zero",
+      "category": "literal",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "lit-union-narrowed",
+      "category": "literal",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": [
+        {
+          "label": "x",
+          "expression": "x",
+          "status": "resolved",
+          "nodeKind": "Identifier",
+          "matchCount": 1,
+          "type": "T",
+          "typeFlags": "Union"
+        }
+      ]
+    },
+    {
+      "id": "lit-tuple-literals",
+      "category": "literal",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "lit-number-union-assign",
+      "category": "literal",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "lit-number-vs-string",
+      "category": "literal",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type '\"1\"' is not assignable to type '1'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "lit-false-vs-zero",
+      "category": "literal",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type '0' is not assignable to type 'false'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "lit-template-mismatch",
+      "category": "literal",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 21,
+          "endOffset": 24,
+          "message": "Type '\"hello\"' is not assignable to type '\"hi\"'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "lit-bigint-string",
+      "category": "literal",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type '\"10\"' is not assignable to type '10n'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "lit-union-triple-miss",
+      "category": "literal",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 32,
+          "endOffset": 35,
+          "message": "Type '\"d\"' is not assignable to type 'T'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "lit-const-object-prop-mismatch",
+      "category": "literal",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 42,
+          "endOffset": 45,
+          "message": "Type '\"a\"' is not assignable to type '\"b\"'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "lit-tuple-literal-mismatch",
+      "category": "literal",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 30
+          },
+          "end": {
+            "line": 0,
+            "character": 33
+          },
+          "startOffset": 30,
+          "endOffset": 33,
+          "message": "Type '\"c\"' is not assignable to type '\"b\"'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "lit-number-literal-true",
+      "category": "literal",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type 'true' is not assignable to type '1'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "lit-string-number",
+      "category": "literal",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type '1' is not assignable to type '\"1\"'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "lit-true-string",
+      "category": "literal",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type '\"true\"' is not assignable to type 'true'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "lit-number-union-miss",
+      "category": "literal",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 22,
+          "endOffset": 25,
+          "message": "Type '3' is not assignable to type 'N'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "lit-fraction-mismatch",
+      "category": "literal",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type '1.25' is not assignable to type '1.5'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "uni-nested-grouping",
+      "category": "union",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "uni-return-ternary",
+      "category": "union",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": [
+        {
+          "label": "ternary",
+          "expression": "n > 0 ? 'x' : n",
+          "status": "resolved",
+          "nodeKind": "ConditionalExpression",
+          "matchCount": 1,
+          "type": "number | \"x\"",
+          "typeFlags": "Union"
+        }
+      ]
+    },
+    {
+      "id": "uni-param-accepts",
+      "category": "union",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "uni-array-mixed",
+      "category": "union",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "uni-tuple-union",
+      "category": "union",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "uni-optional-null-param",
+      "category": "union",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "uni-nullable-field",
+      "category": "union",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "uni-three-way",
+      "category": "union",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "uni-boolean-not-member",
+      "category": "union",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 32,
+          "endOffset": 35,
+          "message": "Type 'boolean' is not assignable to type 'T'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "uni-call-arg-mismatch",
+      "category": "union",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2345,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 2
+          },
+          "end": {
+            "line": 1,
+            "character": 6
+          },
+          "startOffset": 36,
+          "endOffset": 40,
+          "message": "Argument of type 'boolean' is not assignable to parameter of type 'string | number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "uni-return-mismatch",
+      "category": "union",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 32
+          },
+          "end": {
+            "line": 0,
+            "character": 44
+          },
+          "startOffset": 32,
+          "endOffset": 44,
+          "message": "Type 'boolean' is not assignable to type 'string | number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "uni-tuple-member-mismatch",
+      "category": "union",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 16
+          },
+          "end": {
+            "line": 1,
+            "character": 17
+          },
+          "startOffset": 44,
+          "endOffset": 45,
+          "message": "Type 'number' is not assignable to type 'string'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "uni-array-whole-mismatch",
+      "category": "union",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 32,
+          "endOffset": 35,
+          "message": "Type 'number[]' is not assignable to type 'T'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "uni-undefined-vs-null",
+      "category": "union",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 35,
+          "endOffset": 38,
+          "message": "Type 'null' is not assignable to type 'T'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "uni-object-empty-not-member",
+      "category": "union",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 46,
+          "endOffset": 49,
+          "message": "Type '{}' is not assignable to type 'T'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "uni-literal-vs-number",
+      "category": "union",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 26,
+          "endOffset": 29,
+          "message": "Type '1' is not assignable to type 'T'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "uni-function-return-mismatch",
+      "category": "union",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 21
+          },
+          "end": {
+            "line": 1,
+            "character": 25
+          },
+          "startOffset": 63,
+          "endOffset": 67,
+          "message": "Type 'boolean' is not assignable to type 'string | number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "uni-array-element-extra-mismatch",
+      "category": "union",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 34
+          },
+          "end": {
+            "line": 0,
+            "character": 38
+          },
+          "startOffset": 34,
+          "endOffset": 38,
+          "message": "Type 'boolean' is not assignable to type 'string | number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "uni-optional-param-mismatch",
+      "category": "union",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2345,
+          "category": "Error",
+          "start": {
+            "line": 2,
+            "character": 2
+          },
+          "end": {
+            "line": 2,
+            "character": 3
+          },
+          "startOffset": 51,
+          "endOffset": 52,
+          "message": "Argument of type '1' is not assignable to parameter of type 'O'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "uni-nullable-field-mismatch",
+      "category": "union",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 17
+          },
+          "end": {
+            "line": 1,
+            "character": 18
+          },
+          "startOffset": 51,
+          "endOffset": 52,
+          "message": "Type 'number' is not assignable to type 'string'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "uni-boolean-literal-not-member",
+      "category": "union",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 38,
+          "endOffset": 41,
+          "message": "Type '1' is not assignable to type 'T'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "uni-object-prop-type-mismatch",
+      "category": "union",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 21
+          },
+          "end": {
+            "line": 1,
+            "character": 22
+          },
+          "startOffset": 65,
+          "endOffset": 66,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "fn-rest-param",
+      "category": "function",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "fn-function-var",
+      "category": "function",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "fn-generic-default",
+      "category": "function",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "fn-callback-void",
+      "category": "function",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "fn-overloaded-union",
+      "category": "function",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "fn-arrow-object-literal",
+      "category": "function",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "fn-optional-method-call",
+      "category": "function",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "fn-this-void",
+      "category": "function",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "fn-rest-arg-mismatch",
+      "category": "function",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2345,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 5
+          },
+          "end": {
+            "line": 1,
+            "character": 8
+          },
+          "startOffset": 36,
+          "endOffset": 39,
+          "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "fn-arrow-param-annot-mismatch",
+      "category": "function",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 7
+          },
+          "startOffset": 6,
+          "endOffset": 7,
+          "message": "Type '(x: string) => number' is not assignable to type '(x: number) => number'.\n  Types of parameters 'x' and 'x' are incompatible.\n    Type 'number' is not assignable to type 'string'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "fn-generic-explicit-mismatch",
+      "category": "function",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 44,
+          "endOffset": 47,
+          "message": "Type 'number' is not assignable to type 'string'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "fn-optional-arg-mismatch",
+      "category": "function",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2345,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 2
+          },
+          "end": {
+            "line": 1,
+            "character": 5
+          },
+          "startOffset": 28,
+          "endOffset": 31,
+          "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "fn-function-return-mismatch",
+      "category": "function",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 40
+          },
+          "end": {
+            "line": 0,
+            "character": 43
+          },
+          "startOffset": 40,
+          "endOffset": 43,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "fn-overload-no-match",
+      "category": "function",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2345,
+          "category": "Error",
+          "start": {
+            "line": 2,
+            "character": 2
+          },
+          "end": {
+            "line": 2,
+            "character": 5
+          },
+          "startOffset": 62,
+          "endOffset": 65,
+          "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "fn-callback-return-mismatch",
+      "category": "function",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 8
+          },
+          "end": {
+            "line": 1,
+            "character": 11
+          },
+          "startOffset": 40,
+          "endOffset": 43,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "fn-void-arg-count",
+      "category": "function",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2554,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 2
+          },
+          "end": {
+            "line": 1,
+            "character": 3
+          },
+          "startOffset": 24,
+          "endOffset": 25,
+          "message": "Expected 0 arguments, but got 1."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "fn-method-arg-mismatch",
+      "category": "function",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2345,
+          "category": "Error",
+          "start": {
+            "line": 2,
+            "character": 4
+          },
+          "end": {
+            "line": 2,
+            "character": 7
+          },
+          "startOffset": 57,
+          "endOffset": 60,
+          "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "fn-return-undefined",
+      "category": "function",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 23
+          },
+          "end": {
+            "line": 0,
+            "character": 40
+          },
+          "startOffset": 23,
+          "endOffset": 40,
+          "message": "Type 'undefined' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "fn-implicit-any-param",
+      "category": "function",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 7006,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 11
+          },
+          "end": {
+            "line": 0,
+            "character": 12
+          },
+          "startOffset": 11,
+          "endOffset": 12,
+          "message": "Parameter 'x' implicitly has an 'any' type."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "fn-arrow-implicit-any",
+      "category": "function",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 7006,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 11
+          },
+          "end": {
+            "line": 0,
+            "character": 12
+          },
+          "startOffset": 11,
+          "endOffset": 12,
+          "message": "Parameter 'x' implicitly has an 'any' type."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "fn-required-arg-missing",
+      "category": "function",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2554,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 0
+          },
+          "end": {
+            "line": 1,
+            "character": 4
+          },
+          "startOffset": 36,
+          "endOffset": 40,
+          "message": "Expected 2 arguments, but got 1."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "obj-index-signature",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-call-signature",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-nested-optional",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-union-property",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-class-implements",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-tuple-prop",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-array-of-objects",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-index-wrong-value",
+      "category": "object",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 17
+          },
+          "end": {
+            "line": 1,
+            "character": 18
+          },
+          "startOffset": 54,
+          "endOffset": 55,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "obj-implements-missing",
+      "category": "object",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2420,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 33,
+          "endOffset": 36,
+          "message": "Class 'Bad' incorrectly implements interface 'I'.\n  Property 'x' is missing in type 'Bad' but required in type 'I'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "obj-tuple-prop-mismatch",
+      "category": "object",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 24
+          },
+          "end": {
+            "line": 1,
+            "character": 25
+          },
+          "startOffset": 64,
+          "endOffset": 65,
+          "message": "Type 'number' is not assignable to type 'string'."
+        },
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 27
+          },
+          "end": {
+            "line": 1,
+            "character": 30
+          },
+          "startOffset": 67,
+          "endOffset": 70,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "obj-array-element-mismatch",
+      "category": "object",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 20
+          },
+          "end": {
+            "line": 1,
+            "character": 21
+          },
+          "startOffset": 47,
+          "endOffset": 48,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "obj-nested-missing-prop",
+      "category": "object",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2741,
+          "category": "Error",
+          "start": {
+            "line": 2,
+            "character": 21
+          },
+          "end": {
+            "line": 2,
+            "character": 26
+          },
+          "startOffset": 86,
+          "endOffset": 91,
+          "message": "Property 'v' is missing in type '{}' but required in type 'Inner'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "obj-union-prop-mismatch",
+      "category": "object",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 17
+          },
+          "end": {
+            "line": 1,
+            "character": 18
+          },
+          "startOffset": 53,
+          "endOffset": 54,
+          "message": "Type 'boolean' is not assignable to type 'string | number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "obj-optional-wrong-type",
+      "category": "object",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 17
+          },
+          "end": {
+            "line": 1,
+            "character": 18
+          },
+          "startOffset": 45,
+          "endOffset": 46,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "obj-readonly-array-write",
+      "category": "object",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2540,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 21
+          },
+          "end": {
+            "line": 1,
+            "character": 23
+          },
+          "startOffset": 60,
+          "endOffset": 62,
+          "message": "Cannot assign to 'xs' because it is a read-only property."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "obj-method-return-mismatch",
+      "category": "object",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 17
+          },
+          "end": {
+            "line": 1,
+            "character": 21
+          },
+          "startOffset": 49,
+          "endOffset": 53,
+          "message": "Type '() => string' is not assignable to type '() => number'.\n  Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "obj-assign-primitive",
+      "category": "object",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 33,
+          "endOffset": 36,
+          "message": "Type 'number' is not assignable to type 'P'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "obj-index-excess-wrong",
+      "category": "object",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 23
+          },
+          "end": {
+            "line": 1,
+            "character": 24
+          },
+          "startOffset": 60,
+          "endOffset": 61,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "obj-call-signature-mismatch",
+      "category": "object",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 44,
+          "endOffset": 47,
+          "message": "Type '(x: string) => number' is not assignable to type 'Fn'.\n  Types of parameters 'x' and 'x' are incompatible.\n    Type 'number' is not assignable to type 'string'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "obj-readonly-index-write",
+      "category": "object",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2542,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 19
+          },
+          "end": {
+            "line": 1,
+            "character": 22
+          },
+          "startOffset": 65,
+          "endOffset": 68,
+          "message": "Index signature in type 'D' only permits reading."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "obj-missing-required-in-array",
+      "category": "object",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2741,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 18
+          },
+          "end": {
+            "line": 1,
+            "character": 26
+          },
+          "startOffset": 56,
+          "endOffset": 64,
+          "message": "Property 'y' is missing in type '{ x: number; }' but required in type 'P'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "gen-keyof-constraint",
+      "category": "generic",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "gen-conditional-type",
+      "category": "generic",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "gen-mapped-type",
+      "category": "generic",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "gen-infer-array",
+      "category": "generic",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "gen-inference-array",
+      "category": "generic",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": [
+        {
+          "label": "call",
+          "expression": "first([1, 2])",
+          "status": "resolved",
+          "nodeKind": "CallExpression",
+          "matchCount": 1,
+          "type": "number",
+          "typeFlags": "Number"
+        }
+      ]
+    },
+    {
+      "id": "gen-tuple-generic-fn",
+      "category": "generic",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "gen-interface-constraint",
+      "category": "generic",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "gen-keyof-invalid",
+      "category": "generic",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2345,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 26
+          },
+          "end": {
+            "line": 1,
+            "character": 29
+          },
+          "startOffset": 104,
+          "endOffset": 107,
+          "message": "Argument of type '\"b\"' is not assignable to parameter of type '\"a\"'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "gen-conditional-mismatch",
+      "category": "generic",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 58,
+          "endOffset": 61,
+          "message": "Type 'false' is not assignable to type 'true'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "gen-mapped-mismatch",
+      "category": "generic",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 33
+          },
+          "end": {
+            "line": 1,
+            "character": 34
+          },
+          "startOffset": 81,
+          "endOffset": 82,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "gen-infer-result-mismatch",
+      "category": "generic",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 59,
+          "endOffset": 62,
+          "message": "Type 'number' is not assignable to type 'string'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "gen-interface-constraint-violated",
+      "category": "generic",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2345,
+          "category": "Error",
+          "start": {
+            "line": 2,
+            "character": 7
+          },
+          "end": {
+            "line": 2,
+            "character": 12
+          },
+          "startOffset": 105,
+          "endOffset": 110,
+          "message": "Argument of type '{ id: number; }' is not assignable to parameter of type 'Named'.\n  Object literal may only specify known properties, and 'id' does not exist in type 'Named'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "gen-explicit-type-arg-mismatch",
+      "category": "generic",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 27
+          },
+          "end": {
+            "line": 1,
+            "character": 32
+          },
+          "startOffset": 55,
+          "endOffset": 60,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "gen-default-param-mismatch",
+      "category": "generic",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 19
+          },
+          "end": {
+            "line": 1,
+            "character": 24
+          },
+          "startOffset": 56,
+          "endOffset": 61,
+          "message": "Type 'number' is not assignable to type 'string'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "gen-tuple-generic-mismatch",
+      "category": "generic",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 65,
+          "endOffset": 68,
+          "message": "Type '[string, number]' is not assignable to type '[number, string]'.\n  Type at position 0 in source is not compatible with type at position 0 in target.\n    Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "gen-promise-mismatch",
+      "category": "generic",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 6
+          },
+          "end": {
+            "line": 0,
+            "character": 9
+          },
+          "startOffset": 6,
+          "endOffset": 9,
+          "message": "Type 'Promise<string>' is not assignable to type 'Promise<number>'.\n  Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "gen-inference-mismatch",
+      "category": "generic",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 50,
+          "endOffset": 53,
+          "message": "Type 'number' is not assignable to type 'string'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "gen-explicit-conflict",
+      "category": "generic",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 44,
+          "endOffset": 47,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "gen-partial-type-args",
+      "category": "generic",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2314,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 11
+          },
+          "end": {
+            "line": 1,
+            "character": 23
+          },
+          "startOffset": 45,
+          "endOffset": 57,
+          "message": "Generic type 'Pair' requires 2 type argument(s)."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "gen-number-constraint-violated",
+      "category": "generic",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2345,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 2
+          },
+          "end": {
+            "line": 1,
+            "character": 5
+          },
+          "startOffset": 54,
+          "endOffset": 57,
+          "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "gen-class-type-arg-mismatch",
+      "category": "generic",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          },
+          "startOffset": 36,
+          "endOffset": 39,
+          "message": "Type 'Store<string>' is not assignable to type 'Store<number>'.\n  Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "flow-switch-narrow",
+      "category": "flow",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "flow-throw-narrow",
+      "category": "flow",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "flow-for-total",
+      "category": "flow",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": [
+        {
+          "label": "sum",
+          "expression": "total + x",
+          "status": "resolved",
+          "nodeKind": "BinaryExpression",
+          "matchCount": 1,
+          "type": "number",
+          "typeFlags": "Number"
+        }
+      ]
+    },
+    {
+      "id": "flow-typeof-object",
+      "category": "flow",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "flow-instanceof-else",
+      "category": "flow",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "flow-nullish-coalesce",
+      "category": "flow",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "flow-discriminant-switch",
+      "category": "flow",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "flow-ternary-definite",
+      "category": "flow",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "flow-possibly-undefined",
+      "category": "flow",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 18048,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 40
+          },
+          "end": {
+            "line": 0,
+            "character": 41
+          },
+          "startOffset": 40,
+          "endOffset": 41,
+          "message": "'v' is possibly 'undefined'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "flow-narrowed-return-mismatch",
+      "category": "flow",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 70
+          },
+          "end": {
+            "line": 0,
+            "character": 79
+          },
+          "startOffset": 70,
+          "endOffset": 79,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "flow-possibly-undefined-prop",
+      "category": "flow",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 18048,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 34
+          },
+          "end": {
+            "line": 1,
+            "character": 37
+          },
+          "startOffset": 62,
+          "endOffset": 65,
+          "message": "'b.v' is possibly 'undefined'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "flow-missing-ending-return",
+      "category": "flow",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2366,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 23
+          },
+          "end": {
+            "line": 0,
+            "character": 29
+          },
+          "startOffset": 23,
+          "endOffset": 29,
+          "message": "Function lacks ending return statement and return type does not include 'undefined'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "flow-cast-mistake",
+      "category": "flow",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2846,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 39
+          },
+          "end": {
+            "line": 0,
+            "character": 50
+          },
+          "startOffset": 39,
+          "endOffset": 50,
+          "message": "Conversion of type 'string' to type 'number' may be a mistake because neither type sufficiently overlaps with the other."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "flow-compare-no-overlap",
+      "category": "flow",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 74
+          },
+          "end": {
+            "line": 0,
+            "character": 83
+          },
+          "startOffset": 74,
+          "endOffset": 83,
+          "message": "Type 'string | null' is not assignable to type 'string'.\n  Type 'null' is not assignable to type 'string'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "flow-definite-assign-inner-fn",
+      "category": "flow",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2454,
+          "category": "Error",
+          "start": {
+            "line": 3,
+            "character": 20
+          },
+          "end": {
+            "line": 3,
+            "character": 21
+          },
+          "startOffset": 64,
+          "endOffset": 65,
+          "message": "Variable 'x' is used before being assigned."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "flow-optional-number-return",
+      "category": "flow",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 33
+          },
+          "end": {
+            "line": 0,
+            "character": 42
+          },
+          "startOffset": 33,
+          "endOffset": 42,
+          "message": "Type 'number | undefined' is not assignable to type 'number'.\n  Type 'undefined' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "flow-discriminant-union-return",
+      "category": "flow",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 2,
+            "character": 31
+          },
+          "end": {
+            "line": 2,
+            "character": 42
+          },
+          "startOffset": 101,
+          "endOffset": 112,
+          "message": "Type 'string | number' is not assignable to type 'number'.\n  Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "flow-switch-missing-return",
+      "category": "flow",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2366,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 24
+          },
+          "end": {
+            "line": 0,
+            "character": 30
+          },
+          "startOffset": 24,
+          "endOffset": 30,
+          "message": "Function lacks ending return statement and return type does not include 'undefined'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "flow-possibly-null",
+      "category": "flow",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 18047,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 46
+          },
+          "end": {
+            "line": 0,
+            "character": 47
+          },
+          "startOffset": 46,
+          "endOffset": 47,
+          "message": "'v' is possibly 'null'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "flow-narrow-lost-assign",
+      "category": "flow",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 81
+          },
+          "end": {
+            "line": 0,
+            "character": 90
+          },
+          "startOffset": 81,
+          "endOffset": 90,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-row-button",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "arkui-column-params",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "arkui-state-title",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "arkui-state-array-index",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "arkui-builder-param-initialized",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "arkui-foreach-numbers",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "arkui-nested-struct",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "arkui-list-with-item",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "arkui-link-number",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "arkui-builder-typed",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "arkui-state-boolean",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "arkui-state-array-element",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 40
+          },
+          "end": {
+            "line": 1,
+            "character": 43
+          },
+          "startOffset": 51,
+          "endOffset": 54,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-state-no-initializer",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2564,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 21
+          },
+          "end": {
+            "line": 1,
+            "character": 22
+          },
+          "startOffset": 32,
+          "endOffset": 33,
+          "message": "Property 'n' has no initializer and is not definitely assigned in the constructor."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-prop-no-initializer",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2564,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 21
+          },
+          "end": {
+            "line": 1,
+            "character": 22
+          },
+          "startOffset": 32,
+          "endOffset": 33,
+          "message": "Property 's' has no initializer and is not definitely assigned in the constructor."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-opacity-wrong-arg",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2769,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 42
+          },
+          "end": {
+            "line": 1,
+            "character": 48
+          },
+          "startOffset": 53,
+          "endOffset": 59,
+          "message": "No overload matches this call.\n  Overload 1 of 2, '(value: number | Resource): TextAttribute', gave the following error.\n    Argument of type 'string' is not assignable to parameter of type 'number | Resource'.\n  Overload 2 of 2, '(opacity: Optional<number | Resource>): TextAttribute', gave the following error.\n    Argument of type '\"high\"' is not assignable to parameter of type 'Optional<number | Resource>'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-text-number-arg",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2345,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 29
+          },
+          "end": {
+            "line": 1,
+            "character": 30
+          },
+          "startOffset": 40,
+          "endOffset": 41,
+          "message": "Argument of type '1' is not assignable to parameter of type 'string | Resource | undefined'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-unknown-decorator",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2304,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 15
+          },
+          "end": {
+            "line": 1,
+            "character": 24
+          },
+          "startOffset": 26,
+          "endOffset": 35,
+          "message": "Cannot find name 'NoSuchDec'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-unknown-value-in-build",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2304,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 29
+          },
+          "end": {
+            "line": 1,
+            "character": 41
+          },
+          "startOffset": 40,
+          "endOffset": 52,
+          "message": "Cannot find name 'unknownValue'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-builder-arg-count",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2554,
+          "category": "Error",
+          "start": {
+            "line": 3,
+            "character": 24
+          },
+          "end": {
+            "line": 3,
+            "character": 31
+          },
+          "startOffset": 103,
+          "endOffset": 110,
+          "message": "Expected 2 arguments, but got 1."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-state-assign-wrong",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 54
+          },
+          "end": {
+            "line": 1,
+            "character": 60
+          },
+          "startOffset": 65,
+          "endOffset": 71,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-builder-param-init-mismatch",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 25
+          },
+          "end": {
+            "line": 1,
+            "character": 32
+          },
+          "startOffset": 36,
+          "endOffset": 43,
+          "message": "Type 'number' is not assignable to type '() => void'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-foreach-bad-callback",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2345,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 40
+          },
+          "end": {
+            "line": 1,
+            "character": 46
+          },
+          "startOffset": 51,
+          "endOffset": 57,
+          "message": "Argument of type 'string' is not assignable to parameter of type '(item: any, index: number) => void'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-listitem-number-arg",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2769,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 42
+          },
+          "end": {
+            "line": 1,
+            "character": 43
+          },
+          "startOffset": 53,
+          "endOffset": 54,
+          "message": "No overload matches this call.\n  Overload 1 of 2, '(value?: ListItemOptions | undefined): ListItemAttribute', gave the following error.\n    Type '1' has no properties in common with type 'ListItemOptions'.\n  Overload 2 of 2, '(value?: string | undefined): ListItemAttribute', gave the following error.\n    Argument of type 'number' is not assignable to parameter of type 'string'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-button-number-arg",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2769,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 31
+          },
+          "end": {
+            "line": 1,
+            "character": 32
+          },
+          "startOffset": 42,
+          "endOffset": 43,
+          "message": "No overload matches this call.\n  Overload 1 of 3, '(options: ButtonOptions): ButtonAttribute', gave the following error.\n    Type '1' has no properties in common with type 'ButtonOptions'.\n  Overload 2 of 3, '(label: ResourceStr, options?: ButtonOptions | undefined): ButtonAttribute', gave the following error.\n    Argument of type 'number' is not assignable to parameter of type 'ResourceStr'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-foreach-callback-arity",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2345,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 37
+          },
+          "end": {
+            "line": 1,
+            "character": 96
+          },
+          "startOffset": 48,
+          "endOffset": 107,
+          "message": "Argument of type '(a: number, b: number, c: number) => void' is not assignable to parameter of type '(item: any, index: number) => void'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-prop-array-element",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 37
+          },
+          "end": {
+            "line": 1,
+            "character": 40
+          },
+          "startOffset": 48,
+          "endOffset": 51,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-fontsize-arg-count",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2554,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 34
+          },
+          "end": {
+            "line": 1,
+            "character": 44
+          },
+          "startOffset": 45,
+          "endOffset": 55,
+          "message": "Expected 1 arguments, but got 0."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-color-unknown-member",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2339,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 50
+          },
+          "end": {
+            "line": 1,
+            "character": 54
+          },
+          "startOffset": 61,
+          "endOffset": 65,
+          "message": "Property 'Nope' does not exist on type 'typeof Color'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-textalign-wrong-enum",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2345,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 44
+          },
+          "end": {
+            "line": 1,
+            "character": 50
+          },
+          "startOffset": 55,
+          "endOffset": 61,
+          "message": "Argument of type 'string' is not assignable to parameter of type 'TextAlign'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "flow-explicit-undefined-length",
+      "category": "flow",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 18048,
+          "category": "Error",
+          "start": {
+            "line": 0,
+            "character": 51
+          },
+          "end": {
+            "line": 0,
+            "character": 52
+          },
+          "startOffset": 51,
+          "endOffset": 52,
+          "message": "'v' is possibly 'undefined'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-extend-textattribute",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "arkui-wrong-attribute-arg-type",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2345,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 43
+          },
+          "end": {
+            "line": 1,
+            "character": 47
+          },
+          "startOffset": 54,
+          "endOffset": 58,
+          "message": "Argument of type 'boolean' is not assignable to parameter of type 'string | number | Resource'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-prop-call-wrong-type",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2322,
+          "category": "Error",
+          "start": {
+            "line": 4,
+            "character": 32
+          },
+          "end": {
+            "line": 4,
+            "character": 37
+          },
+          "startOffset": 125,
+          "endOffset": 130,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-prop-call-right-type",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "arkui-project-text-chain",
+      "category": "arkui",
+      "expectation": "positive",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": [
+        {
+          "label": "state-string",
+          "expression": "this.title",
+          "status": "resolved",
+          "nodeKind": "PropertyAccessExpression",
+          "matchCount": 1,
+          "type": "string",
+          "typeFlags": "String"
+        },
+        {
+          "label": "state-number",
+          "expression": "this.count",
+          "status": "resolved",
+          "nodeKind": "PropertyAccessExpression",
+          "matchCount": 2,
+          "type": "number",
+          "typeFlags": "Number"
+        },
+        {
+          "label": "font-size-arg",
+          "expression": "16",
+          "status": "resolved",
+          "nodeKind": "FirstLiteralToken",
+          "matchCount": 1,
+          "type": "16",
+          "typeFlags": "NumberLiteral"
+        }
+      ]
+    },
+    {
+      "id": "arkui-project-unknown-attribute",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2551,
+          "category": "Error",
+          "start": {
+            "line": 5,
+            "character": 16
+          },
+          "end": {
+            "line": 5,
+            "character": 25
+          },
+          "startOffset": 76,
+          "endOffset": 85,
+          "message": "Property 'fontSizee' does not exist on type 'TextAttribute'. Did you mean 'fontSize'?"
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-project-foreign-attribute",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2339,
+          "category": "Error",
+          "start": {
+            "line": 5,
+            "character": 16
+          },
+          "end": {
+            "line": 5,
+            "character": 27
+          },
+          "startOffset": 76,
+          "endOffset": 87,
+          "message": "Property 'placeholder' does not exist on type 'TextAttribute'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "arkui-project-wrong-argument",
+      "category": "arkui",
+      "expectation": "negative",
+      "profile": "arkui",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2345,
+          "category": "Error",
+          "start": {
+            "line": 6,
+            "character": 25
+          },
+          "end": {
+            "line": 6,
+            "character": 37
+          },
+          "startOffset": 119,
+          "endOffset": 131,
+          "message": "Argument of type 'boolean' is not assignable to parameter of type 'string | number | Resource'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "obj-spread-satisfies-target",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-computed-literal-key-satisfies-target",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-member-present",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-member-missing",
+      "category": "object",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2339,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 2
+          },
+          "end": {
+            "line": 1,
+            "character": 3
+          },
+          "startOffset": 22,
+          "endOffset": 23,
+          "message": "Property 'b' does not exist on type '{ a: number; }'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "obj-empty-member-missing",
+      "category": "object",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2339,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 2
+          },
+          "end": {
+            "line": 1,
+            "character": 3
+          },
+          "startOffset": 16,
+          "endOffset": 17,
+          "message": "Property 'b' does not exist on type '{}'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "obj-inherited-prototype-members",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-missing-prototype-lookalike",
+      "category": "object",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2339,
+          "category": "Error",
+          "start": {
+            "line": 1,
+            "character": 2
+          },
+          "end": {
+            "line": 1,
+            "character": 11
+          },
+          "startOffset": 22,
+          "endOffset": 31,
+          "message": "Property '__proto__' does not exist on type '{ a: number; }'."
+        }
+      ],
+      "observations": []
+    },
+    {
+      "id": "obj-spread-member-present",
+      "category": "object",
+      "expectation": "positive",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [],
+      "observations": []
+    },
+    {
+      "id": "obj-spread-member-missing",
+      "category": "object",
+      "expectation": "negative",
+      "profile": "core",
+      "status": "collected",
+      "semanticDiagnostics": [
+        {
+          "code": 2339,
+          "category": "Error",
+          "start": {
+            "line": 2,
+            "character": 2
+          },
+          "end": {
+            "line": 2,
+            "character": 5
+          },
+          "startOffset": 48,
+          "endOffset": 51,
+          "message": "Property 'zzz' does not exist on type '{ a: number; b: number; }'."
+        }
+      ],
+      "observations": []
+    }
+  ]
+}

@@ -1,0 +1,1562 @@
+{
+  "blessed": false,
+  "brokenDocuments": 4,
+  "catalog": {
+    "AgentCard": {
+      "defaultSeverity": "ERROR",
+      "displayName": "startup.json configuration",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "AlphaUnsortedPropertiesFile": {
+      "defaultSeverity": "WEAK WARNING",
+      "displayName": "Properties file or resource bundle is alphabetically unsorted",
+      "enabled": false,
+      "language": "Properties",
+      "pluginId": "com.intellij.properties",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "Annotator": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Annotator",
+      "enabled": true,
+      "language": "",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "AppJsonInspection": {
+      "defaultSeverity": "ERROR",
+      "displayName": "app.json5 configuration",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "ArkDataSchemaInspection": {
+      "defaultSeverity": "ERROR",
+      "displayName": "ArkData schema check",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "AtomicServiceInspection": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Atomic service check",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "BuildProfilePropertiesInspection": {
+      "defaultSeverity": "ERROR",
+      "displayName": "'srcPath' and module name in build-profile.json5",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "CheckDtdRefs": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Unresolved DTD reference",
+      "enabled": true,
+      "language": "XML",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "CheckEmptyScriptTag": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Empty tag",
+      "enabled": true,
+      "language": "XML",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "CheckTagEmptyBody": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Empty element content",
+      "enabled": true,
+      "language": "XML",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "CheckValidXmlInScriptTagBody": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Malformed content of 'script' tag",
+      "enabled": true,
+      "language": "XML",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "CheckXmlFileWithXercesValidator": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Failed external validation",
+      "enabled": true,
+      "language": "XML",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "CloudDevPackageDependencyInspection": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Mismatched dependencies in CloudDev package.json",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.harmony",
+      "pluginVersion": "26.0.0.851"
+    },
+    "CodeLinterInspection": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Rule validation",
+      "enabled": true,
+      "language": "JSON5",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "ConfigExtraInspection": {
+      "defaultSeverity": "ERROR",
+      "displayName": "module.metaData.customizeData.extra in config.json",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "ConfigJsonAbilitiesSameNameCheck": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Duplicate ability names",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "ConfigJsonAceInspection": {
+      "defaultSeverity": "ERROR",
+      "displayName": "module.js.mode and module.js.pages in config.json",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "ConfigJsonBundleNameConsistency": {
+      "defaultSeverity": "ERROR",
+      "displayName": "bundleName configuration",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "ConfigJsonDataAbilityCheck": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Missing data abilities",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "ConfigJsonDistroFilterInspection": {
+      "defaultSeverity": "ERROR",
+      "displayName": "distroFilter configuration",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "ConfigJsonFormsSameNameCheck": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Duplicate form names in config.json",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "ConfigJsonInspection": {
+      "defaultSeverity": "ERROR",
+      "displayName": "'srcPath' configuration in config.json",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "ConfigJsonInstallationFreeCheck": {
+      "defaultSeverity": "ERROR",
+      "displayName": "InstallationFree configuration",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "ConfigJsonPageAbilityJsComponentCheck": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Mismatch between Page ability and JavaScript component",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "ConfigJsonServiceAbilityCheck": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Missing service abilities",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "CoverageFilterInspection": {
+      "defaultSeverity": "ERROR",
+      "displayName": "CoverageFilter validation",
+      "enabled": true,
+      "language": "JSON5",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "CrossAppSharedConfigInspection": {
+      "defaultSeverity": "ERROR",
+      "displayName": "shared_config.json configuration",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "CssColorCheckDescription": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Color rgb expression check",
+      "enabled": true,
+      "language": "Css",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "CssDeprecation": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Cross-device compatibility check",
+      "enabled": true,
+      "language": "Css",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "CustomRegExpInspection": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Custom RegExp inspection",
+      "enabled": true,
+      "language": "",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "DeclarationFile": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Unregistered function in native declaration file",
+      "enabled": true,
+      "language": "TypeScript",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "DeprecatedPermission": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Deprecated Permission Check",
+      "enabled": true,
+      "language": "JSON5",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "DeviceConfigInspection": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Device configuration",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "DeviceType": {
+      "defaultSeverity": "ERROR",
+      "displayName": "'deviceType' configuration",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "DuplicatePropertyInspection": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Duplicate property",
+      "enabled": false,
+      "language": "Properties",
+      "pluginId": "com.intellij.properties",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EasyGoJsonInspection": {
+      "defaultSeverity": "ERROR",
+      "displayName": "easy-go.json configuration",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "EditorConfigCharClassLetterRedundancy": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Duplicate character class letter",
+      "enabled": true,
+      "language": "EditorConfig",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EditorConfigCharClassRedundancy": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Unnecessary character class",
+      "enabled": true,
+      "language": "EditorConfig",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EditorConfigDeprecatedDescriptor": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Deprecated property",
+      "enabled": true,
+      "language": "EditorConfig",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EditorConfigEmptyHeader": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Empty header",
+      "enabled": true,
+      "language": "EditorConfig",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EditorConfigEmptySection": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Empty section",
+      "enabled": true,
+      "language": "EditorConfig",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EditorConfigEncoding": {
+      "defaultSeverity": "WARNING",
+      "displayName": "File encoding doesn't match EditorConfig charset",
+      "enabled": true,
+      "language": "",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EditorConfigHeaderUniqueness": {
+      "defaultSeverity": "WARNING",
+      "displayName": "EditorConfig section is not unique",
+      "enabled": true,
+      "language": "EditorConfig",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EditorConfigKeyCorrectness": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Unknown property",
+      "enabled": true,
+      "language": "EditorConfig",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EditorConfigListAcceptability": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Unexpected value list",
+      "enabled": true,
+      "language": "EditorConfig",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EditorConfigMissingRequiredDeclaration": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Required declarations are missing",
+      "enabled": true,
+      "language": "EditorConfig",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EditorConfigNoMatchingFiles": {
+      "defaultSeverity": "WARNING",
+      "displayName": "No matching files",
+      "enabled": true,
+      "language": "EditorConfig",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EditorConfigNumerousWildcards": {
+      "defaultSeverity": "WEAK WARNING",
+      "displayName": "Too many wildcards",
+      "enabled": true,
+      "language": "EditorConfig",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EditorConfigOptionRedundancy": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Redundant property",
+      "enabled": true,
+      "language": "EditorConfig",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EditorConfigPairAcceptability": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Unexpected key-value pair",
+      "enabled": true,
+      "language": "EditorConfig",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EditorConfigPartialOverride": {
+      "defaultSeverity": "WEAK WARNING",
+      "displayName": "Overlapping sections",
+      "enabled": true,
+      "language": "EditorConfig",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EditorConfigPatternEnumerationRedundancy": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Unnecessary braces",
+      "enabled": true,
+      "language": "EditorConfig",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EditorConfigPatternRedundancy": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Duplicate or redundant pattern",
+      "enabled": true,
+      "language": "EditorConfig",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EditorConfigReferenceCorrectness": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Invalid reference",
+      "enabled": true,
+      "language": "EditorConfig",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EditorConfigRootDeclarationCorrectness": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Unexpected top-level declaration",
+      "enabled": true,
+      "language": "EditorConfig",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EditorConfigRootDeclarationUniqueness": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Extra top-level declaration",
+      "enabled": true,
+      "language": "EditorConfig",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EditorConfigShadowedOption": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Overridden property",
+      "enabled": true,
+      "language": "EditorConfig",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EditorConfigShadowingOption": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Overriding property",
+      "enabled": true,
+      "language": "EditorConfig",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EditorConfigSpaceInHeader": {
+      "defaultSeverity": "WEAK WARNING",
+      "displayName": "Space in file pattern",
+      "enabled": true,
+      "language": "EditorConfig",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EditorConfigUnexpectedComma": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Unexpected comma",
+      "enabled": true,
+      "language": "EditorConfig",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EditorConfigUnusedDeclaration": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Unused declaration",
+      "enabled": true,
+      "language": "EditorConfig",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EditorConfigValueCorrectness": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Invalid property value",
+      "enabled": true,
+      "language": "EditorConfig",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EditorConfigValueUniqueness": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Non-unique list value",
+      "enabled": true,
+      "language": "EditorConfig",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EditorConfigVerifyByCore": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Invalid .editorconfig file",
+      "enabled": true,
+      "language": "EditorConfig",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "EditorConfigWildcardRedundancy": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Redundant wildcard",
+      "enabled": true,
+      "language": "EditorConfig",
+      "pluginId": "org.editorconfig.editorconfigjetbrains",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "ElementResourceJsonFile": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Resource JSON file check",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "EmptyDirectory": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Empty directory",
+      "enabled": false,
+      "language": "",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "ExtraTranslation": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Redundant translation",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.harmony",
+      "pluginVersion": "26.0.0.851"
+    },
+    "FormConfig": {
+      "defaultSeverity": "ERROR",
+      "displayName": "form_config.json configuration",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "GrazieInspection": {
+      "defaultSeverity": "GRAMMAR_ERROR",
+      "displayName": "Grammar",
+      "enabled": true,
+      "language": "",
+      "pluginId": "tanvd.grazi",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "GrazieInspectionRunner": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Grammar",
+      "enabled": true,
+      "language": "",
+      "pluginId": "tanvd.grazi",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "GrazieStyle": {
+      "defaultSeverity": "STYLE_SUGGESTION",
+      "displayName": "Style",
+      "enabled": true,
+      "language": "",
+      "pluginId": "tanvd.grazi",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "HmlDeprecation": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Cross-device compatibility check",
+      "enabled": true,
+      "language": "Hml",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "HtmlExtraClosingTag": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Redundant closing tag",
+      "enabled": true,
+      "language": "HTML",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "HtmlMissingClosingTag": {
+      "defaultSeverity": "INFORMATION",
+      "displayName": "Missing closing tag",
+      "enabled": true,
+      "language": "HTML",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "HtmlUnknownAnchorTarget": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Unresolved fragment in a link",
+      "enabled": true,
+      "language": "XML",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "HtmlUnknownAttribute": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Unknown attribute",
+      "enabled": true,
+      "language": "HTML",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "HtmlUnknownBooleanAttribute": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Incorrect boolean attribute",
+      "enabled": true,
+      "language": "HTML",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "HtmlUnknownTag": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Unknown tag",
+      "enabled": true,
+      "language": "HTML",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "HtmlUnknownTarget": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Unresolved file in a link",
+      "enabled": true,
+      "language": "XML",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "HtmlWrongAttributeValue": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Wrong attribute value",
+      "enabled": true,
+      "language": "HtmlCompatible",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "HvigorConfigDependencies": {
+      "defaultSeverity": "WARNING",
+      "displayName": "'parameterFile' configuration in hvigor-config.json5",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "HvigorConfigDependency": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Mismatched dependencies in hvigor-config.json5",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "HvigorConfigVersion": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Mismatched hvigorVersion in hvigor-config.json5",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "IdDefinesInspection": {
+      "defaultSeverity": "ERROR",
+      "displayName": "id defined file configuration",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "IgnoreFileDuplicateEntry": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Ignore file duplicates",
+      "enabled": true,
+      "language": "IgnoreLang",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "IncompleteTranslation": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Translation not provided",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.harmony",
+      "pluginVersion": "26.0.0.851"
+    },
+    "InconsistentLineSeparators": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Inconsistent line separators",
+      "enabled": false,
+      "language": "",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "IncorrectFormatting": {
+      "defaultSeverity": "WEAK WARNING",
+      "displayName": "Incorrect formatting",
+      "enabled": false,
+      "language": "",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "InjectedReferences": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Injected references",
+      "enabled": true,
+      "language": "",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "InsightIntentPropertiesInspection": {
+      "defaultSeverity": "ERROR",
+      "displayName": "insight_intent.json configuration",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "JavaScriptDeprecation": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Cross-device compatibility check",
+      "enabled": true,
+      "language": "JavaScript",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "JsResourceReferenceValueInspection": {
+      "defaultSeverity": "ERROR",
+      "displayName": "ArkTS reference",
+      "enabled": true,
+      "language": "ExtendTypeScript",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "Json5StandardCompliance": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Compliance with JSON5 standard",
+      "enabled": true,
+      "language": "JSON5",
+      "pluginId": "com.intellij.modules.json",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "JsonCardReference": {
+      "defaultSeverity": "ERROR",
+      "displayName": "JSON references",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "JsonDuplicateId": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Duplicate IDs in a JSON file",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "JsonDuplicatePropertyKeys": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Duplicate keys in object literals",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.intellij.modules.json",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "JsonResourceRefInspection": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Resource references",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "JsonSchemaCompliance": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Compliance with JSON schema",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.intellij.modules.json",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "JsonSchemaDeprecation": {
+      "defaultSeverity": "WEAK WARNING",
+      "displayName": "Deprecated JSON property",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.intellij.modules.json",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "JsonSchemaRefReference": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Unresolved '$ref' and '$schema' references",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.intellij.modules.json",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "JsonStandardCompliance": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Compliance with JSON standard",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.intellij.modules.json",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "LanguageDetectionInspection": {
+      "defaultSeverity": "WEAK WARNING",
+      "displayName": "Natural language detection",
+      "enabled": true,
+      "language": "",
+      "pluginId": "tanvd.grazi",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "LayeredImage": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Layered image check",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "LayoutAttributeCheck": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Padding and margin symmetry",
+      "enabled": true,
+      "language": "XML",
+      "pluginId": "com.huawei.harmony",
+      "pluginVersion": "26.0.0.851"
+    },
+    "LeftRightMirrorAttributes": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Left/Right attribute",
+      "enabled": true,
+      "language": "XML",
+      "pluginId": "com.huawei.harmony",
+      "pluginVersion": "26.0.0.851"
+    },
+    "LongLine": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Line is longer than allowed by code style",
+      "enabled": false,
+      "language": "",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "LossyEncoding": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Lossy encoding",
+      "enabled": true,
+      "language": "",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "MarkdownIncorrectTableFormatting": {
+      "defaultSeverity": "WEAK WARNING",
+      "displayName": "Incorrect table formatting",
+      "enabled": true,
+      "language": "Markdown",
+      "pluginId": "org.intellij.plugins.markdown",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "MarkdownIncorrectlyNumberedListItem": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Incorrectly numbered list item",
+      "enabled": true,
+      "language": "Markdown",
+      "pluginId": "org.intellij.plugins.markdown",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "MarkdownLinkDestinationWithSpaces": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Links should not contain spaces",
+      "enabled": true,
+      "language": "Markdown",
+      "pluginId": "org.intellij.plugins.markdown",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "MarkdownNoTableBorders": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Table doesn't have side borders",
+      "enabled": true,
+      "language": "Markdown",
+      "pluginId": "org.intellij.plugins.markdown",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "MarkdownOutdatedTableOfContents": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Outdated table of contents section",
+      "enabled": true,
+      "language": "Markdown",
+      "pluginId": "org.intellij.plugins.markdown",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "MarkdownUnresolvedFileReference": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Unresolved file references",
+      "enabled": true,
+      "language": "Markdown",
+      "pluginId": "org.intellij.plugins.markdown",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "MarkdownUnresolvedHeaderReference": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Unresolved header reference",
+      "enabled": true,
+      "language": "Markdown",
+      "pluginId": "org.intellij.plugins.markdown",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "MarkdownUnresolvedLinkLabel": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Unresolved link label",
+      "enabled": true,
+      "language": "Markdown",
+      "pluginId": "org.intellij.plugins.markdown",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "MenuJsonFileCheck": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Menu JSON file configuration",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "MixedCharacters": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Hybrid string",
+      "enabled": false,
+      "language": "JSON",
+      "pluginId": "com.huawei.harmony",
+      "pluginVersion": "26.0.0.851"
+    },
+    "ModuleJsonInspection": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Module name, type and ability check",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "ModuleJsonMetadata": {
+      "defaultSeverity": "ERROR",
+      "displayName": "'metadata' in module.json5",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "ModuleJsonPermissions": {
+      "defaultSeverity": "ERROR",
+      "displayName": "'requestPermissions' in module.json5",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "NonAsciiCharacters": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Non-ASCII characters",
+      "enabled": true,
+      "language": "",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "OhPackageJson5DependenciesCheck": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Mismatched dependencies in oh-package.json5",
+      "enabled": true,
+      "language": "JSON5",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "OhPackageJson5OverrideInspection": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Mismatched overrides in oh-package.json5",
+      "enabled": true,
+      "language": "JSON5",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "OhPackageJsonInspection": {
+      "defaultSeverity": "ERROR",
+      "displayName": "oh-package.json5 configuration",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "PackageJsonDependenciesCheck": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Mismatched dependencies in package.json",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "ProblematicWhitespace": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Problematic whitespace",
+      "enabled": false,
+      "language": "",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "RawFileReference": {
+      "defaultSeverity": "ERROR",
+      "displayName": "rawfile reference",
+      "enabled": true,
+      "language": "ExtendTypeScript",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "ReassignedToPlainText": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Reassigned to plain text",
+      "enabled": true,
+      "language": "",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "RedundantSuppression": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Redundant suppression",
+      "enabled": true,
+      "language": "",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "RegExpAnonymousGroup": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Anonymous capturing group or numeric back reference",
+      "enabled": false,
+      "language": "RegExp",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "RegExpDuplicateAlternationBranch": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Duplicate branch in alternation",
+      "enabled": true,
+      "language": "RegExp",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "RegExpDuplicateCharacterInClass": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Duplicate character in character class",
+      "enabled": true,
+      "language": "RegExp",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "RegExpEmptyAlternationBranch": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Empty branch in alternation",
+      "enabled": true,
+      "language": "RegExp",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "RegExpEscapedMetaCharacter": {
+      "defaultSeverity": "INFORMATION",
+      "displayName": "Escaped meta character",
+      "enabled": true,
+      "language": "RegExp",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "RegExpOctalEscape": {
+      "defaultSeverity": "INFORMATION",
+      "displayName": "Octal escape",
+      "enabled": true,
+      "language": "RegExp",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "RegExpRedundantClassElement": {
+      "defaultSeverity": "WEAK WARNING",
+      "displayName": "Redundant '\\d', '[:digit:]', or '\\D' class elements",
+      "enabled": true,
+      "language": "RegExp",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "RegExpRedundantEscape": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Redundant character escape",
+      "enabled": true,
+      "language": "RegExp",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "RegExpRedundantNestedCharacterClass": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Redundant nested character class",
+      "enabled": true,
+      "language": "RegExp",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "RegExpRepeatedSpace": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Consecutive spaces",
+      "enabled": true,
+      "language": "RegExp",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "RegExpSimplifiable": {
+      "defaultSeverity": "WEAK WARNING",
+      "displayName": "Regular expression can be simplified",
+      "enabled": true,
+      "language": "RegExp",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "RegExpSingleCharAlternation": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Single character alternation",
+      "enabled": true,
+      "language": "RegExp",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "RegExpSuspiciousBackref": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Suspicious back reference",
+      "enabled": true,
+      "language": "RegExp",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "RegExpUnexpectedAnchor": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Begin or end anchor in unexpected position",
+      "enabled": true,
+      "language": "RegExp",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "RegExpUnnecessaryNonCapturingGroup": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Unnecessary non-capturing group",
+      "enabled": true,
+      "language": "RegExp",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "RequestPermissions": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Duplicate 'requestPermissions' names",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "RequiredAttributes": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Missing required attribute",
+      "enabled": true,
+      "language": "XML",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "ResUnusedResource": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Unused resources",
+      "enabled": false,
+      "language": null,
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "RouterMapBuildFunction": {
+      "defaultSeverity": "ERROR",
+      "displayName": "'buildFunction' in routerMap.json",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "RouterMapJsonInspection": {
+      "defaultSeverity": "ERROR",
+      "displayName": "routerMap.json configuration",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "SSBasedInspection": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Structural search inspection",
+      "enabled": true,
+      "language": "",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "ShareFilesInspection": {
+      "defaultSeverity": "ERROR",
+      "displayName": "shareFiles configuration.",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "ShellCheck": {
+      "defaultSeverity": "ERROR",
+      "displayName": "ShellCheck",
+      "enabled": true,
+      "language": "Shell Script",
+      "pluginId": "com.jetbrains.sh",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "SingularizationCheck": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Quantity translation",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.harmony",
+      "pluginVersion": "26.0.0.851"
+    },
+    "SpellCheckingInspection": {
+      "defaultSeverity": "TYPO",
+      "displayName": "Spelling",
+      "enabled": true,
+      "language": "",
+      "pluginId": "tanvd.grazi",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "StageModeFormSameName": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Duplicate form names in .json files under profile",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "StartupJson": {
+      "defaultSeverity": "ERROR",
+      "displayName": "startup.json configuration",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "StringArrayCheck": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Inconsistent number of array elements",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.harmony",
+      "pluginVersion": "26.0.0.851"
+    },
+    "StringParamCheck": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Inconsistent formatting arguments",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.harmony",
+      "pluginVersion": "26.0.0.851"
+    },
+    "SysCapDeviceType": {
+      "defaultSeverity": "ERROR",
+      "displayName": "'deviceTypes' in syscap.json",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "TodoComment": {
+      "defaultSeverity": "WARNING",
+      "displayName": "TODO comment",
+      "enabled": false,
+      "language": "",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "TomlUnresolvedReference": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Unresolved reference",
+      "enabled": true,
+      "language": "TOML",
+      "pluginId": "org.toml.lang",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "TrailingSpacesInProperty": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Trailing spaces in property",
+      "enabled": true,
+      "language": "Properties",
+      "pluginId": "com.intellij.properties",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "UiSyntaxCheck": {
+      "defaultSeverity": "WARNING",
+      "displayName": "'uiSyntax' configuration",
+      "enabled": true,
+      "language": "JSON",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    },
+    "UnresolvedReference": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Unresolved reference",
+      "enabled": true,
+      "language": null,
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "UnusedDefine": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Unused define",
+      "enabled": false,
+      "language": null,
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "UnusedProperty": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Unused property",
+      "enabled": true,
+      "language": "Properties",
+      "pluginId": "com.intellij.properties",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "UseEllipsisInPropertyInspection": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Three dot characters instead of the ellipsis",
+      "enabled": false,
+      "language": "Properties",
+      "pluginId": "com.intellij.properties",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "WrongPropertyKeyValueDelimiter": {
+      "defaultSeverity": "WEAK WARNING",
+      "displayName": "Property key/value delimiter doesn't match code style settings",
+      "enabled": true,
+      "language": "Properties",
+      "pluginId": "com.intellij.properties",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "XmlDefaultAttributeValue": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Redundant attribute with default value",
+      "enabled": true,
+      "language": "XML",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "XmlDeprecatedElement": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Deprecated symbol",
+      "enabled": true,
+      "language": "XML",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "XmlDuplicatedId": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Duplicate 'id' attribute",
+      "enabled": true,
+      "language": "XML",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "XmlHighlighting": {
+      "defaultSeverity": "ERROR",
+      "displayName": "XML highlighting",
+      "enabled": true,
+      "language": "XML",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "XmlInvalidId": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Unresolved 'id' reference",
+      "enabled": true,
+      "language": "XML",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "XmlPathReference": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Unresolved file reference",
+      "enabled": true,
+      "language": "XML",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "XmlUnboundNsPrefix": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Unbound namespace prefix",
+      "enabled": true,
+      "language": "XML",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "XmlUnresolvedReference": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Unresolved references",
+      "enabled": true,
+      "language": "XML",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "XmlUnusedNamespaceDeclaration": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Unused schema declaration",
+      "enabled": true,
+      "language": "XML",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "XmlWrongRootElement": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Wrong root element",
+      "enabled": true,
+      "language": "XML",
+      "pluginId": "com.intellij",
+      "pluginVersion": "261.23567.138"
+    },
+    "YAMLDuplicatedKeys": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Duplicated YAML keys",
+      "enabled": true,
+      "language": "yaml",
+      "pluginId": "org.jetbrains.plugins.yaml",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "YAMLIncompatibleTypes": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Suspicious type mismatch",
+      "enabled": true,
+      "language": "yaml",
+      "pluginId": "org.jetbrains.plugins.yaml",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "YAMLRecursiveAlias": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Recursive alias",
+      "enabled": true,
+      "language": "yaml",
+      "pluginId": "org.jetbrains.plugins.yaml",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "YAMLSchemaDeprecation": {
+      "defaultSeverity": "WEAK WARNING",
+      "displayName": "Deprecated YAML key",
+      "enabled": true,
+      "language": "yaml",
+      "pluginId": "org.jetbrains.plugins.yaml",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "YAMLSchemaValidation": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Validation by JSON Schema",
+      "enabled": true,
+      "language": "yaml",
+      "pluginId": "org.jetbrains.plugins.yaml",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "YAMLUnresolvedAlias": {
+      "defaultSeverity": "ERROR",
+      "displayName": "Unresolved alias",
+      "enabled": true,
+      "language": "yaml",
+      "pluginId": "org.jetbrains.plugins.yaml",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "YAMLUnusedAnchor": {
+      "defaultSeverity": "WARNING",
+      "displayName": "Unused anchor",
+      "enabled": true,
+      "language": "yaml",
+      "pluginId": "org.jetbrains.plugins.yaml",
+      "pluginVersion": "261.23567.138.36.2600851"
+    },
+    "clangTidy": {
+      "defaultSeverity": "WARNING",
+      "displayName": "clang-tidy",
+      "enabled": true,
+      "language": "CPP",
+      "pluginId": "com.huawei.ohos",
+      "pluginVersion": "26.0.0.851"
+    }
+  },
+  "channel": "ide-inspection",
+  "classToShortName": {
+    "AppJsonInspection": "AppJsonInspection",
+    "ElementResourceJsonFile": "ElementResourceJsonFile",
+    "Json5StandardCompliance": "Json5StandardCompliance",
+    "JsonDuplicateId": "JsonDuplicateId",
+    "JsonDuplicatePropertyKeys": "JsonDuplicatePropertyKeys",
+    "JsonResourceRefInspection": "JsonResourceRefInspection",
+    "JsonSchemaComplianceInspection": "JsonSchemaCompliance",
+    "JsonStandardCompliance": "JsonStandardCompliance",
+    "ModuleJsonInspection": "ModuleJsonInspection"
+  },
+  "exitStatus": 124,
+  "harnessTimedOut": true,
+  "logTail": "com.huawei.deveco, version=26.0.0.851, isBundled=true, path=/opt/deveco/Contents/plugins/ohos-trace), packagePrefix=null, state=active, parents=ContentModuleDescriptor(id=intellij.platform.structuralSearch) <- PluginMainDescriptor(name=IDEA CORE, id=com.intellij, version=261.23567.138, isBundled=true, path=/opt/deveco/Contents/lib), ContentModuleDescriptor(id=intellij.relaxng) <- PluginMainDescriptor(name=IDEA CORE, id=com.intellij, version=261.23567.138, isBundled=true, path=/opt/deveco/Contents/lib), ContentModuleDescriptor(id=intellij.spellchecker) <- PluginMainDescriptor(name=IDEA CORE, id=com.intellij, version=261.23567.138, isBundled=true, path=/opt/deveco/Contents/lib), ContentModuleDescriptor(id=intellij.spellchecker.xml) <- PluginMainDescriptor(name=IDEA CORE, id=com.intellij, version=261.23567.138, isBundled=true, path=/opt/deveco/Contents/lib), ContentModuleDescriptor(id=intellij.platform.scriptDebugger.protocolReaderRuntime) <- PluginMainDescriptor(name=IDEA CORE, id=com.intellij, version=261.23567.138, isBundled=true, path=/opt/deveco/Contents/lib), ContentModuleDescriptor(id=intellij.platform.scriptDebugger.backend) <- PluginMainDescriptor(name=IDEA CORE, id=com.intellij, version=261.23567.138, isBundled=true, path=/opt/deveco/Contents/lib), ContentModuleDescriptor(id=intellij.platform.scriptDebugger.ui) <- PluginMainDescriptor(name=IDEA CORE, id=com.intellij, version=261.23567.138, isBundled=true, path=/opt/deveco/Contents/lib), ContentModuleDescriptor(id=intellij.platform.tasks) <- PluginMainDescriptor(name=IDEA CORE, id=com.intellij, version=261.23567.138, isBundled=true, path=/opt/deveco/Contents/lib), ContentModuleDescriptor(id=intellij.platform.tasks.impl) <- PluginMainDescriptor(name=IDEA CORE, id=com.intellij, version=261.23567.138, isBundled=true, path=/opt/deveco/Contents/lib), ContentModuleDescriptor(id=intellij.platform.collaborationTools.auth.base) <- PluginMainDescriptor(name=IDEA CORE, id=com.intellij, version=261.23567.138, isBundled=true, path=/opt/deveco/Contents/lib), ContentModuleDescriptor(id=intellij.platform.collaborationTools.auth) <- PluginMainDescriptor(name=IDEA CORE, id=com.intellij, version=261.23567.138, isBundled=true, path=/opt/deveco/Contents/lib), PluginMainDescriptor(name=openharmony, id=com.huawei.ohos, version=26.0.0.851, isBundled=true, path=/opt/deveco/Contents/plugins/openharmony), PluginMainDescriptor(name=diagnostic-plugin, id=com.huawei.deveco.diagnostic, version=26.0.0.851, isBundled=true, path=/opt/deveco/Contents/plugins/diagnostic-plugin), )\n2026-10-14 05:21:38,572 [   3329] SEVERE - #c.i.c.InspectionsResultUtil - Descriptions are missed for tools: HvigorConfigDependencies, AgentCard, CoverageFilterInspection, CloudDevPackageDependencyInspection, DeprecatedPermission\njava.lang.Throwable: Descriptions are missed for tools: HvigorConfigDependencies, AgentCard, CoverageFilterInspection, CloudDevPackageDependencyInspection, DeprecatedPermission\n\tat com.intellij.openapi.diagnostic.Logger.error(Logger.java:375)\n\tat com.intellij.codeInspection.InspectionsResultUtil.describeInspections(InspectionsResultUtil.java:112)\n\tat com.intellij.codeInspection.InspectionApplicationBase.runAnalysis(InspectionApplicationBase.java:552)\n\tat com.intellij.codeInspection.InspectionApplicationBase.runAnalysisOnScope(InspectionApplicationBase.java:485)\n\tat com.intellij.codeInspection.InspectionApplicationBase.run(InspectionApplicationBase.java:267)\n\tat com.intellij.codeInspection.InspectionApplicationBase.execute(InspectionApplicationBase.java:213)\n\tat com.intellij.codeInspection.InspectionApplicationBase.startup(InspectionApplicationBase.java:172)\n\tat java.base/java.util.concurrent.CompletableFuture$AsyncRun.run(CompletableFuture.java:1825)\n\tat java.base/java.util.concurrent.CompletableFuture$AsyncRun.exec(CompletableFuture.java:1817)\n\tat java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:511)\n\tat java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1450)\n\tat java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:2019)\n\tat java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:187)\n2026-10-14 05:21:38,572 [   3329] SEVERE - #c.i.c.InspectionsResultUtil - DevEco Studio 26.0.0.851  Build #DS-261.23567.138.36.2600851\n2026-10-14 05:21:38,572 [   3329] SEVERE - #c.i.c.InspectionsResultUtil - JDK: 25.0.2; VM: OpenJDK 64-Bit Server VM; Vendor: JetBrains s.r.o.\n2026-10-14 05:21:38,572 [   3329] SEVERE - #c.i.c.InspectionsResultUtil - OS: Mac OS X\n2026-10-14 05:21:38,572 [   3329] SEVERE - #c.i.c.InspectionsResultUtil - Last Action: \n2026-10-14 05:21:38,585 [   3342]   WARN - #com.huawei.deveco.projectmodel.ohos.listener.ProjectCloseListener - project model is null\n2026-10-14 05:21:38,595 [   3352]   WARN - #com.huawei.deveco.appanalyzer.hilogparser.listener.HiLogDispatcher - HiLogDispatcher All dispatchers shut down successfully!\n2026-10-14 05:21:38,714 [   3471]   WARN - #com.huawei.deveco.layout.ohos.reconnect.LayoutReconnectTaskManager - [layout] project name:project not has reconnect task\n\nException: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread \"I/O pool 1\"\n\nException: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread \"DefaultDispatcher-worker-17\"\n\nException: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread \"Timer-0\"\n\nException: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread \"ApplicationImpl pooled thread 1\"\n",
+  "notLoadableViaInspect": {
+    "JsonSchemaAnnotatorChecker": "the JSON plugin registers this as an annotator, not a `localInspection`, so the headless inspect CLI's profile mechanism cannot address it. Its class ships in plugins/json/lib/modules/intellij.json.backend.jar (com.jetbrains.jsonSchema.impl.JsonSchemaAnnotatorChecker); the descriptor plugins/json/lib/modules/intellij.json.backend.xml registers only JsonSchemaCompliance among the named tools as a localInspection (implementationClass com.jetbrains.jsonSchema.impl.inspections.JsonSchemaComplianceInspection, language JSON)."
+  },
+  "notLoaded": [],
+  "reference": {
+    "devecoBuild": "261.23567.138.36.2600851",
+    "devecoVersion": "26.0.0.851",
+    "entryPoint": "bin/inspect.sh -> MacOS/devecostudio inspect",
+    "profile": "hapx-config-oracle"
+  },
+  "requested": [
+    "JsonSchemaComplianceInspection",
+    "Json5StandardCompliance",
+    "JsonStandardCompliance",
+    "JsonDuplicatePropertyKeys",
+    "AppJsonInspection",
+    "ModuleJsonInspection",
+    "ElementResourceJsonFile",
+    "JsonResourceRefInspection",
+    "JsonDuplicateId"
+  ],
+  "runs": [],
+  "schemaVersion": 1,
+  "shortNames": [
+    "JsonSchemaCompliance",
+    "Json5StandardCompliance",
+    "JsonStandardCompliance",
+    "JsonDuplicatePropertyKeys",
+    "AppJsonInspection",
+    "ModuleJsonInspection",
+    "ElementResourceJsonFile",
+    "JsonResourceRefInspection",
+    "JsonDuplicateId"
+  ],
+  "verification": {
+    "blockedBy": "the installed IDE's headless `inspect` run dies of java.lang.OutOfMemoryError after loading the profile and dumping the inspection catalog, before it writes the per-tool problem reports. Reproduced at -Xmx2048m, -Xmx3072m and -Xmx6144m; the native launcher also outlives its JVM, so the harness bounds the wait and stops the launcher itself.",
+    "entryPointExecuted": true,
+    "inspectionCatalogDumped": true,
+    "namedToolProblemsRecorded": false,
+    "namedToolsPresent": true,
+    "problemReportsWritten": false,
+    "profileLoaded": true,
+    "projectOpened": true,
+    "substitutionForbidden": "the AJV channel in oracles/config_validator.rs is a different evidence kind and can never stand in for the IDE inspection channel."
+  }
+}

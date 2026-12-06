@@ -1,0 +1,17 @@
+[package]
+name = "lsp-test-server"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+description = "A minimal LSP server fixture used by hapx end-to-end tests."
+license.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+lsp-server = "0.10"
+lsp-types = "0.97"
+serde_json = "1.0"
+url = "2"

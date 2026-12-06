@@ -1,0 +1,5 @@
+{
+  unquoted_key: 1,
+  $dollar: 2,
+  _under: 3
+}

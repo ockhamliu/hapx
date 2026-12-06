@@ -1,0 +1,1077 @@
+{
+  "schemaVersion": 1,
+  "treeMode": "top-level",
+  "components": [
+    "Blank",
+    "Button",
+    "Canvas",
+    "Column",
+    "Flex",
+    "ForEach",
+    "Form",
+    "Grid",
+    "GridItem",
+    "Image",
+    "LazyForEach",
+    "List",
+    "ListItem",
+    "LoadingProgress",
+    "NavDestination",
+    "Navigation",
+    "RelativeContainer",
+    "Repeat",
+    "Row",
+    "Scroll",
+    "Stack",
+    "Swiper",
+    "TabContent",
+    "Tabs",
+    "Text",
+    "TextInput"
+  ],
+  "cases": [
+    {
+      "id": "empty",
+      "category": "lexical",
+      "source": "",
+      "minItems": 0,
+      "minFolds": 0
+    },
+    {
+      "id": "comments",
+      "category": "lexical",
+      "source": "// line\n/* block */\nconst value = 1;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "unicode-identifiers",
+      "category": "lexical",
+      "source": "const 页面标题: string = '首页';\nconst Δ = 0.5;",
+      "minItems": 2,
+      "minFolds": 0
+    },
+    {
+      "id": "numeric-literals",
+      "category": "lexical",
+      "source": "const values = [0, 1_000, 0xff, 0b1010, 0o755, 1.25e+3, 99n];",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "escaped-strings",
+      "category": "lexical",
+      "source": "const quote = \"a\\\"b\";\nconst path = 'a\\\\b';",
+      "minItems": 2,
+      "minFolds": 0
+    },
+    {
+      "id": "template-interpolation",
+      "category": "lexical",
+      "source": "const user = 'ArkTS';\nconst text = `Hello ${user}!`;",
+      "minItems": 2,
+      "minFolds": 0
+    },
+    {
+      "id": "side-effect-import",
+      "category": "modules",
+      "source": "import './polyfill';",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "default-import",
+      "category": "modules",
+      "source": "import router from '@ohos.router';",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "namespace-import",
+      "category": "modules",
+      "source": "import * as fs from '@ohos.file.fs';",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "named-imports",
+      "category": "modules",
+      "source": "import { Type as Alias, helper, value as renamed } from './library';",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "mixed-import",
+      "category": "modules",
+      "source": "import defaultValue, { first, second as other } from './values';",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "named-export",
+      "category": "modules",
+      "source": "export { first, second as publicSecond };",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "re-export",
+      "category": "modules",
+      "source": "export * from './public-api';\nexport { Model } from './model';",
+      "minItems": 2,
+      "minFolds": 0
+    },
+    {
+      "id": "export-declarations",
+      "category": "modules",
+      "source": "export const answer: number = 42;\nexport function read(): number { return answer; }",
+      "minItems": 2,
+      "minFolds": 1
+    },
+    {
+      "id": "variables-and-collections",
+      "category": "language",
+      "source": "const names: Array<string> = ['A', 'B'];\nlet selected: number = 0;\nvar enabled: boolean = true;",
+      "minItems": 3,
+      "minFolds": 0
+    },
+    {
+      "id": "object-literal",
+      "category": "language",
+      "source": "const point: Point = { x: 1, y: 2, label: 'origin' };",
+      "minItems": 1,
+      "minFolds": 1
+    },
+    {
+      "id": "typed-function",
+      "category": "language",
+      "source": "function sum(left: number, right: number = 0): number { return left + right; }",
+      "minItems": 1,
+      "minFolds": 1
+    },
+    {
+      "id": "generic-function",
+      "category": "language",
+      "source": "function identity<T extends Object>(value: T): T { return value; }",
+      "minItems": 1,
+      "minFolds": 1
+    },
+    {
+      "id": "async-function",
+      "category": "language",
+      "source": "async function load(): Promise<string> { return await Promise.resolve('done'); }",
+      "minItems": 1,
+      "minFolds": 1
+    },
+    {
+      "id": "arrow-functions",
+      "category": "language",
+      "source": "const square: (value: number) => number = (value: number): number => value * value;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "optional-and-nullish",
+      "category": "language",
+      "source": "const title: string = model?.header?.title ?? 'Untitled';",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "type-aliases",
+      "category": "types",
+      "source": "type Identifier = string | number;\ntype Pair<T> = [T, T];\ntype ReadonlyModel = Readonly<Model>;",
+      "minItems": 3,
+      "minFolds": 0
+    },
+    {
+      "id": "interface-members",
+      "category": "types",
+      "source": "interface User extends Entity { readonly id: number; name: string; nickname?: string; format(prefix: string): string; }",
+      "minItems": 1,
+      "minFolds": 1
+    },
+    {
+      "id": "generic-interface",
+      "category": "types",
+      "source": "interface Repository<T extends Entity> { find(id: number): T | undefined; save(value: T): void; }",
+      "minItems": 1,
+      "minFolds": 1
+    },
+    {
+      "id": "basic-class",
+      "category": "types",
+      "source": "class Counter { private value: number = 0; increment(): void { this.value++; } current(): number { return this.value; } }",
+      "minItems": 1,
+      "minFolds": 3
+    },
+    {
+      "id": "class-inheritance",
+      "category": "types",
+      "source": "export class UserStore extends BaseStore implements Store<User> { constructor(public name: string) { super(); } async load(): Promise<void> { await this.refresh(); } }",
+      "minItems": 1,
+      "minFolds": 3
+    },
+    {
+      "id": "abstract-class",
+      "category": "types",
+      "source": "abstract class Shape { abstract area(): number; describe(): string { return `area=${this.area()}`; } }",
+      "minItems": 1,
+      "minFolds": 2
+    },
+    {
+      "id": "numeric-enum",
+      "category": "types",
+      "source": "enum Direction { Up, Down = 4, Left, Right }",
+      "minItems": 1,
+      "minFolds": 1
+    },
+    {
+      "id": "string-enum",
+      "category": "types",
+      "source": "enum Theme { Light = 'light', Dark = 'dark', System = 'system' }",
+      "minItems": 1,
+      "minFolds": 1
+    },
+    {
+      "id": "namespace",
+      "category": "types",
+      "source": "namespace Geometry { export const pi = 3.14159; export function twice(value: number): number { return value * 2; } }",
+      "minItems": 1,
+      "minFolds": 2
+    },
+    {
+      "id": "control-flow",
+      "category": "statements",
+      "source": "function classify(value: number): string { if (value < 0) { return 'negative'; } else if (value === 0) { return 'zero'; } return 'positive'; }",
+      "minItems": 1,
+      "minFolds": 3
+    },
+    {
+      "id": "loops",
+      "category": "statements",
+      "source": "function total(values: number[]): number { let sum = 0; for (const value of values) { sum += value; } while (sum > 100) { sum -= 10; } return sum; }",
+      "minItems": 1,
+      "minFolds": 3
+    },
+    {
+      "id": "switch",
+      "category": "statements",
+      "source": "function label(code: number): string { switch (code) { case 1: return 'one'; case 2: return 'two'; default: return 'other'; } }",
+      "minItems": 1,
+      "minFolds": 2
+    },
+    {
+      "id": "try-catch-finally",
+      "category": "statements",
+      "source": "async function safeLoad(): Promise<void> { try { await load(); } catch (error) { console.error(`${error}`); } finally { cleanup(); } }",
+      "minItems": 1,
+      "minFolds": 2
+    },
+    {
+      "id": "ambient-function",
+      "category": "types",
+      "source": "declare function nativeCall(name: string, payload?: Uint8Array): Promise<number>;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "automatic-semicolon-insertion",
+      "category": "language",
+      "source": "const first = 1\nconst second = 2\ntype Label = string",
+      "minItems": 3,
+      "minFolds": 0
+    },
+    {
+      "id": "generator-declarations",
+      "category": "language",
+      "source": "function* values(): Iterable<number> { yield 1; }\nclass Source { *entries(): Iterable<number> { yield 2; } }",
+      "minItems": 2,
+      "minFolds": 3
+    },
+    {
+      "id": "private-fields-and-accessors",
+      "category": "types",
+      "source": "class Store { #value: number = 0; get value(): number { return this.#value; } set value(next: number) { this.#value = next; } }",
+      "minItems": 1,
+      "minFolds": 3
+    },
+    {
+      "id": "annotation-declaration",
+      "category": "types",
+      "source": "@interface Route { name: string = ''; paths: string[] = []; }\n@Route({ name: 'home' })\nclass Home {}",
+      "minItems": 2,
+      "minFolds": 2
+    },
+    {
+      "id": "index-signature",
+      "category": "types",
+      "source": "interface NumberDictionary { readonly [key: string]: number; length: number; }",
+      "minItems": 1,
+      "minFolds": 1
+    },
+    {
+      "id": "accessors",
+      "category": "types",
+      "source": "class Temperature { private celsius: number = 0; get value(): number { return this.celsius; } set value(next: number) { this.celsius = next; } }",
+      "minItems": 1,
+      "minFolds": 3
+    },
+    {
+      "id": "conditional-mapped-types",
+      "category": "types",
+      "source": "type ElementType<T> = T extends Array<infer U> ? U : T;\ntype Optional<T> = { [K in keyof T]?: T[K] };",
+      "minItems": 2,
+      "minFolds": 1
+    },
+    {
+      "id": "nested-generic-parameters",
+      "category": "language",
+      "source": "function first<T extends Map<string, Array<number>>>(value: T): T { return value; }",
+      "minItems": 1,
+      "minFolds": 1
+    },
+    {
+      "id": "entry-state-component",
+      "category": "arkui-state",
+      "source": "@Entry\n@Component\nstruct HomePage { @State count: number = 0; @State title: string = 'Home'; build() { Text(`${this.title}: ${this.count}`) } }",
+      "minItems": 1,
+      "minFolds": 2
+    },
+    {
+      "id": "prop-link-object-link",
+      "category": "arkui-state",
+      "source": "@Component\nstruct DetailCard { @Prop title: string; @Link selected: boolean; @ObjectLink user: User; build() { Text(this.title) } }",
+      "minItems": 1,
+      "minFolds": 2
+    },
+    {
+      "id": "storage-and-provide",
+      "category": "arkui-state",
+      "source": "@Component\nstruct Settings { @StorageLink('fontSize') fontSize: number = 16; @LocalStorageProp('theme') theme: string = 'light'; @Provide enabled: boolean = true; @Consume sharedName: string; build() { Text(this.sharedName).fontSize(this.fontSize) } }",
+      "minItems": 1,
+      "minFolds": 2
+    },
+    {
+      "id": "observed-class",
+      "category": "arkui-state",
+      "source": "@Observed\nclass Person { name: string; age: number; constructor(name: string, age: number) { this.name = name; this.age = age; } }",
+      "minItems": 1,
+      "minFolds": 2
+    },
+    {
+      "id": "track-and-observed-v2",
+      "category": "arkui-state",
+      "source": "@ObservedV2\nclass Profile { @Trace nickname: string = ''; @Trace visits: number = 0; }\n@ComponentV2\nstruct ProfileView { @Local profile: Profile = new Profile(); build() { Text(this.profile.nickname) } }",
+      "minItems": 2,
+      "minFolds": 3
+    },
+    {
+      "id": "require-once-event",
+      "category": "arkui-state",
+      "source": "@Component\nstruct ActionItem { @Require @Prop label: string; @Once initialValue: number = 1; @Event onSelect: (value: number) => void = () => {}; build() { Button(this.label).onClick(() => this.onSelect(this.initialValue)) } }",
+      "minItems": 1,
+      "minFolds": 3
+    },
+    {
+      "id": "top-level-builder",
+      "category": "arkui-builder",
+      "source": "@Builder\nfunction Card(title: string, content: string) { Column() { Text(title).fontWeight(FontWeight.Bold)\nText(content) } }",
+      "minItems": 1,
+      "minFolds": 2
+    },
+    {
+      "id": "local-builder",
+      "category": "arkui-builder",
+      "source": "@Component\nstruct BuilderHost { @Builder item(label: string) { Row() { Text(label) } } build() { Column() { this.item('First')\nthis.item('Second') } } }",
+      "minItems": 1,
+      "minFolds": 5
+    },
+    {
+      "id": "builder-param",
+      "category": "arkui-builder",
+      "source": "@Component\nstruct Panel { @BuilderParam content: () => void = this.defaultContent; @Builder defaultContent() { Text('Default') } build() { Column() { this.content() } } }",
+      "minItems": 1,
+      "minFolds": 4
+    },
+    {
+      "id": "styles-decorator",
+      "category": "arkui-builder",
+      "source": "@Styles\nfunction cardStyle() { .width('100%').padding(12).backgroundColor(Color.White).borderRadius(8) }\n@Component\nstruct StyledCard { build() { Text('Card').cardStyle() } }",
+      "minItems": 2,
+      "minFolds": 3
+    },
+    {
+      "id": "extend-decorator",
+      "category": "arkui-builder",
+      "source": "@Extend(Text)\nfunction emphasis(color: ResourceColor) { .fontWeight(FontWeight.Bold).fontColor(color) }\n@Component\nstruct ExtendedText { build() { Text('Important').emphasis(Color.Red) } }",
+      "minItems": 2,
+      "minFolds": 3
+    },
+    {
+      "id": "column-row-stack",
+      "category": "arkui-layout",
+      "source": "@Component\nstruct LayoutPage { build() { Column({ space: 12 }) { Row() { Text('Left')\nBlank()\nText('Right') }\nStack({ alignContent: Alignment.Center }) { Image($r('app.media.icon'))\nText('Overlay') } }.width('100%').height('100%') } }",
+      "minItems": 1,
+      "minFolds": 6
+    },
+    {
+      "id": "flex-relative-container",
+      "category": "arkui-layout",
+      "source": "@Component\nstruct ResponsivePage { build() { Flex({ direction: FlexDirection.Row, wrap: FlexWrap.Wrap }) { Text('A')\nText('B') }\nRelativeContainer() { Text('Anchor').id('anchor')\nText('Follower').alignRules({ left: { anchor: 'anchor', align: HorizontalAlign.End } }) } } }",
+      "minItems": 1,
+      "minFolds": 7
+    },
+    {
+      "id": "scroll-list",
+      "category": "arkui-layout",
+      "source": "@Component\nstruct ListPage { private controller: Scroller = new Scroller(); build() { Scroll(this.controller) { Column() { List({ space: 8 }) { ListItem() { Text('One') }\nListItem() { Text('Two') } } } }.scrollable(ScrollDirection.Vertical) } }",
+      "minItems": 1,
+      "minFolds": 8
+    },
+    {
+      "id": "grid",
+      "category": "arkui-layout",
+      "source": "@Component\nstruct GridPage { build() { Grid() { GridItem() { Text('1') }\nGridItem() { Text('2') }\nGridItem() { Text('3') } }.columnsTemplate('1fr 1fr').rowsGap(8).columnsGap(8) } }",
+      "minItems": 1,
+      "minFolds": 5
+    },
+    {
+      "id": "tabs-swiper",
+      "category": "arkui-layout",
+      "source": "@Component\nstruct Pager { @State index: number = 0; build() { Tabs({ index: this.index }) { TabContent() { Text('Home') }.tabBar('Home')\nTabContent() { Swiper() { Text('A')\nText('B') } }.tabBar('More') }.onChange((index: number) => { this.index = index; }) } }",
+      "minItems": 1,
+      "minFolds": 8
+    },
+    {
+      "id": "arkui-trailing-block",
+      "category": "arkui-layout",
+      "source": "@Entry\n@Component\nstruct TrailPage { build() { Column() { Text('hi').fontSize(12) } } }",
+      "minItems": 1,
+      "minFolds": 3
+    },
+    {
+      "id": "arkui-trailing-block-nested",
+      "category": "arkui-layout",
+      "source": "@Entry\n@Component\nstruct NestedTrail { build() { Column() { Text('Header').fontSize(16)\nRow() { Text('Body') } } } }",
+      "minItems": 1,
+      "minFolds": 4
+    },
+    {
+      "id": "arkui-trailing-block-chain",
+      "category": "arkui-layout",
+      "source": "@Component\nstruct ChainTrail { build() { Column() { Text('hi').fontSize(12).fontWeight(FontWeight.Bold) } } }",
+      "minItems": 1,
+      "minFolds": 3
+    },
+    {
+      "id": "if-else-rendering",
+      "category": "arkui-control",
+      "source": "@Component\nstruct Conditional { @State loading: boolean = false; build() { Column() { if (this.loading) { LoadingProgress() } else { Text('Ready') } } } }",
+      "minItems": 1,
+      "minFolds": 5
+    },
+    {
+      "id": "foreach-rendering",
+      "category": "arkui-control",
+      "source": "@Component\nstruct Names { private names: string[] = ['Ada', 'Lin']; build() { Column() { ForEach(this.names, (name: string, index: number) => { Row() { Text(`${index}`)\nText(name) } }, (name: string) => name) } } }",
+      "minItems": 1,
+      "minFolds": 5
+    },
+    {
+      "id": "lazy-foreach",
+      "category": "arkui-control",
+      "source": "@Component\nstruct LazyPage { private source: DataSource = new DataSource(); build() { List() { LazyForEach(this.source, (item: Item) => { ListItem() { Text(item.title) } }, (item: Item) => item.id) } } }",
+      "minItems": 1,
+      "minFolds": 5
+    },
+    {
+      "id": "repeat-rendering",
+      "category": "arkui-control",
+      "source": "@ComponentV2\nstruct RepeatPage { @Local items: Array<Item> = []; build() { Column() { Repeat<Item>(this.items).each((repeatItem: RepeatItem<Item>) => { Text(repeatItem.item.title) }).key((item: Item) => item.id) } } }",
+      "minItems": 1,
+      "minFolds": 4
+    },
+    {
+      "id": "custom-dialog",
+      "category": "arkui-components",
+      "source": "@CustomDialog\nstruct ConfirmDialog { controller: CustomDialogController; confirm: () => void = () => {}; build() { Column() { Text('Confirm?')\nRow() { Button('Cancel').onClick(() => this.controller.close())\nButton('OK').onClick(() => this.confirm()) } } } }",
+      "minItems": 1,
+      "minFolds": 5
+    },
+    {
+      "id": "navigation",
+      "category": "arkui-components",
+      "source": "@Entry\n@Component\nstruct NavigationPage { @State pathStack: NavPathStack = new NavPathStack(); build() { Navigation(this.pathStack) { Column() { Button('Details').onClick(() => this.pathStack.pushPath({ name: 'detail' })) } }.title('Home').navDestination(this.destination) } @Builder destination(name: string) { NavDestination() { Text(name) }.title(name) } }",
+      "minItems": 1,
+      "minFolds": 7
+    },
+    {
+      "id": "text-input-form",
+      "category": "arkui-components",
+      "source": "@Component\nstruct LoginForm { @State account: string = ''; @State password: string = ''; build() { Form() { TextInput({ placeholder: 'Account', text: this.account }).onChange((value: string) => { this.account = value; })\nTextInput({ placeholder: 'Password', text: this.password }).type(InputType.Password).onChange((value: string) => { this.password = value; })\nButton('Sign in').enabled(this.account.length > 0) } } }",
+      "minItems": 1,
+      "minFolds": 7
+    },
+    {
+      "id": "media-and-resources",
+      "category": "arkui-components",
+      "source": "@Component\nstruct MediaCard { build() { Column() { Image($r('app.media.cover')).objectFit(ImageFit.Cover).alt($r('app.media.placeholder'))\nText($r('app.string.app_name')).fontColor($r('app.color.primary')) } } }",
+      "minItems": 1,
+      "minFolds": 3
+    },
+    {
+      "id": "canvas",
+      "category": "arkui-components",
+      "source": "@Component\nstruct Drawing { private settings: RenderingContextSettings = new RenderingContextSettings(true); private context: CanvasRenderingContext2D = new CanvasRenderingContext2D(this.settings); build() { Canvas(this.context).width(240).height(120).onReady(() => { this.context.fillStyle = '#ff0000'; this.context.fillRect(0, 0, 80, 80); }) } }",
+      "minItems": 1,
+      "minFolds": 3
+    },
+    {
+      "id": "gesture",
+      "category": "arkui-interaction",
+      "source": "@Component\nstruct GestureCard { @State scale: number = 1; build() { Text('Pinch').scale({ x: this.scale, y: this.scale }).gesture(PinchGesture().onActionUpdate((event: GestureEvent) => { this.scale = event.scale; })).gesture(LongPressGesture({ repeat: false }).onAction(() => { this.scale = 1; })) } }",
+      "minItems": 1,
+      "minFolds": 6
+    },
+    {
+      "id": "animation-transition",
+      "category": "arkui-interaction",
+      "source": "@Component\nstruct AnimatedCard { @State visible: boolean = true; build() { Column() { if (this.visible) { Text('Content').transition(TransitionEffect.OPACITY.animation({ duration: 300, curve: Curve.EaseInOut })) } Button('Toggle').onClick(() => { animateTo({ duration: 300 }, () => { this.visible = !this.visible; }) }) } } }",
+      "minItems": 1,
+      "minFolds": 8
+    },
+    {
+      "id": "drag-drop",
+      "category": "arkui-interaction",
+      "source": "@Component\nstruct DragTarget { build() { Row() { Text('Drag me').draggable(true).onDragStart(() => ({ pixelMap: undefined, extraInfo: 'item' }))\nBlank().onDrop((event: DragEvent, extra: string) => { console.info(extra); }) } } }",
+      "minItems": 1,
+      "minFolds": 5
+    },
+    {
+      "id": "component-lifecycle",
+      "category": "arkui-lifecycle",
+      "source": "@Entry\n@Component\nstruct LifecyclePage { aboutToAppear(): void { this.load(); } onPageShow(): void { console.info('show'); } onPageHide(): void { console.info('hide'); } aboutToDisappear(): void { this.dispose(); } private load(): void {} private dispose(): void {} build() { Text('Lifecycle') } }",
+      "minItems": 1,
+      "minFolds": 7
+    },
+    {
+      "id": "reusable-component",
+      "category": "arkui-lifecycle",
+      "source": "@Reusable\n@Component\nstruct ReusableRow { @Param item: Item = new Item(); aboutToReuse(params: Record<string, Object>): void { this.item = params.item as Item; } build() { Row() { Text(this.item.title) } } }",
+      "minItems": 1,
+      "minFolds": 4
+    },
+    {
+      "id": "multiple-components",
+      "category": "arkui-lifecycle",
+      "source": "@Component\nstruct Header { build() { Text('Header') } }\n@Component\nstruct Footer { build() { Text('Footer') } }\n@Entry\n@Component\nstruct Page { build() { Column() { Header()\nText('Body')\nFooter() } } }",
+      "minItems": 3,
+      "minFolds": 7
+    },
+    {
+      "id": "unicode-escape-ascii-identifier",
+      "category": "lexical",
+      "source": "const \\u0061lpha: number = 1;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "unicode-escape-non-ascii-identifier",
+      "category": "lexical",
+      "source": "const caf\\u00e9: string = 'coffee';",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "unicode-codepoint-escape-identifier",
+      "category": "lexical",
+      "source": "const \\u{10400}Value: number = 1;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "unicode-combining-identifier",
+      "category": "lexical",
+      "source": "const cafe\\u0301: number = 1;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "unicode-astral-identifier",
+      "category": "lexical",
+      "source": "const 𐐀Value: number = 1;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "regexp-basic",
+      "category": "lexical",
+      "source": "const matcher: RegExp = /arkts+/gi;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "regexp-character-class",
+      "category": "lexical",
+      "source": "const matcher: RegExp = /^[A-Z][a-z]+\\d{2,4}$/;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "regexp-unicode-property",
+      "category": "lexical",
+      "source": "const matcher: RegExp = /\\p{Script=Han}+/u;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "regexp-escaped-slash",
+      "category": "lexical",
+      "source": "const route: RegExp = /^\\/pages\\/(home|detail)$/;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "numeric-separator-boundaries",
+      "category": "lexical",
+      "source": "const values = [1_000_000, 0b1010_0101, 0o755_644, 0xff_ff];",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "numeric-bigint-radices",
+      "category": "lexical",
+      "source": "const values = [42n, 0xffn, 0b101n, 0o77n];",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "numeric-decimal-forms",
+      "category": "lexical",
+      "source": "const values = [.5, 1., 1.2_5e1_0, 10e-2];",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "nested-template-interpolation",
+      "category": "lexical",
+      "source": "interface Label { label: string; }\nconst text = `outer ${({ label: `inner ${name}` } as Label).label}`;",
+      "minItems": 1,
+      "minFolds": 1
+    },
+    {
+      "id": "tagged-template",
+      "category": "language",
+      "source": "const query = sql`select * from users where id = ${user.id}`;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "object-destructuring",
+      "category": "language",
+      "source": "const { title, count: total = 0, ...rest } = model;",
+      "minItems": 1,
+      "minFolds": 1
+    },
+    {
+      "id": "array-destructuring",
+      "category": "language",
+      "source": "const [first, , third = 3, ...tail] = values;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "rest-and-optional-parameters",
+      "category": "language",
+      "source": "function format(prefix: string, suffix?: string, ...values: number[]): string { return `${prefix}${values.length}${suffix ?? ''}`; }",
+      "minItems": 1,
+      "minFolds": 1
+    },
+    {
+      "id": "function-overloads",
+      "category": "language",
+      "source": "function parse(value: string): string;\nfunction parse(value: number): number;\nfunction parse(value: string | number): string | number { return value; }",
+      "minItems": 3,
+      "minFolds": 1
+    },
+    {
+      "id": "dynamic-import",
+      "category": "modules",
+      "source": "async function loadFeature(): Promise<Object> { return await import('./feature'); }",
+      "minItems": 1,
+      "minFolds": 1
+    },
+    {
+      "id": "type-only-import-export",
+      "category": "modules",
+      "source": "import type { User, Role as UserRole } from './model';\nexport type { User, UserRole };",
+      "minItems": 2,
+      "minFolds": 0
+    },
+    {
+      "id": "non-null-assertion",
+      "category": "language",
+      "source": "const title: string = model.title!;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "const-assertion",
+      "category": "language",
+      "source": "const directions = ['up', 'down'] as const;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "constructor-and-call-types",
+      "category": "types",
+      "source": "type Factory<T> = new (name: string) => T;\ninterface Callable { (value: string): number; new (value: number): Object; }",
+      "minItems": 2,
+      "minFolds": 1
+    },
+    {
+      "id": "optional-readonly-tuple",
+      "category": "types",
+      "source": "type Result = readonly [status: number, message?: string, ...details: string[]];",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "template-literal-type",
+      "category": "types",
+      "source": "type EventName<T extends string> = `on${Capitalize<T>}`;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "mapped-key-remapping",
+      "category": "types",
+      "source": "type Getters<T> = { [K in keyof T as `get${Capitalize<string & K>}`]: () => T[K] };",
+      "minItems": 1,
+      "minFolds": 1
+    },
+    {
+      "id": "indexed-access-types",
+      "category": "types",
+      "source": "type Value<T> = T[keyof T];\ntype Name = Model['name'];",
+      "minItems": 2,
+      "minFolds": 0
+    },
+    {
+      "id": "arkui-entry-options",
+      "category": "arkui-lifecycle",
+      "source": "@Entry({ routeName: 'MainPage', useSharedStorage: true })\n@Component\nstruct MainPage { build() { Text('Main') } }",
+      "minItems": 1,
+      "minFolds": 2
+    },
+    {
+      "id": "arkui-preview-component",
+      "category": "arkui-lifecycle",
+      "source": "@Preview\n@Component\nstruct CardPreview { build() { PreviewCard({ title: 'Preview' }) } }",
+      "minItems": 1,
+      "minFolds": 2
+    },
+    {
+      "id": "arkui-watch-state",
+      "category": "arkui-state",
+      "source": "@Component\nstruct WatchedCounter { @State @Watch('onCountChanged') count: number = 0; onCountChanged(): void { console.info(`${this.count}`); } build() { Text(`${this.count}`) } }",
+      "minItems": 1,
+      "minFolds": 3
+    },
+    {
+      "id": "arkui-monitor-v2",
+      "category": "arkui-state",
+      "source": "@ComponentV2\nstruct MonitorPage { @Local count: number = 0; @Monitor('count') onCountChanged(): void { console.info(`${this.count}`); } build() { Text(`${this.count}`) } }",
+      "minItems": 1,
+      "minFolds": 3
+    },
+    {
+      "id": "arkui-provider-consumer-alias",
+      "category": "arkui-state",
+      "source": "@ComponentV2\nstruct ThemeLabel { @Consumer('theme') currentTheme: string = 'light'; build() { Text(this.currentTheme) } }\n@ComponentV2\nstruct ThemeHost { @Provider('theme') theme: string = 'dark'; build() { ThemeLabel() } }",
+      "minItems": 2,
+      "minFolds": 4
+    },
+    {
+      "id": "arkui-param-event-once",
+      "category": "arkui-state",
+      "source": "@ComponentV2\nstruct SearchBox { @Require @Param query: string = ''; @Event onSearch: (query: string) => void = () => {}; @Once initialFocus: boolean = true; build() { Button(this.query).onClick(() => this.onSearch(this.query)) } }",
+      "minItems": 1,
+      "minFolds": 3
+    },
+    {
+      "id": "arkui-local-builder-decorator",
+      "category": "arkui-builder",
+      "source": "@Component\nstruct LocalBuilderPage { @LocalBuilder itemBuilder(label: string) { Text(label).fontSize(16) } build() { Column() { this.itemBuilder('A')\nthis.itemBuilder('B') } } }",
+      "minItems": 1,
+      "minFolds": 4
+    },
+    {
+      "id": "arkui-member-styles",
+      "category": "arkui-builder",
+      "source": "@Component\nstruct StyledPanel { @Styles panelStyle() { .padding(12).backgroundColor(Color.White) } build() { Column() { Text('Panel') }.panelStyle() } }",
+      "minItems": 1,
+      "minFolds": 3
+    },
+    {
+      "id": "arkui-animatable-extend",
+      "category": "arkui-builder",
+      "source": "@AnimatableExtend(Text)\nfunction animatedFontSize(size: number) { .fontSize(size) }\n@Component\nstruct AnimatedText { @State size: number = 16; build() { Text('Grow').animatedFontSize(this.size) } }",
+      "minItems": 2,
+      "minFolds": 3
+    },
+    {
+      "id": "arkui-builder-param-trailing-block",
+      "category": "arkui-builder",
+      "source": "@Component\nstruct CardHost { @BuilderParam content: () => void; build() { Card() { this.content() } } }\n@Entry\n@Component\nstruct CardPage { build() { CardHost() { Text('Trailing builder') } } }",
+      "minItems": 2,
+      "minFolds": 6
+    },
+    {
+      "id": "arkui-sendable-model",
+      "category": "arkui-state",
+      "source": "@Sendable\nclass TransferModel { id: number = 0; title: string = ''; }\n@Component\nstruct TransferView { private model: TransferModel = new TransferModel(); build() { Text(this.model.title) } }",
+      "minItems": 2,
+      "minFolds": 3
+    },
+    {
+      "id": "arkui-concurrent-function",
+      "category": "arkui-lifecycle",
+      "source": "@Concurrent\nfunction calculate(input: number): number { return input * 2; }\n@Component\nstruct WorkerPage { build() { Text(`${calculate(2)}`) } }",
+      "minItems": 2,
+      "minFolds": 2
+    },
+    {
+      "id": "arkui-reusable-v2",
+      "category": "arkui-lifecycle",
+      "source": "@ReusableV2\n@ComponentV2\nstruct ReusableCell { @Param title: string = ''; aboutToReuse(params: Record<string, Object>): void { this.title = params.title as string; } build() { Text(this.title) } }",
+      "minItems": 1,
+      "minFolds": 3
+    },
+    {
+      "id": "expr-precedence-chain",
+      "category": "expressions",
+      "source": "const value = (1 + 2) * 3 - 8 / 2 % 3;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "expr-exponent-right-assoc",
+      "category": "expressions",
+      "source": "const size = 2 ** 3 ** 2;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "expr-logical-mix",
+      "category": "expressions",
+      "source": "const label = (first ?? second) || third && fourth;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "expr-optional-call-chain",
+      "category": "expressions",
+      "source": "const name = store?.find(id)?.profile?.name;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "expr-optional-call",
+      "category": "expressions",
+      "source": "const page = store?.find?.(id);",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "expr-optional-call-trailing",
+      "category": "expressions",
+      "source": "const value = a?.b?.();",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "expr-ternary-chain",
+      "category": "expressions",
+      "source": "function grade(score: number): string { return score > 90 ? 'A' : score > 80 ? 'B' : 'C'; }",
+      "minItems": 1,
+      "minFolds": 1
+    },
+    {
+      "id": "expr-new-with-args",
+      "category": "expressions",
+      "source": "const model = new Store('main', 3);",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "expr-new-generic",
+      "category": "expressions",
+      "source": "const cache = new Map<string, Array<number>>();",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "expr-new-without-args-parens",
+      "category": "expressions",
+      "source": "const marker = new Marker;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "expr-nested-template",
+      "category": "expressions",
+      "source": "const text = `outer ${`inner ${name}`} end`;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "expr-tagged-template-multi",
+      "category": "expressions",
+      "source": "const rows = sql`select ${columns} from ${table} where id = ${id}`;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "expr-tagged-template-short",
+      "category": "expressions",
+      "source": "const tag = (parts: TemplateStringsArray, value: number): string => parts.join('-');\nconst text = tag`x${1}`;",
+      "minItems": 2,
+      "minFolds": 0
+    },
+    {
+      "id": "expr-as-chain",
+      "category": "expressions",
+      "source": "const value = input as unknown as Model;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "expr-angle-assertion",
+      "category": "expressions",
+      "source": "const value = <Model>input;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "expr-arrow-block-body",
+      "category": "expressions",
+      "source": "const handler = (event: ChangeEvent): void => { applied = true; };",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "expr-async-arrow",
+      "category": "expressions",
+      "source": "const load = async (): Promise<number> => 42;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "expr-arrow-variadic",
+      "category": "expressions",
+      "source": "const sum = (...values: number[]): number => values.reduce((left, right) => left + right, 0);",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "expr-sequence-comma",
+      "category": "expressions",
+      "source": "function step(index: number): number { return (cursor = index, cursor * 2); }",
+      "minItems": 1,
+      "minFolds": 1
+    },
+    {
+      "id": "expr-comma-in-for",
+      "category": "expressions",
+      "source": "function pair(): number { let i = 0, j = 10; for (i = 0, j = 10; i < j; i++, j--) { } return i + j; }",
+      "minItems": 1,
+      "minFolds": 1
+    },
+    {
+      "id": "expr-class-field-initializer",
+      "category": "expressions",
+      "source": "class Timer { start: number = Date.now(); label: string = `t-${Timer.count}`; static count: number = 0; }",
+      "minItems": 1,
+      "minFolds": 1
+    },
+    {
+      "id": "expr-prefix-postfix",
+      "category": "expressions",
+      "source": "function bump(base: number): number { let total = ++base * 2 + base--; return total; }",
+      "minItems": 1,
+      "minFolds": 1
+    },
+    {
+      "id": "expr-spread-call-array",
+      "category": "expressions",
+      "source": "function join(parts: number[], extra: number[]): number[] { const merged = [...parts, ...extra]; log(merged[0], merged[1]); return merged; }",
+      "minItems": 1,
+      "minFolds": 1
+    },
+    {
+      "id": "expr-call-argument-spread",
+      "category": "expressions",
+      "source": "function log(...parts: number[]): void { console.info(parts.length); }\nconst merged = [1, 2, 3];\nlog(...merged);",
+      "minItems": 2,
+      "minFolds": 1
+    },
+    {
+      "id": "expr-compound-assignment",
+      "category": "expressions",
+      "source": "function adjust(count: number): number { count **= 2; count += 3; count ??= 1; count ||= 2; count &&= 3; return count; }",
+      "minItems": 1,
+      "minFolds": 1
+    },
+    {
+      "id": "expr-bitwise-shift",
+      "category": "expressions",
+      "source": "const mask = (flags & 0b1010) << 2 | 1 ^ 3;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "expr-index-member-chain",
+      "category": "expressions",
+      "source": "const value = matrix[row + 1][col]?.entry?.value;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "expr-typeof-in",
+      "category": "expressions",
+      "source": "function describe(value: Object): string { return value instanceof Model && 'id' in value ? typeof value : 'other'; }",
+      "minItems": 1,
+      "minFolds": 1
+    },
+    {
+      "id": "expr-await-sequence",
+      "category": "expressions",
+      "source": "async function run(values: Promise<number>[]): Promise<number> { const first = await values[0], second = await values[1]; return first + second; }",
+      "minItems": 1,
+      "minFolds": 1
+    },
+    {
+      "id": "expr-nullish-assignment-prop",
+      "category": "expressions",
+      "source": "function ensure(config: Config): void { config.timeout ??= 500; config.label ??= 'default'; }",
+      "minItems": 1,
+      "minFolds": 1
+    },
+    {
+      "id": "expr-numeric-literals",
+      "category": "expressions",
+      "source": "const budget = 1_000_000 + 0x1f + 0o17 + 0b101 + 1.5e-3;",
+      "minItems": 1,
+      "minFolds": 0
+    },
+    {
+      "id": "expr-generator-yield-delegate",
+      "category": "expressions",
+      "source": "function* inner(): Iterable<number> { yield 1; }\nfunction* outer(): Iterable<number> { yield* inner(); yield 2; }",
+      "minItems": 2,
+      "minFolds": 2
+    }
+  ]
+}

@@ -1,0 +1,1083 @@
+[package]
+name = "arkts-lsp"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Native ArkTS language server for HarmonyOS projects"
+# This package is a library, not a product executable. The only
+# binary it still produces is the tech-preview `arkts_check` batch checker
+# below; the native language server itself is reachable through
+# `hapx serve lsp --experimental`, which links the library in-process. Turning
+# auto-discovery off makes that an explicit manifest fact instead of a
+# consequence of which files happen to exist under `src/`, so a future
+# `src/main.rs` cannot silently resurrect a second, standalone `arkts-lsp`
+# artifact beside hapx.
+autobins = false
+# Integration targets are registered explicitly below: the same
+# rule for tests that `autobins` already applies to binaries.
+autotests = false
+
+[[bin]]
+name = "arkts_check"
+path = "src/bin/arkts_check.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = "1.0"
+# The protocol- and IO-free ArkTS/ETS/TS/JS formatter. The
+# `textDocument/formatting` and `textDocument/rangeFormatting` handlers call
+# it; the server owns no formatting rules of its own.
+arkts-format = { path = "../format" }
+clap = { version = "4.5", features = ["derive"] }
+# The stdio transport's two channels (`server/stdio.rs`): `lsp_server`'s
+# `Connection` is a pair of `crossbeam_channel` endpoints, so a transport that
+# owns its reader and writer threads separately — instead of taking
+# `Connection::stdio()`'s single `IoThreads::join()` — has to build them from
+# the same channel type.
+crossbeam-channel = "0.5"
+# Deflate, for the one verified schema that exists only as a JAR member on the
+# installed toolchain; `config_lang/schema/registry.rs` records the provenance
+# and why nothing is bundled.
+flate2 = "1.1"
+# The shared configuration-language boundary: the lossless
+# JSON/JSON5/JSONC CST, its semantic acceptance and the shared dialect/role
+# vocabulary. The LSP keeps the schema, name, path and resource layers on top;
+# it no longer owns a second configuration parser.
+hapx-config = { path = "../../config" }
+json5 = "1.3"
+# The shared HarmonyOS project manifest/fact model. The language
+# server keeps discovery, budgets, issues, the digest and all LSP semantics; it
+# consumes the manifest vocabulary and pure project facts from this leaf crate.
+hapx-project = { path = "../../hapx-project" }
+# File-backed closed-file text (`text/backing.rs`): the mapping itself, and the
+# process page-fault line of the backing report, live behind this crate's safe
+# API. They are isolated into `crates/arkts/mmap-text`, a crate whose entire
+# surface is those operations, so `arkts-lsp/src` stays free of unchecked
+# operations (`tests/architecture/structure_guard.rs`); the workspace as a whole has other
+# unchecked operations elsewhere, and this crate's production sources have none.
+arkts-mmap-text = { path = "../mmap-text" }
+# The protocol- and IO-free syntax layer. The lexer, parser,
+# lossless CST and typed AST live there; this crate keeps the analysis and
+# protocol layers on top and its own `syntax` module as the compatibility
+# facade that adds the parse lifecycle account.
+arkts-syntax = { path = "../syntax" }
+# JSON Schema `pattern`/`patternProperties` are ECMA-262 regular expressions, so
+# the evaluator matches them with this engine instead of approximating them.
+regex = "1.11"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+lsp-server = "0.10"
+lsp-types = "0.97"
+sha2 = "0.10"
+text-size = "1"
+unicode-ident = "1"
+# Terminal display-cell width for the human diagnostic block.
+# Already in the workspace graph through the CLI table/progress stack; this
+# direct edge keeps CJK, emoji and combining-mark underlines correct instead of
+# approximating East Asian width in this crate.
+unicode-width = "0.2"
+
+[dev-dependencies]
+# The code-span tests parse the generated hover markdown with the workspace's
+# existing CommonMark implementation (already used by `crates/hapx`), so a
+# fence that fails to produce a code span fails the test instead of silently
+# matching an expected string that CommonMark would render differently.
+pulldown-cmark = "0.13"
+tempfile = "3.20"
+arkts-lsp-test-support = { path = "../test-support" }
+
+# --- integration test targets -------------------------
+#
+# `name` is the pre-migration command identity: every entry below was a
+# top-level `tests/<name>.rs`, and `cargo test -p arkts-lsp --test <name>`
+# still runs it. `path` is where the responsibility tree puts it.
+# `tests/architecture/target_manifest.rs` fails when this list and the
+# `tests/**/*.rs` tree disagree, so a target cannot be silently dropped.
+
+[[test]]
+name = "alias_cycle_navigation"
+path = "tests/features/alias_cycle_navigation.rs"
+
+[[test]]
+name = "ambient_bootstrap"
+path = "tests/resolution/ambient_bootstrap.rs"
+
+[[test]]
+name = "ambient_real_sdk_shape"
+path = "tests/resolution/ambient_real_sdk_shape.rs"
+
+[[test]]
+name = "ambient_stdlib"
+path = "tests/resolution/ambient_stdlib.rs"
+
+[[test]]
+name = "analysis_guard"
+path = "tests/architecture/analysis_guard.rs"
+
+[[test]]
+name = "api_ledger"
+path = "tests/architecture/api_ledger.rs"
+
+[[test]]
+name = "arkui_list_init"
+path = "tests/analysis/arkui_list_init.rs"
+
+[[test]]
+name = "arkui_etslint_families"
+path = "tests/analysis/arkui_etslint_families.rs"
+
+[[test]]
+name = "arkui_sdk_chain"
+path = "tests/features/arkui_sdk_chain.rs"
+
+[[test]]
+name = "array_type_annotation"
+path = "tests/analysis/array_type_annotation.rs"
+
+[[test]]
+name = "bench_contract"
+path = "tests/architecture/bench_contract.rs"
+
+[[test]]
+name = "feature_rules_guard"
+path = "tests/architecture/feature_rules_guard.rs"
+
+[[test]]
+name = "bounded_dir_entries"
+path = "tests/project/bounded_dir_entries.rs"
+
+[[test]]
+name = "backing_index"
+path = "tests/protocol/backing_index.rs"
+
+[[test]]
+name = "build_identity"
+path = "tests/protocol/build_identity.rs"
+
+[[test]]
+name = "call_hierarchy"
+path = "tests/features/call_hierarchy.rs"
+
+[[test]]
+name = "catalog_module_candidates"
+path = "tests/resolution/catalog_module_candidates.rs"
+
+[[test]]
+name = "check_cancellation"
+path = "tests/checker/cancellation.rs"
+
+[[test]]
+name = "check_planning_load"
+path = "tests/checker/planning.rs"
+
+[[test]]
+name = "check_scheduling"
+path = "tests/checker/scheduling.rs"
+
+[[test]]
+name = "check_sdk_root"
+path = "tests/checker/sdk_root.rs"
+
+[[test]]
+name = "check_syntax"
+path = "tests/checker/syntax.rs"
+
+[[test]]
+name = "class_expression"
+path = "tests/syntax/class_expression.rs"
+
+[[test]]
+name = "class_expression_heritage"
+path = "tests/syntax/class_expression_heritage.rs"
+
+[[test]]
+name = "code_action_import"
+path = "tests/features/code_action_import.rs"
+
+[[test]]
+name = "completion_resolve"
+path = "tests/features/completion_resolve.rs"
+
+[[test]]
+name = "completion_scale"
+path = "tests/performance/completion_scale.rs"
+
+[[test]]
+name = "declare_result_semicolon"
+path = "tests/features/declare_result_semicolon.rs"
+
+[[test]]
+name = "config_lang_fixtures"
+path = "tests/configuration/fixtures.rs"
+
+[[test]]
+name = "config_overlay_consumers"
+path = "tests/configuration/overlay_consumers.rs"
+
+[[test]]
+name = "config_lang_property"
+path = "tests/configuration/properties.rs"
+
+[[test]]
+name = "config_lang_schema_conditional"
+path = "tests/configuration/schema_conditionals.rs"
+
+[[test]]
+name = "config_lsp_io"
+path = "tests/protocol/configuration/io.rs"
+
+[[test]]
+name = "config_lsp_names"
+path = "tests/protocol/configuration/names.rs"
+
+[[test]]
+name = "config_lsp_paths"
+path = "tests/protocol/configuration/paths.rs"
+
+[[test]]
+name = "config_lsp_routing"
+path = "tests/protocol/configuration/routing.rs"
+
+[[test]]
+name = "config_lsp_stage_manifest"
+path = "tests/protocol/configuration/stage_manifest.rs"
+
+[[test]]
+name = "config_lsp_utf16"
+path = "tests/protocol/configuration/utf16.rs"
+
+[[test]]
+name = "config_lsp_watcher"
+path = "tests/protocol/configuration/watcher.rs"
+
+[[test]]
+name = "config_profile_schema"
+path = "tests/configuration/profile_schema.rs"
+
+[[test]]
+name = "config_project_schema"
+path = "tests/configuration/project_schema.rs"
+
+[[test]]
+name = "config_resource_completion"
+path = "tests/resources/config_completion.rs"
+
+[[test]]
+name = "config_resource_query_budget"
+path = "tests/resources/config_query_budget.rs"
+
+[[test]]
+name = "config_schema_definition"
+path = "tests/configuration/definition.rs"
+
+[[test]]
+name = "config_schema_ecma_pattern"
+path = "tests/configuration/ecma_pattern.rs"
+
+[[test]]
+name = "config_schema_field_matrix"
+path = "tests/configuration/field_matrix.rs"
+
+[[test]]
+name = "contextual_object_key_rename"
+path = "tests/features/contextual_object_key_rename.rs"
+
+[[test]]
+name = "crossfile_completion"
+path = "tests/features/crossfile_completion.rs"
+
+[[test]]
+name = "crossfile_hover"
+path = "tests/features/hover.rs"
+
+[[test]]
+name = "crossfile_navigation"
+path = "tests/features/navigation.rs"
+
+[[test]]
+name = "cross_isolation"
+path = "tests/analysis/cross_isolation.rs"
+
+[[test]]
+name = "deep_nesting"
+path = "tests/syntax/deep_nesting.rs"
+
+[[test]]
+name = "def_map"
+path = "tests/analysis/def_map.rs"
+
+[[test]]
+name = "detached_workspace"
+path = "tests/detached_workspace.rs"
+
+[[test]]
+name = "diagnostic_refresh"
+path = "tests/protocol/diagnostic_refresh.rs"
+
+[[test]]
+name = "diagnostics_scale"
+path = "tests/performance/diagnostics_scale.rs"
+
+[[test]]
+name = "dir_listing_paging"
+path = "tests/project/dir_listing_paging.rs"
+
+[[test]]
+name = "dir_paging_cache"
+path = "tests/project/dir_paging_cache.rs"
+
+[[test]]
+name = "doc_link_definition"
+path = "tests/features/doc_link_definition.rs"
+
+[[test]]
+name = "doc_links"
+path = "tests/features/doc_links.rs"
+
+[[test]]
+name = "document_highlight"
+path = "tests/features/document_highlight.rs"
+
+[[test]]
+name = "document_link"
+path = "tests/features/document_link.rs"
+
+[[test]]
+name = "dynamic_import"
+path = "tests/resolution/dynamic_import.rs"
+
+[[test]]
+name = "export_assignment"
+path = "tests/resolution/export_assignment.rs"
+
+[[test]]
+name = "exported_body_table_edge"
+path = "tests/analysis/exported_body_table_edge.rs"
+
+[[test]]
+name = "expression_syntax"
+path = "tests/syntax/expressions.rs"
+
+[[test]]
+name = "file_backed_host"
+path = "tests/project/file_backed_host.rs"
+
+[[test]]
+name = "file_backed_text"
+path = "tests/project/file_backed_text.rs"
+
+[[test]]
+name = "file_id_diagnostics"
+path = "tests/database/file_id_diagnostics.rs"
+
+[[test]]
+name = "flow_narrowing"
+path = "tests/analysis/flow_narrowing.rs"
+
+[[test]]
+name = "header_shapes"
+path = "tests/syntax/header_shapes.rs"
+
+[[test]]
+name = "hover_declaration_scope"
+path = "tests/features/hover_declaration_scope.rs"
+
+[[test]]
+name = "import_binding_scope"
+path = "tests/resolution/import_binding_scope.rs"
+
+[[test]]
+name = "import_candidate_ranking"
+path = "tests/resolution/import_candidate_ranking.rs"
+
+[[test]]
+name = "import_completion"
+path = "tests/features/completion.rs"
+
+[[test]]
+name = "imported_sdk_members"
+path = "tests/features/imported_sdk_members.rs"
+
+[[test]]
+name = "import_specifier_definition"
+path = "tests/features/import_specifier_definition.rs"
+
+[[test]]
+name = "incremental_equivalence"
+path = "tests/analysis/incremental_equivalence.rs"
+
+[[test]]
+name = "incremental_reparse"
+path = "tests/syntax/incremental.rs"
+
+[[test]]
+name = "inlay_hints"
+path = "tests/features/inlay_hints.rs"
+
+[[test]]
+name = "layer_guard"
+path = "tests/architecture/layer_guard.rs"
+
+[[test]]
+name = "live_surface_scale"
+path = "tests/performance/live_surface_scale.rs"
+
+[[test]]
+name = "loader_no_relisting"
+path = "tests/project/loader_no_relisting.rs"
+
+[[test]]
+name = "member_async_declaration_result"
+path = "tests/analysis/member_async_declaration_result.rs"
+
+[[test]]
+name = "member_candidates"
+path = "tests/features/member_candidates.rs"
+
+[[test]]
+name = "member_identity_scope"
+path = "tests/analysis/member_identity_scope.rs"
+
+[[test]]
+name = "member_names"
+path = "tests/analysis/member_names.rs"
+
+[[test]]
+name = "member_receiver_inference"
+path = "tests/analysis/member_receiver_inference.rs"
+
+[[test]]
+name = "member_scope_separation"
+path = "tests/analysis/member_scope_separation.rs"
+
+[[test]]
+name = "member_static_scope"
+path = "tests/analysis/member_static_scope.rs"
+
+[[test]]
+name = "member_value_export_safety"
+path = "tests/analysis/member_value_export_safety.rs"
+
+[[test]]
+name = "member_wrapper_receiver_identity"
+path = "tests/analysis/member_wrapper_receiver_identity.rs"
+
+[[test]]
+name = "model_compat_matrix"
+path = "tests/analysis/model_compat_matrix.rs"
+
+[[test]]
+name = "memory_baseline"
+path = "tests/performance/memory_baseline.rs"
+
+[[test]]
+name = "missing_named_export"
+path = "tests/analysis/missing_named_export.rs"
+
+[[test]]
+name = "namespace_body"
+path = "tests/syntax/namespace_body.rs"
+
+[[test]]
+name = "navigation_scan_scope"
+path = "tests/features/navigation_scan_scope.rs"
+
+[[test]]
+name = "nested_scope_navigation"
+path = "tests/features/nested_scope_navigation.rs"
+
+[[test]]
+name = "nonexistent_member"
+path = "tests/analysis/nonexistent_member.rs"
+
+[[test]]
+name = "notification_policy"
+path = "tests/protocol/notification_policy.rs"
+
+[[test]]
+name = "object_lifecycle"
+path = "tests/performance/object_lifecycle.rs"
+
+[[test]]
+name = "occurrence_posting"
+path = "tests/features/occurrence_posting.rs"
+
+[[test]]
+name = "name_resolution_matrix"
+path = "tests/features/name_resolution_matrix.rs"
+
+[[test]]
+name = "lexical_leaf_migration"
+path = "tests/features/lexical_leaf_migration.rs"
+
+[[test]]
+name = "occurrence_scope"
+path = "tests/features/occurrence_scope.rs"
+
+[[test]]
+name = "oracle_config_inspect"
+path = "tests/oracles/config_inspect.rs"
+
+[[test]]
+name = "oracle_config_rules"
+path = "tests/oracles/config_rules.rs"
+
+[[test]]
+name = "oracle_config_schema"
+path = "tests/oracles/config_schema.rs"
+
+[[test]]
+name = "oracle_config_schema_coverage"
+path = "tests/oracles/config_schema_coverage.rs"
+
+[[test]]
+name = "oracle_config_validator"
+path = "tests/oracles/config_validator.rs"
+
+[[test]]
+name = "oracle_definition"
+path = "tests/oracles/definition_oracle.rs"
+
+[[test]]
+name = "oracle_lsp"
+path = "tests/oracles/standard_lsp.rs"
+
+[[test]]
+name = "oracle_syntax"
+path = "tests/oracles/syntax.rs"
+
+[[test]]
+name = "oracle_types"
+path = "tests/oracles/types.rs"
+
+[[test]]
+name = "outline_cache"
+path = "tests/features/outline_cache.rs"
+
+[[test]]
+name = "owner_hir_reuse"
+path = "tests/database/owner_hir_reuse.rs"
+
+[[test]]
+name = "inference_memo"
+path = "tests/database/inference_memo.rs"
+
+[[test]]
+name = "mutation_verification"
+path = "tests/architecture/mutation_verification.rs"
+
+[[test]]
+name = "overload_identity"
+path = "tests/analysis/overload_identity.rs"
+
+[[test]]
+name = "callable_targets"
+path = "tests/analysis/callable_targets.rs"
+
+[[test]]
+name = "overload_selection"
+path = "tests/analysis/overload_selection.rs"
+
+[[test]]
+name = "parse_cache_scale"
+path = "tests/performance/parse_cache_scale.rs"
+
+[[test]]
+name = "persistent_index_host"
+path = "tests/project/persistent_index_host.rs"
+
+[[test]]
+name = "persistent_surface_index"
+path = "tests/project/persistent_surface_index.rs"
+
+[[test]]
+name = "prepare_rename_scope"
+path = "tests/features/prepare_rename_scope.rs"
+
+[[test]]
+name = "primitive_member_types"
+path = "tests/analysis/primitive_member_types.rs"
+
+[[test]]
+name = "project_dependency_plan"
+path = "tests/project/dependency_plan.rs"
+
+[[test]]
+name = "project_generation"
+path = "tests/project/generation.rs"
+
+[[test]]
+name = "protocol_arkui_chain"
+path = "tests/protocol/arkui_chain.rs"
+
+[[test]]
+name = "protocol_definition_syntax_targets"
+path = "tests/protocol/definition_syntax_targets.rs"
+
+[[test]]
+name = "protocol_call_hierarchy"
+path = "tests/protocol/call_hierarchy.rs"
+
+[[test]]
+name = "protocol_type_hierarchy"
+path = "tests/protocol/type_hierarchy.rs"
+
+[[test]]
+name = "protocol_formatting_cli"
+path = "tests/protocol/formatting_cli.rs"
+
+[[test]]
+name = "protocol_formatting"
+path = "tests/protocol/formatting.rs"
+
+[[test]]
+name = "protocol_highlight"
+path = "tests/protocol/highlight.rs"
+
+[[test]]
+name = "protocol_import_completion"
+path = "tests/protocol/import_completion.rs"
+
+[[test]]
+name = "protocol_inlay_hints"
+path = "tests/protocol/inlay_hints.rs"
+
+[[test]]
+name = "protocol_m1"
+path = "tests/protocol/diagnostics.rs"
+
+[[test]]
+name = "protocol_n6"
+path = "tests/protocol/initialize.rs"
+
+[[test]]
+name = "protocol_sdk_navigation"
+path = "tests/protocol/sdk_navigation.rs"
+
+[[test]]
+name = "protocol_selection_range"
+path = "tests/protocol/selection_range.rs"
+
+[[test]]
+name = "protocol_semantic_tokens"
+path = "tests/protocol/semantic_tokens.rs"
+
+[[test]]
+name = "protocol_workspace_package"
+path = "tests/protocol/workspace_package.rs"
+
+[[test]]
+name = "qualified_annotation_navigation"
+path = "tests/features/qualified_annotation_navigation.rs"
+
+[[test]]
+name = "qualified_member_diagnostics"
+path = "tests/analysis/qualified_member_diagnostics.rs"
+
+[[test]]
+name = "qualified_member_resolution"
+path = "tests/analysis/qualified_member_resolution.rs"
+
+[[test]]
+name = "query_cache"
+path = "tests/database/query_cache.rs"
+
+[[test]]
+name = "query_cache_policy"
+path = "tests/database/query_cache_policy.rs"
+
+[[test]]
+name = "query_counters"
+path = "tests/database/query_counters.rs"
+
+[[test]]
+name = "query_dependencies"
+path = "tests/database/query_dependencies.rs"
+
+[[test]]
+name = "r1_init_failure"
+path = "tests/project/loader_failures.rs"
+
+[[test]]
+name = "r1_input_limits"
+path = "tests/project/input_limits.rs"
+
+[[test]]
+name = "r1_input_policy"
+path = "tests/project/input_policy.rs"
+
+[[test]]
+name = "r1_ladder_failure"
+path = "tests/project/ladder_failure.rs"
+
+[[test]]
+name = "r1_language_mode"
+path = "tests/project/language_mode.rs"
+
+[[test]]
+name = "r1_loader_input"
+path = "tests/project/loader_inputs.rs"
+
+[[test]]
+name = "r1_no_query_io"
+path = "tests/database/no_query_io.rs"
+
+[[test]]
+name = "r1_probe_input_truth"
+path = "tests/project/probe_input_truth.rs"
+
+[[test]]
+name = "r1_seam_repair"
+path = "tests/project/seam_repair.rs"
+
+[[test]]
+name = "r1_server_preload"
+path = "tests/project/server_preload.rs"
+
+[[test]]
+name = "r1_watcher_observation"
+path = "tests/project/watcher_observation.rs"
+
+[[test]]
+name = "real_sdk_ambient_audit"
+path = "tests/resolution/real_sdk_ambient_audit.rs"
+
+[[test]]
+name = "real_sdk_e2e"
+path = "tests/process/real_sdk_e2e.rs"
+
+[[test]]
+name = "real_sdk_hermetic"
+path = "tests/process/real_sdk_hermetic.rs"
+
+[[test]]
+name = "rename_closure_safety"
+path = "tests/features/rename_closure.rs"
+
+[[test]]
+name = "rename_index_first"
+path = "tests/features/rename_index_first.rs"
+
+[[test]]
+name = "resource_dependency_queries"
+path = "tests/resources/dependency_queries.rs"
+
+[[test]]
+name = "resource_ets"
+path = "tests/resources/ets.rs"
+
+[[test]]
+name = "resource_index"
+path = "tests/resources/index.rs"
+
+[[test]]
+name = "resource_layer"
+path = "tests/resources/layer.rs"
+
+[[test]]
+name = "resource_lsp_dollar_r"
+path = "tests/resources/lsp_dollar_r.rs"
+
+[[test]]
+name = "resource_lsp_references_rename"
+path = "tests/resources/lsp_references_rename.rs"
+
+[[test]]
+name = "resource_lsp_sys_rawfile"
+path = "tests/resources/lsp_sys_rawfile.rs"
+
+[[test]]
+name = "resource_navigation"
+path = "tests/protocol/resource_navigation.rs"
+
+[[test]]
+name = "resource_product"
+path = "tests/resources/product.rs"
+
+[[test]]
+name = "resource_query"
+path = "tests/resources/query.rs"
+
+[[test]]
+name = "resource_rename_rules"
+path = "tests/resources/rename_rules.rs"
+
+[[test]]
+name = "resource_sys_raw"
+path = "tests/resources/sys_raw.rs"
+
+[[test]]
+name = "resource_sys_table"
+path = "tests/resources/sys_table.rs"
+
+[[test]]
+name = "resource_visibility"
+path = "tests/resources/visibility.rs"
+
+[[test]]
+name = "runtime_metrics"
+path = "tests/performance/runtime_metrics.rs"
+
+[[test]]
+name = "scheduling_acceptance"
+path = "tests/performance/scheduling_acceptance.rs"
+
+[[test]]
+name = "sdk_annotations"
+path = "tests/analysis/sdk_annotations.rs"
+
+[[test]]
+name = "applicability_consumers"
+path = "tests/analysis/applicability_consumers.rs"
+
+[[test]]
+name = "sdk_applicability"
+path = "tests/analysis/sdk_applicability.rs"
+
+[[test]]
+name = "sdk_atomic_service"
+path = "tests/analysis/sdk_atomic_service.rs"
+
+[[test]]
+name = "sdk_declarations"
+path = "tests/resolution/sdk_declarations.rs"
+
+[[test]]
+name = "sdk_hover_docs"
+path = "tests/features/sdk_hover_docs.rs"
+
+[[test]]
+name = "sdk_multi_root"
+path = "tests/resolution/sdk_multi_root.rs"
+
+[[test]]
+name = "sdk_read_budget"
+path = "tests/resolution/sdk_read_budget.rs"
+
+[[test]]
+name = "sdk_type_inference"
+path = "tests/resolution/sdk_type_inference.rs"
+
+[[test]]
+name = "sdk_type_surface"
+path = "tests/resolution/sdk_type_surface.rs"
+
+[[test]]
+name = "semantic_reuse"
+path = "tests/database/semantic_reuse.rs"
+
+[[test]]
+name = "semantic_navigation"
+path = "tests/features/semantic_navigation.rs"
+
+[[test]]
+name = "type_hierarchy"
+path = "tests/features/type_hierarchy.rs"
+
+[[test]]
+name = "semantic_tokens"
+path = "tests/features/semantic_tokens.rs"
+
+[[test]]
+name = "selection_range"
+path = "tests/features/selection_range.rs"
+
+[[test]]
+name = "semantic_tokens_perf"
+path = "tests/performance/semantic_tokens.rs"
+
+[[test]]
+name = "semantics_identity"
+path = "tests/analysis/semantics_identity.rs"
+
+[[test]]
+name = "semantics_members"
+path = "tests/analysis/semantics_members.rs"
+
+[[test]]
+name = "shared_text_generation"
+path = "tests/project/shared_text_generation.rs"
+
+[[test]]
+name = "stage_trace_contract"
+path = "tests/architecture/stage_trace_contract.rs"
+
+[[test]]
+name = "statement_syntax"
+path = "tests/syntax/statements.rs"
+
+[[test]]
+name = "stdio_config_e2e"
+path = "tests/protocol/config_e2e.rs"
+
+[[test]]
+name = "stdio_config_process"
+path = "tests/process/stdio_config_process.rs"
+
+[[test]]
+name = "structure_guard"
+path = "tests/architecture/structure_guard.rs"
+
+[[test]]
+name = "symbol_search"
+path = "tests/project/symbol_search.rs"
+
+[[test]]
+name = "this_receiver_member_chain"
+path = "tests/features/this_receiver_member_chain.rs"
+
+[[test]]
+name = "type_relation_matrix"
+path = "tests/analysis/type_relation_matrix.rs"
+
+[[test]]
+name = "type_check"
+path = "tests/analysis/type_diagnostics.rs"
+
+[[test]]
+name = "type_ide"
+path = "tests/features/type_ide.rs"
+
+[[test]]
+name = "type_only_import"
+path = "tests/resolution/type_only_import.rs"
+
+[[test]]
+name = "type_only_value_position"
+path = "tests/analysis/type_only_value_position.rs"
+
+[[test]]
+name = "type_postfix_entity"
+path = "tests/syntax/type_postfix_entity.rs"
+
+[[test]]
+name = "type_postfix_recovery"
+path = "tests/syntax/type_postfix_recovery.rs"
+
+[[test]]
+name = "type_syntax"
+path = "tests/syntax/types.rs"
+
+[[test]]
+name = "typed_ast_contract"
+path = "tests/syntax/typed_ast.rs"
+
+[[test]]
+name = "typed_expression_bridge"
+path = "tests/analysis/typed_expression_bridge.rs"
+
+[[test]]
+name = "trace_policy"
+path = "tests/protocol/trace_policy.rs"
+
+[[test]]
+name = "union_member_surface"
+path = "tests/features/union_member_surface.rs"
+
+[[test]]
+name = "unit_arkui"
+path = "tests/analysis/arkui.rs"
+
+[[test]]
+name = "unit_arkui_features"
+path = "tests/features/arkui.rs"
+
+[[test]]
+name = "unit_assignability"
+path = "tests/analysis/assignability.rs"
+
+[[test]]
+name = "unit_diagnostics"
+path = "tests/analysis/diagnostics.rs"
+
+[[test]]
+name = "unit_features"
+path = "tests/features/queries.rs"
+
+[[test]]
+name = "unit_infer"
+path = "tests/analysis/inference.rs"
+
+[[test]]
+name = "unit_project"
+path = "tests/project/project.rs"
+
+[[test]]
+name = "unit_resolution"
+path = "tests/resolution/resolution.rs"
+
+[[test]]
+name = "unit_scope"
+path = "tests/analysis/scope.rs"
+
+[[test]]
+name = "unit_syntax"
+path = "tests/syntax/parser.rs"
+
+[[test]]
+name = "unit_type_members"
+path = "tests/analysis/type_members.rs"
+
+[[test]]
+name = "unit_types"
+path = "tests/analysis/types.rs"
+
+[[test]]
+name = "unresolved_names"
+path = "tests/analysis/unresolved_names.rs"
+
+[[test]]
+name = "unused_import_diagnostic"
+path = "tests/analysis/unused_import_diagnostic.rs"
+
+[[test]]
+name = "untyped_object_literals"
+path = "tests/analysis/untyped_object_literals.rs"
+
+[[test]]
+name = "uri_identity"
+path = "tests/database/uri_identity.rs"
+
+[[test]]
+name = "variable_declaration_asi"
+path = "tests/syntax/variable_declaration_asi.rs"
+
+[[test]]
+name = "version_owner"
+path = "tests/architecture/version_owner.rs"
+
+[[test]]
+name = "window_member_completion"
+path = "tests/features/window_member_completion.rs"
+
+[[test]]
+name = "workspace_diagnostics_targets"
+path = "tests/checker/targets.rs"
+
+[[test]]
+name = "workspace_index"
+path = "tests/project/workspace_index.rs"
+
+[[test]]
+name = "workspace_symbol"
+path = "tests/features/workspace_symbol.rs"
+
+[[test]]
+name = "target_manifest"
+path = "tests/architecture/target_manifest.rs"
+
+[[example]]
+name = "scale_slo_bench"
+path = "examples/scale_slo_bench.rs"
+test = true
+
+[[test]]
+name = "project_environment"
+path = "tests/project/environment.rs"
+
+[[test]]
+name = "shared_host"
+path = "tests/shared_host.rs"

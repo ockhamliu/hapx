@@ -1,0 +1,50 @@
+{
+  "fixture": "hover-vendor-metadata",
+  "caseId": "0b47543d29d9838f",
+  "method": "textDocument/hover",
+  "file": "entry/src/main/ets/view/DemoComponent.ets",
+  "projectRoot": "/workspace/project",
+  "params": {
+    "position": {
+      "character": 1,
+      "line": 21
+    },
+    "textDocument": {
+      "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+    }
+  },
+  "encoding": "utf-16",
+  "officialEncoding": "utf-16",
+  "native": {
+    "contents": {
+      "kind": "markdown",
+      "value": "```ets\nconst SampleDecorator: ClassDecorator & ((value: SampleParams) => ClassDecorator)\n```\n\nSample decorator documentation.\n\n@since 1\n\ndeclared at line 397, character 14 in sample.d.ts"
+    },
+    "range": {
+      "end": {
+        "character": 8,
+        "line": 21
+      },
+      "start": {
+        "character": 1,
+        "line": 21
+      }
+    }
+  },
+  "official": {
+    "contents": {
+      "kind": "plaintext",
+      "value": "{\"info\":[{\"code\":{\"language\":\"ts\",\"value\":\"const SampleDecorator: ClassDecorator & ((value: SampleParams) =&gt; ClassDecorator)\"},\"data\":[{\"document\":\"Sample decorator documentation.\",\"tags\":[\"@syscap SystemCapability.Sample.Core\",\"@since 1\"]}]}]}"
+    },
+    "range": {
+      "end": {
+        "character": 8,
+        "line": 21
+      },
+      "start": {
+        "character": 1,
+        "line": 21
+      }
+    }
+  }
+}

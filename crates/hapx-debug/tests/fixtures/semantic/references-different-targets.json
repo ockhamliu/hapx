@@ -1,0 +1,103 @@
+{
+ "fixture": "references-different-targets",
+ "caseId": "5d2575daecc975fc",
+ "method": "textDocument/references",
+ "file": "entry/src/main/ets/view/DemoComponent.ets",
+ "projectRoot": "/workspace/project",
+ "params": {
+  "context": {
+   "includeDeclaration": true
+  },
+  "position": {
+   "character": 7,
+   "line": 18
+  },
+  "textDocument": {
+   "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+  }
+ },
+ "encoding": "utf-16",
+ "officialEncoding": "utf-16",
+ "native": [
+  {
+   "range": {
+    "end": {
+     "character": 0,
+     "line": 29
+    },
+    "start": {
+     "character": 0,
+     "line": 29
+    }
+   },
+   "uri": "file:///workspace/project/entry/src/main/ets/viewmodel/DemoViewModel.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 21,
+     "line": 18
+    },
+    "start": {
+     "character": 7,
+     "line": 18
+    }
+   },
+   "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 41,
+     "line": 25
+    },
+    "start": {
+     "character": 27,
+     "line": 25
+    }
+   },
+   "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+  }
+ ],
+ "official": [
+  {
+   "range": {
+    "end": {
+     "character": 21,
+     "line": 18
+    },
+    "start": {
+     "character": 7,
+     "line": 18
+    }
+   },
+   "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 41,
+     "line": 25
+    },
+    "start": {
+     "character": 27,
+     "line": 25
+    }
+   },
+   "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+  },
+  {
+   "range": {
+    "end": {
+     "character": 14,
+     "line": 29
+    },
+    "start": {
+     "character": 7,
+     "line": 29
+    }
+   },
+   "uri": "file:///workspace/project/entry/src/main/ets/viewmodel/DemoViewModel.ets"
+  }
+ ]
+}

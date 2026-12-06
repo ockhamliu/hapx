@@ -1,0 +1,4 @@
+<!DOCTYPE resources [<!ENTITY xxe SYSTEM "file:///dev/null">]>
+<resources>
+    <string name="a">&xxe;</string>
+</resources>

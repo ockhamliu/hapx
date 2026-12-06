@@ -1,0 +1,1694 @@
+{
+ "schemaVersion": 1,
+ "caseKind": "type-checker",
+ "scope": "semantic",
+ "kind": "vanilla-typescript",
+ "generatedBy": "crates/arkts/lsp/tests/reference/types/callable_oracle.js",
+ "reference": {
+  "compilerVersion": "4.9.5",
+  "compilerSha256": "2e78d8d8d3b631646830e478dbee1ca109474840fe5ed7ca6c5b418f2e20b1a2",
+  "npmPackage": "typescript@4.9.5",
+  "node": {
+   "version": "v24.22.0",
+   "platform": "darwin",
+   "arch": "arm64"
+  }
+ },
+ "compilerOptions": {
+  "target": "ES2020",
+  "module": "ES2020",
+  "strict": true,
+  "noEmit": true,
+  "skipLibCheck": true,
+  "lib": [
+   "lib.es2020.d.ts"
+  ]
+ },
+ "command": "node crates/arkts/lsp/tests/reference/types/callable_oracle.js --typescript <typescript@4.9.5>/lib/typescript.js --out crates/arkts/lsp/tests/reference/types/callable_baseline.json",
+ "results": [
+  {
+   "id": "call-number",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 13,
+     "end": 14,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type 'Number' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "call-string",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 15,
+     "end": 16,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type 'String' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "call-boolean",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 16,
+     "end": 17,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type 'Boolean' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "call-bigint",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 14,
+     "end": 15,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type 'BigInt' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "call-void",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 23,
+     "end": 24,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type 'void' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "call-never",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 25,
+     "end": 27,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 2,
+     "message": "This expression is not callable.\n  Type 'never' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "call-object-keyword",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 25,
+     "end": 26,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type '{}' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "call-object-literal",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 20,
+     "end": 21,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type '{ a: number; }' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "call-object-type-literal",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 32,
+     "end": 33,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type '{ a: number; }' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "call-array",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 17,
+     "end": 20,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 3,
+     "message": "This expression is not callable.\n  Type 'number[]' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "call-tuple",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 27,
+     "end": 28,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type '[number]' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "call-parenthesised",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 13,
+     "end": 16,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 3,
+     "message": "This expression is not callable.\n  Type 'Number' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "call-string-literal",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 20,
+     "end": 21,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type 'String' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "new-number",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2351,
+     "start": 17,
+     "end": 18,
+     "startLine": 1,
+     "startCharacter": 4,
+     "endLine": 1,
+     "endCharacter": 5,
+     "message": "This expression is not constructable.\n  Type 'Number' has no construct signatures."
+    }
+   ]
+  },
+  {
+   "id": "new-object-literal",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2351,
+     "start": 24,
+     "end": 25,
+     "startLine": 1,
+     "startCharacter": 4,
+     "endLine": 1,
+     "endCharacter": 5,
+     "message": "This expression is not constructable.\n  Type '{ a: number; }' has no construct signatures."
+    }
+   ]
+  },
+  {
+   "id": "new-array",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2351,
+     "start": 31,
+     "end": 32,
+     "startLine": 1,
+     "startCharacter": 4,
+     "endLine": 1,
+     "endCharacter": 5,
+     "message": "This expression is not constructable.\n  Type 'number[]' has no construct signatures."
+    }
+   ]
+  },
+  {
+   "id": "new-tuple",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2351,
+     "start": 31,
+     "end": 32,
+     "startLine": 1,
+     "startCharacter": 4,
+     "endLine": 1,
+     "endCharacter": 5,
+     "message": "This expression is not constructable.\n  Type '[number]' has no construct signatures."
+    }
+   ]
+  },
+  {
+   "id": "new-void",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2351,
+     "start": 27,
+     "end": 28,
+     "startLine": 1,
+     "startCharacter": 4,
+     "endLine": 1,
+     "endCharacter": 5,
+     "message": "This expression is not constructable.\n  Type 'void' has no construct signatures."
+    }
+   ]
+  },
+  {
+   "id": "new-never",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2351,
+     "start": 29,
+     "end": 31,
+     "startLine": 1,
+     "startCharacter": 4,
+     "endLine": 1,
+     "endCharacter": 6,
+     "message": "This expression is not constructable.\n  Type 'never' has no construct signatures."
+    }
+   ]
+  },
+  {
+   "id": "new-object-keyword",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2351,
+     "start": 29,
+     "end": 30,
+     "startLine": 1,
+     "startCharacter": 4,
+     "endLine": 1,
+     "endCharacter": 5,
+     "message": "This expression is not constructable.\n  Type '{}' has no construct signatures."
+    }
+   ]
+  },
+  {
+   "id": "new-parenthesised",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2351,
+     "start": 17,
+     "end": 20,
+     "startLine": 1,
+     "startCharacter": 4,
+     "endLine": 1,
+     "endCharacter": 7,
+     "message": "This expression is not constructable.\n  Type 'Number' has no construct signatures."
+    }
+   ]
+  },
+  {
+   "id": "ok-function",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "ok-function-type",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "ok-arrow",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "ok-method",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "ok-class-method",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "ok-new-class",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "ok-overload",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "ok-type-call-signature",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "ok-type-construct-signature",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "ok-type-index-signature",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 42,
+     "end": 43,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type '{ [k: string]: number; }' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "arg-2345",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2345,
+     "start": 33,
+     "end": 36,
+     "startLine": 1,
+     "startCharacter": 2,
+     "endLine": 1,
+     "endCharacter": 5,
+     "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+    }
+   ]
+  },
+  {
+   "id": "too-many-2554",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2554,
+     "start": 36,
+     "end": 37,
+     "startLine": 1,
+     "startCharacter": 5,
+     "endLine": 1,
+     "endCharacter": 6,
+     "message": "Expected 1 arguments, but got 2."
+    }
+   ]
+  },
+  {
+   "id": "too-few-2554",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2554,
+     "start": 42,
+     "end": 46,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 4,
+     "message": "Expected 2 arguments, but got 1."
+    }
+   ]
+  },
+  {
+   "id": "rest-2555",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2555,
+     "start": 48,
+     "end": 51,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 3,
+     "message": "Expected at least 1 arguments, but got 0."
+    }
+   ]
+  },
+  {
+   "id": "type-args-2558",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2558,
+     "start": 41,
+     "end": 55,
+     "startLine": 1,
+     "startCharacter": 3,
+     "endLine": 1,
+     "endCharacter": 17,
+     "message": "Expected 1 type arguments, but got 2."
+    }
+   ]
+  },
+  {
+   "id": "overload-no-match-2769",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2769,
+     "start": 100,
+     "end": 104,
+     "startLine": 3,
+     "startCharacter": 2,
+     "endLine": 3,
+     "endCharacter": 6,
+     "message": "No overload matches this call.\n  Overload 1 of 2, '(x: number): void', gave the following error.\n    Argument of type 'boolean' is not assignable to parameter of type 'number'.\n  Overload 2 of 2, '(x: string): void', gave the following error.\n    Argument of type 'boolean' is not assignable to parameter of type 'string'."
+    }
+   ]
+  },
+  {
+   "id": "ctor-arg-2345",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2345,
+     "start": 44,
+     "end": 47,
+     "startLine": 1,
+     "startCharacter": 6,
+     "endLine": 1,
+     "endCharacter": 9,
+     "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+    }
+   ]
+  },
+  {
+   "id": "ctor-too-few-2554",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2554,
+     "start": 38,
+     "end": 45,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 7,
+     "message": "Expected 1 arguments, but got 0."
+    }
+   ]
+  },
+  {
+   "id": "ctor-too-many-2554",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2554,
+     "start": 17,
+     "end": 18,
+     "startLine": 1,
+     "startCharacter": 6,
+     "endLine": 1,
+     "endCharacter": 7,
+     "message": "Expected 0 arguments, but got 1."
+    }
+   ]
+  },
+  {
+   "id": "ctor-ok-optional",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "ctor-ok-overload",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "ctor-overload-2769",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2769,
+     "start": 101,
+     "end": 105,
+     "startLine": 1,
+     "startCharacter": 6,
+     "endLine": 1,
+     "endCharacter": 10,
+     "message": "No overload matches this call.\n  Overload 1 of 2, '(x: number): A', gave the following error.\n    Argument of type 'boolean' is not assignable to parameter of type 'number'.\n  Overload 2 of 2, '(x: string): A', gave the following error.\n    Argument of type 'boolean' is not assignable to parameter of type 'string'."
+    }
+   ]
+  },
+  {
+   "id": "ctor-defaulted-ok",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "ctor-defaulted-too-few",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2554,
+     "start": 45,
+     "end": 52,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 7,
+     "message": "Expected 1-2 arguments, but got 0."
+    }
+   ]
+  },
+  {
+   "id": "ctor-rest-2555",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2555,
+     "start": 55,
+     "end": 62,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 7,
+     "message": "Expected at least 1 arguments, but got 0."
+    }
+   ]
+  },
+  {
+   "id": "ctor-type-args-2558",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2558,
+     "start": 44,
+     "end": 50,
+     "startLine": 1,
+     "startCharacter": 6,
+     "endLine": 1,
+     "endCharacter": 12,
+     "message": "Expected 0 type arguments, but got 1."
+    }
+   ]
+  },
+  {
+   "id": "ctor-single-sig-arg",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2345,
+     "start": 68,
+     "end": 71,
+     "startLine": 1,
+     "startCharacter": 6,
+     "endLine": 1,
+     "endCharacter": 9,
+     "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+    }
+   ]
+  },
+  {
+   "id": "ctor-sig-narrower-impl",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2345,
+     "start": 77,
+     "end": 80,
+     "startLine": 1,
+     "startCharacter": 6,
+     "endLine": 1,
+     "endCharacter": 9,
+     "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+    }
+   ]
+  },
+  {
+   "id": "ctor-sig-two-params-impl-one",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2554,
+     "start": 73,
+     "end": 81,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 8,
+     "message": "Expected 2 arguments, but got 1."
+    }
+   ]
+  },
+  {
+   "id": "ctor-inherited-ok",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "ctor-inherited-mismatch",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2345,
+     "start": 83,
+     "end": 86,
+     "startLine": 2,
+     "startCharacter": 12,
+     "endLine": 2,
+     "endCharacter": 15,
+     "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+    }
+   ]
+  },
+  {
+   "id": "ctor-inherited-chain",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2345,
+     "start": 102,
+     "end": 105,
+     "startLine": 3,
+     "startCharacter": 9,
+     "endLine": 3,
+     "endCharacter": 12,
+     "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+    }
+   ]
+  },
+  {
+   "id": "ctor-qualified-base",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "ctor-qualified-base-mismatch",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2345,
+     "start": 137,
+     "end": 140,
+     "startLine": 3,
+     "startCharacter": 6,
+     "endLine": 3,
+     "endCharacter": 9,
+     "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+    }
+   ]
+  },
+  {
+   "id": "ctor-typeargs-generic-count",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2558,
+     "start": 46,
+     "end": 60,
+     "startLine": 1,
+     "startCharacter": 8,
+     "endLine": 1,
+     "endCharacter": 22,
+     "message": "Expected 1 type arguments, but got 2."
+    }
+   ]
+  },
+  {
+   "id": "ctor-typeargs-generic-ok",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "ctor-typeargs-generic-noctor",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "ctor-generic-infer-number",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "ctor-generic-infer-string",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "ctor-generic-explicit-mismatch",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2345,
+     "start": 54,
+     "end": 57,
+     "startLine": 1,
+     "startCharacter": 16,
+     "endLine": 1,
+     "endCharacter": 19,
+     "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+    }
+   ]
+  },
+  {
+   "id": "ctor-generic-two-params",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "ctor-generic-two-params-mismatch",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2345,
+     "start": 86,
+     "end": 87,
+     "startLine": 1,
+     "startCharacter": 38,
+     "endLine": 1,
+     "endCharacter": 39,
+     "message": "Argument of type 'number' is not assignable to parameter of type 'string'."
+    }
+   ]
+  },
+  {
+   "id": "ctor-generic-noctor-arity",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2554,
+     "start": 28,
+     "end": 29,
+     "startLine": 1,
+     "startCharacter": 14,
+     "endLine": 1,
+     "endCharacter": 15,
+     "message": "Expected 0 arguments, but got 1."
+    }
+   ]
+  },
+  {
+   "id": "ctor-generic-zero-args",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2554,
+     "start": 38,
+     "end": 47,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 9,
+     "message": "Expected 1 arguments, but got 0."
+    }
+   ]
+  },
+  {
+   "id": "ctor-generic-constraint-violated",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2344,
+     "start": 61,
+     "end": 67,
+     "startLine": 1,
+     "startCharacter": 8,
+     "endLine": 1,
+     "endCharacter": 14,
+     "message": "Type 'string' does not satisfy the constraint 'number'."
+    }
+   ]
+  },
+  {
+   "id": "ctor-generic-repeated-parameter",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2345,
+     "start": 57,
+     "end": 60,
+     "startLine": 1,
+     "startCharacter": 12,
+     "endLine": 1,
+     "endCharacter": 15,
+     "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+    }
+   ]
+  },
+  {
+   "id": "ctor-compare-argument",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "ctor-compare-excess",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2554,
+     "start": 52,
+     "end": 53,
+     "startLine": 1,
+     "startCharacter": 13,
+     "endLine": 1,
+     "endCharacter": 14,
+     "message": "Expected 1 arguments, but got 2."
+    }
+   ]
+  },
+  {
+   "id": "new-noargs-typeargs-nongeneric",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2558,
+     "start": 17,
+     "end": 23,
+     "startLine": 1,
+     "startCharacter": 6,
+     "endLine": 1,
+     "endCharacter": 12,
+     "message": "Expected 0 type arguments, but got 1."
+    }
+   ]
+  },
+  {
+   "id": "new-noargs-typeargs-generic-arities",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2554,
+     "start": 41,
+     "end": 56,
+     "startLine": 1,
+     "startCharacter": 8,
+     "endLine": 1,
+     "endCharacter": 23,
+     "message": "Expected 1 arguments, but got 0."
+    }
+   ]
+  },
+  {
+   "id": "new-noargs-generic-zero",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2554,
+     "start": 33,
+     "end": 40,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 7,
+     "message": "Expected 1 arguments, but got 0."
+    }
+   ]
+  },
+  {
+   "id": "new-nested-class-typeargs",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2558,
+     "start": 32,
+     "end": 38,
+     "startLine": 0,
+     "startCharacter": 32,
+     "endLine": 0,
+     "endCharacter": 38,
+     "message": "Expected 0 type arguments, but got 1."
+    }
+   ]
+  },
+  {
+   "id": "new-nested-class-arg",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2345,
+     "start": 59,
+     "end": 62,
+     "startLine": 0,
+     "startCharacter": 59,
+     "endLine": 0,
+     "endCharacter": 62,
+     "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+    }
+   ]
+  },
+  {
+   "id": "new-class-expression-typeargs",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2558,
+     "start": 26,
+     "end": 32,
+     "startLine": 1,
+     "startCharacter": 6,
+     "endLine": 1,
+     "endCharacter": 12,
+     "message": "Expected 0 type arguments, but got 1."
+    }
+   ]
+  },
+  {
+   "id": "new-class-expression-arg",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2345,
+     "start": 53,
+     "end": 56,
+     "startLine": 1,
+     "startCharacter": 6,
+     "endLine": 1,
+     "endCharacter": 9,
+     "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+    }
+   ]
+  },
+  {
+   "id": "new-namespace-class-typeargs",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2558,
+     "start": 44,
+     "end": 50,
+     "startLine": 1,
+     "startCharacter": 9,
+     "endLine": 1,
+     "endCharacter": 15,
+     "message": "Expected 0 type arguments, but got 1."
+    }
+   ]
+  },
+  {
+   "id": "new-namespace-class-arg",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2345,
+     "start": 71,
+     "end": 74,
+     "startLine": 1,
+     "startCharacter": 9,
+     "endLine": 1,
+     "endCharacter": 12,
+     "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+    }
+   ]
+  },
+  {
+   "id": "name-class-value-call",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2348,
+     "start": 11,
+     "end": 14,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 3,
+     "message": "Value of type 'typeof A' is not callable. Did you mean to include 'new'?"
+    }
+   ]
+  },
+  {
+   "id": "name-class-value-binding-call",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2348,
+     "start": 24,
+     "end": 27,
+     "startLine": 2,
+     "startCharacter": 0,
+     "endLine": 2,
+     "endCharacter": 3,
+     "message": "Value of type 'typeof A' is not callable. Did you mean to include 'new'?"
+    }
+   ]
+  },
+  {
+   "id": "name-class-instance-call",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 30,
+     "end": 31,
+     "startLine": 2,
+     "startCharacter": 0,
+     "endLine": 2,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type 'A' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "name-class-instance-new",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2351,
+     "start": 34,
+     "end": 35,
+     "startLine": 2,
+     "startCharacter": 4,
+     "endLine": 2,
+     "endCharacter": 5,
+     "message": "This expression is not constructable.\n  Type 'A' has no construct signatures."
+    }
+   ]
+  },
+  {
+   "id": "name-class-value-new",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "name-instance-annotation",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 31,
+     "end": 32,
+     "startLine": 2,
+     "startCharacter": 0,
+     "endLine": 2,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type 'A' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "name-parenthesised-instance-new",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2351,
+     "start": 15,
+     "end": 24,
+     "startLine": 1,
+     "startCharacter": 4,
+     "endLine": 1,
+     "endCharacter": 13,
+     "message": "This expression is not constructable.\n  Type 'A' has no construct signatures."
+    }
+   ]
+  },
+  {
+   "id": "name-optional-instance-call",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 30,
+     "end": 31,
+     "startLine": 2,
+     "startCharacter": 0,
+     "endLine": 2,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type 'A' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "name-callable-interface",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "name-constructable-interface",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "name-plain-interface-call",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 46,
+     "end": 47,
+     "startLine": 2,
+     "startCharacter": 0,
+     "endLine": 2,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type 'I' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "name-plain-interface-new",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2351,
+     "start": 50,
+     "end": 51,
+     "startLine": 2,
+     "startCharacter": 4,
+     "endLine": 2,
+     "endCharacter": 5,
+     "message": "This expression is not constructable.\n  Type 'I' has no construct signatures."
+    }
+   ]
+  },
+  {
+   "id": "name-call-interface-new",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2554,
+     "start": 54,
+     "end": 61,
+     "startLine": 2,
+     "startCharacter": 0,
+     "endLine": 2,
+     "endCharacter": 7,
+     "message": "Expected 1 arguments, but got 0."
+    },
+    {
+     "code": 7009,
+     "start": 54,
+     "end": 61,
+     "startLine": 2,
+     "startCharacter": 0,
+     "endLine": 2,
+     "endCharacter": 7,
+     "message": "'new' expression, whose target lacks a construct signature, implicitly has an 'any' type."
+    }
+   ]
+  },
+  {
+   "id": "name-parameter-instance-call",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 30,
+     "end": 31,
+     "startLine": 1,
+     "startCharacter": 19,
+     "endLine": 1,
+     "endCharacter": 20,
+     "message": "This expression is not callable.\n  Type 'A' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "name-class-value-ctor-arg",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2345,
+     "start": 57,
+     "end": 60,
+     "startLine": 2,
+     "startCharacter": 6,
+     "endLine": 2,
+     "endCharacter": 9,
+     "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+    }
+   ]
+  },
+  {
+   "id": "name-type-alias-call",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 44,
+     "end": 45,
+     "startLine": 2,
+     "startCharacter": 0,
+     "endLine": 2,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type 'C' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "index-signature-new",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2351,
+     "start": 46,
+     "end": 47,
+     "startLine": 1,
+     "startCharacter": 4,
+     "endLine": 1,
+     "endCharacter": 5,
+     "message": "This expression is not constructable.\n  Type '{ [k: string]: number; }' has no construct signatures."
+    }
+   ]
+  },
+  {
+   "id": "index-signature-number-key",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 42,
+     "end": 43,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type '{ [k: number]: string; }' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "index-signature-with-property",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 53,
+     "end": 54,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type '{ [k: string]: number; a: number; }' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "index-signature-with-call-signature",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "name-merged-interface-call",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "name-merged-interface-call-reversed",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "name-merged-interface-new",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "name-merged-interface-new-reversed",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "name-construct-only-call",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2348,
+     "start": 49,
+     "end": 52,
+     "startLine": 2,
+     "startCharacter": 0,
+     "endLine": 2,
+     "endCharacter": 3,
+     "message": "Value of type 'C' is not callable. Did you mean to include 'new'?"
+    }
+   ]
+  },
+  {
+   "id": "name-construct-only-call-args",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2348,
+     "start": 58,
+     "end": 62,
+     "startLine": 2,
+     "startCharacter": 0,
+     "endLine": 2,
+     "endCharacter": 4,
+     "message": "Value of type 'C' is not callable. Did you mean to include 'new'?"
+    }
+   ]
+  },
+  {
+   "id": "name-construct-only-new",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "index-readonly-call",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 51,
+     "end": 52,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type '{ readonly [k: string]: number; }' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "index-readonly-new",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2351,
+     "start": 55,
+     "end": 56,
+     "startLine": 1,
+     "startCharacter": 4,
+     "endLine": 1,
+     "endCharacter": 5,
+     "message": "This expression is not constructable.\n  Type '{ readonly [k: string]: number; }' has no construct signatures."
+    }
+   ]
+  },
+  {
+   "id": "index-readonly-property-name",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 39,
+     "end": 40,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type '{ readonly: number; }' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "name-generic-annotation-call",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 42,
+     "end": 43,
+     "startLine": 2,
+     "startCharacter": 0,
+     "endLine": 2,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type 'A<number>' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "name-typeof-annotation-call",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2348,
+     "start": 38,
+     "end": 41,
+     "startLine": 2,
+     "startCharacter": 0,
+     "endLine": 2,
+     "endCharacter": 3,
+     "message": "Value of type 'typeof A' is not callable. Did you mean to include 'new'?"
+    }
+   ]
+  },
+  {
+   "id": "name-method-literal-call",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 32,
+     "end": 33,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type '{ m(): void; }' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "name-method-index-literal-call",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 54,
+     "end": 55,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type '{ [k: string]: unknown; m(): void; }' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "name-readonly-property-call",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 41,
+     "end": 42,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type '{ readonly a: number; }' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "name-recovered-call-signature",
+   "status": "collected",
+   "semanticDiagnostics": []
+  },
+  {
+   "id": "name-readonly-string-property-call",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 43,
+     "end": 44,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type '{ readonly a: number; }' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "name-readonly-number-property-call",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 41,
+     "end": 42,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type '{ readonly 1: number; }' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "name-readonly-computed-property-call",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 45,
+     "end": 46,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type '{ readonly a: number; }' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "name-readonly-index-and-string-property",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 73,
+     "end": 74,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type '{ readonly [k: string]: number; readonly a: number; }' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "index-readonly-param-named-readonly",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2349,
+     "start": 58,
+     "end": 59,
+     "startLine": 1,
+     "startCharacter": 0,
+     "endLine": 1,
+     "endCharacter": 1,
+     "message": "This expression is not callable.\n  Type '{ readonly [readonly: string]: number; }' has no call signatures."
+    }
+   ]
+  },
+  {
+   "id": "method-overload-2769",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2769,
+     "start": 106,
+     "end": 110,
+     "startLine": 2,
+     "startCharacter": 4,
+     "endLine": 2,
+     "endCharacter": 8,
+     "message": "No overload matches this call.\n  Overload 1 of 2, '(x: number): void', gave the following error.\n    Argument of type 'boolean' is not assignable to parameter of type 'number'.\n  Overload 2 of 2, '(x: string): void', gave the following error.\n    Argument of type 'boolean' is not assignable to parameter of type 'string'."
+    }
+   ]
+  },
+  {
+   "id": "overload-optional-params-2769",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2769,
+     "start": 121,
+     "end": 125,
+     "startLine": 3,
+     "startCharacter": 2,
+     "endLine": 3,
+     "endCharacter": 6,
+     "message": "No overload matches this call.\n  Overload 1 of 2, '(x: number, y?: string | undefined): void', gave the following error.\n    Argument of type 'boolean' is not assignable to parameter of type 'number'.\n  Overload 2 of 2, '(x: string, y?: string | undefined): void', gave the following error.\n    Argument of type 'boolean' is not assignable to parameter of type 'string'."
+    }
+   ]
+  },
+  {
+   "id": "overload-rest-params-2769",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2769,
+     "start": 136,
+     "end": 140,
+     "startLine": 3,
+     "startCharacter": 2,
+     "endLine": 3,
+     "endCharacter": 6,
+     "message": "No overload matches this call.\n  Overload 1 of 2, '(x: number, ...xs: string[]): void', gave the following error.\n    Argument of type 'boolean' is not assignable to parameter of type 'number'.\n  Overload 2 of 2, '(x: string, ...xs: number[]): void', gave the following error.\n    Argument of type 'boolean' is not assignable to parameter of type 'string'."
+    }
+   ]
+  },
+  {
+   "id": "overload-four-signatures-2769",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2769,
+     "start": 145,
+     "end": 147,
+     "startLine": 5,
+     "startCharacter": 2,
+     "endLine": 5,
+     "endCharacter": 4,
+     "message": "No overload matches this call.\n  The last overload gave the following error.\n    Argument of type 'bigint' is not assignable to parameter of type 'boolean'."
+    }
+   ]
+  },
+  {
+   "id": "overload-arity-ineligible-2769",
+   "status": "collected",
+   "semanticDiagnostics": [
+    {
+     "code": 2345,
+     "start": 108,
+     "end": 112,
+     "startLine": 3,
+     "startCharacter": 2,
+     "endLine": 3,
+     "endCharacter": 6,
+     "message": "Argument of type 'boolean' is not assignable to parameter of type 'number'."
+    }
+   ]
+  }
+ ]
+}

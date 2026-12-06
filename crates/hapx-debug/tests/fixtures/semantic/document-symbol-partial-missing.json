@@ -1,0 +1,1364 @@
+{
+ "fixture": "document-symbol-partial-missing",
+ "caseId": "b8d088123ef85205",
+ "method": "textDocument/documentSymbol",
+ "file": "entry/src/main/ets/view/DemoComponent.ets",
+ "projectRoot": "/workspace/project",
+ "params": {
+  "textDocument": {
+   "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+  }
+ },
+ "encoding": "utf-16",
+ "officialEncoding": "utf-16",
+ "native": [
+  {
+   "detail": "import",
+   "kind": 3,
+   "name": "DemoItem",
+   "range": {
+    "end": {
+     "character": 47,
+     "line": 15
+    },
+    "start": {
+     "character": 0,
+     "line": 15
+    }
+   },
+   "selectionRange": {
+    "end": {
+     "character": 16,
+     "line": 15
+    },
+    "start": {
+     "character": 7,
+     "line": 15
+    }
+   }
+  },
+  {
+   "detail": "import",
+   "kind": 3,
+   "name": "Const",
+   "range": {
+    "end": {
+     "character": 79,
+     "line": 16
+    },
+    "start": {
+     "character": 0,
+     "line": 16
+    }
+   },
+   "selectionRange": {
+    "end": {
+     "character": 33,
+     "line": 16
+    },
+    "start": {
+     "character": 28,
+     "line": 16
+    }
+   }
+  },
+  {
+   "detail": "import",
+   "kind": 3,
+   "name": "ZoneConst",
+   "range": {
+    "end": {
+     "character": 81,
+     "line": 17
+    },
+    "start": {
+     "character": 0,
+     "line": 17
+    }
+   },
+   "selectionRange": {
+    "end": {
+     "character": 36,
+     "line": 17
+    },
+    "start": {
+     "character": 27,
+     "line": 17
+    }
+   }
+  },
+  {
+   "detail": "import",
+   "kind": 3,
+   "name": "DemoViewModel",
+   "range": {
+    "end": {
+     "character": 57,
+     "line": 18
+    },
+    "start": {
+     "character": 0,
+     "line": 18
+    }
+   },
+   "selectionRange": {
+    "end": {
+     "character": 21,
+     "line": 18
+    },
+    "start": {
+     "character": 7,
+     "line": 18
+    }
+   }
+  },
+  {
+   "detail": "import",
+   "kind": 3,
+   "name": "common",
+   "range": {
+    "end": {
+     "character": 41,
+     "line": 19
+    },
+    "start": {
+     "character": 0,
+     "line": 19
+    }
+   },
+   "selectionRange": {
+    "end": {
+     "character": 15,
+     "line": 19
+    },
+    "start": {
+     "character": 9,
+     "line": 19
+    }
+   }
+  },
+  {
+   "children": [
+    {
+     "detail": "field",
+     "kind": 8,
+     "name": "changedIndex",
+     "range": {
+      "end": {
+       "character": 31,
+       "line": 24
+      },
+      "start": {
+       "character": 2,
+       "line": 24
+      }
+     },
+     "selectionRange": {
+      "end": {
+       "character": 14,
+       "line": 24
+      },
+      "start": {
+       "character": 2,
+       "line": 24
+      }
+     }
+    },
+    {
+     "detail": "field",
+     "kind": 8,
+     "name": "items",
+     "range": {
+      "end": {
+       "character": 57,
+       "line": 25
+      },
+      "start": {
+       "character": 2,
+       "line": 25
+      }
+     },
+     "selectionRange": {
+      "end": {
+       "character": 11,
+       "line": 25
+      },
+      "start": {
+       "character": 2,
+       "line": 25
+      }
+     }
+    },
+    {
+     "detail": "field",
+     "kind": 8,
+     "name": "abilityContext",
+     "range": {
+      "end": {
+       "character": 51,
+       "line": 26
+      },
+      "start": {
+       "character": 2,
+       "line": 26
+      }
+     },
+     "selectionRange": {
+      "end": {
+       "character": 24,
+       "line": 26
+      },
+      "start": {
+       "character": 10,
+       "line": 26
+      }
+     }
+    },
+    {
+     "detail": "field",
+     "kind": 8,
+     "name": "aheadIndex",
+     "range": {
+      "end": {
+       "character": 71,
+       "line": 27
+      },
+      "start": {
+       "character": 2,
+       "line": 27
+      }
+     },
+     "selectionRange": {
+      "end": {
+       "character": 39,
+       "line": 27
+      },
+      "start": {
+       "character": 29,
+       "line": 27
+      }
+     }
+    },
+    {
+     "detail": "field",
+     "kind": 8,
+     "name": "marginBottom",
+     "range": {
+      "end": {
+       "character": 34,
+       "line": 28
+      },
+      "start": {
+       "character": 2,
+       "line": 28
+      }
+     },
+     "selectionRange": {
+      "end": {
+       "character": 21,
+       "line": 28
+      },
+      "start": {
+       "character": 9,
+       "line": 28
+      }
+     }
+    },
+    {
+     "detail": "function",
+     "kind": 12,
+     "name": "aboutToAppear",
+     "range": {
+      "end": {
+       "character": 3,
+       "line": 31
+      },
+      "start": {
+       "character": 2,
+       "line": 29
+      }
+     },
+     "selectionRange": {
+      "end": {
+       "character": 15,
+       "line": 29
+      },
+      "start": {
+       "character": 2,
+       "line": 29
+      }
+     }
+    },
+    {
+     "detail": "function",
+     "kind": 12,
+     "name": "getImgCoefficients",
+     "range": {
+      "end": {
+       "character": 3,
+       "line": 48
+      },
+      "start": {
+       "character": 2,
+       "line": 33
+      }
+     },
+     "selectionRange": {
+      "end": {
+       "character": 20,
+       "line": 33
+      },
+      "start": {
+       "character": 2,
+       "line": 33
+      }
+     }
+    },
+    {
+     "detail": "function",
+     "kind": 12,
+     "name": "getOffSetY",
+     "range": {
+      "end": {
+       "character": 3,
+       "line": 60
+      },
+      "start": {
+       "character": 2,
+       "line": 50
+      }
+     },
+     "selectionRange": {
+      "end": {
+       "character": 12,
+       "line": 50
+      },
+      "start": {
+       "character": 2,
+       "line": 50
+      }
+     }
+    },
+    {
+     "detail": "function",
+     "kind": 12,
+     "name": "startAnimation",
+     "range": {
+      "end": {
+       "character": 3,
+       "line": 71
+      },
+      "start": {
+       "character": 2,
+       "line": 62
+      }
+     },
+     "selectionRange": {
+      "end": {
+       "character": 16,
+       "line": 62
+      },
+      "start": {
+       "character": 2,
+       "line": 62
+      }
+     }
+    },
+    {
+     "detail": "function",
+     "kind": 12,
+     "name": "handlePanGesture",
+     "range": {
+      "end": {
+       "character": 3,
+       "line": 83
+      },
+      "start": {
+       "character": 2,
+       "line": 73
+      }
+     },
+     "selectionRange": {
+      "end": {
+       "character": 18,
+       "line": 73
+      },
+      "start": {
+       "character": 2,
+       "line": 73
+      }
+     }
+    },
+    {
+     "detail": "function",
+     "kind": 12,
+     "name": "jumpToFeature",
+     "range": {
+      "end": {
+       "character": 3,
+       "line": 97
+      },
+      "start": {
+       "character": 2,
+       "line": 84
+      }
+     },
+     "selectionRange": {
+      "end": {
+       "character": 23,
+       "line": 84
+      },
+      "start": {
+       "character": 10,
+       "line": 84
+      }
+     }
+    },
+    {
+     "detail": "function",
+     "kind": 12,
+     "name": "build",
+     "range": {
+      "end": {
+       "character": 3,
+       "line": 156
+      },
+      "start": {
+       "character": 2,
+       "line": 99
+      }
+     },
+     "selectionRange": {
+      "end": {
+       "character": 7,
+       "line": 99
+      },
+      "start": {
+       "character": 2,
+       "line": 99
+      }
+     }
+    }
+   ],
+   "detail": "struct",
+   "kind": 5,
+   "name": "DemoPage",
+   "range": {
+    "end": {
+     "character": 1,
+     "line": 157
+    },
+    "start": {
+     "character": 0,
+     "line": 21
+    }
+   },
+   "selectionRange": {
+    "end": {
+     "character": 19,
+     "line": 23
+    },
+    "start": {
+     "character": 14,
+     "line": 23
+    }
+   }
+  }
+ ],
+ "official": [
+  {
+   "kind": 13,
+   "location": {
+    "range": {
+     "end": {
+      "character": 15,
+      "line": 19
+     },
+     "start": {
+      "character": 9,
+      "line": 19
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "common"
+  },
+  {
+   "kind": 13,
+   "location": {
+    "range": {
+     "end": {
+      "character": 33,
+      "line": 16
+     },
+     "start": {
+      "character": 28,
+      "line": 16
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "Const"
+  },
+  {
+   "kind": 13,
+   "location": {
+    "range": {
+     "end": {
+      "character": 36,
+      "line": 17
+     },
+     "start": {
+      "character": 27,
+      "line": 17
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "ZoneConst"
+  },
+  {
+   "kind": 23,
+   "location": {
+    "range": {
+     "end": {
+      "character": 19,
+      "line": 23
+     },
+     "start": {
+      "character": 14,
+      "line": 23
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "DemoPage"
+  },
+  {
+   "containerName": "DemoPage",
+   "kind": 13,
+   "location": {
+    "range": {
+     "end": {
+      "character": 41,
+      "line": 19
+     },
+     "start": {
+      "character": 41,
+      "line": 19
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "constructor"
+  },
+  {
+   "containerName": "DemoPage",
+   "kind": 8,
+   "location": {
+    "range": {
+     "end": {
+      "character": 24,
+      "line": 26
+     },
+     "start": {
+      "character": 10,
+      "line": 26
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "abilityContext"
+  },
+  {
+   "containerName": "DemoPage",
+   "kind": 6,
+   "location": {
+    "range": {
+     "end": {
+      "character": 15,
+      "line": 29
+     },
+     "start": {
+      "character": 2,
+      "line": 29
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "aboutToAppear"
+  },
+  {
+   "containerName": "DemoPage",
+   "kind": 8,
+   "location": {
+    "range": {
+     "end": {
+      "character": 39,
+      "line": 27
+     },
+     "start": {
+      "character": 29,
+      "line": 27
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "aheadIndex"
+  },
+  {
+   "containerName": "DemoPage",
+   "kind": 6,
+   "location": {
+    "range": {
+     "end": {
+      "character": 7,
+      "line": 99
+     },
+     "start": {
+      "character": 2,
+      "line": 99
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "build"
+  },
+  {
+   "containerName": "build",
+   "kind": 8,
+   "location": {
+    "range": {
+     "end": {
+      "character": 30,
+      "line": 135
+     },
+     "start": {
+      "character": 21,
+      "line": 135
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "direction"
+  },
+  {
+   "containerName": "build",
+   "kind": 12,
+   "location": {
+    "range": {
+     "end": {
+      "character": 9,
+      "line": 125
+     },
+     "start": {
+      "character": 32,
+      "line": 102
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "ForEach() callback"
+  },
+  {
+   "containerName": "ForEach() callback",
+   "kind": 8,
+   "location": {
+    "range": {
+     "end": {
+      "character": 30,
+      "line": 107
+     },
+     "start": {
+      "character": 24,
+      "line": 107
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "bottom"
+  },
+  {
+   "containerName": "ForEach() callback",
+   "kind": 8,
+   "location": {
+    "range": {
+     "end": {
+      "character": 21,
+      "line": 110
+     },
+     "start": {
+      "character": 16,
+      "line": 110
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "color"
+  },
+  {
+   "containerName": "ForEach() callback",
+   "kind": 8,
+   "location": {
+    "range": {
+     "end": {
+      "character": 23,
+      "line": 111
+     },
+     "start": {
+      "character": 16,
+      "line": 111
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "offsetY"
+  },
+  {
+   "containerName": "ForEach() callback",
+   "kind": 8,
+   "location": {
+    "range": {
+     "end": {
+      "character": 22,
+      "line": 109
+     },
+     "start": {
+      "character": 16,
+      "line": 109
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "radius"
+  },
+  {
+   "containerName": "ForEach() callback",
+   "kind": 8,
+   "location": {
+    "range": {
+     "end": {
+      "character": 21,
+      "line": 121
+     },
+     "start": {
+      "character": 20,
+      "line": 121
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "x"
+  },
+  {
+   "containerName": "ForEach() callback",
+   "kind": 8,
+   "location": {
+    "range": {
+     "end": {
+      "character": 27,
+      "line": 121
+     },
+     "start": {
+      "character": 26,
+      "line": 121
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "y"
+  },
+  {
+   "containerName": "build",
+   "kind": 12,
+   "location": {
+    "range": {
+     "end": {
+      "character": 52,
+      "line": 125
+     },
+     "start": {
+      "character": 11,
+      "line": 125
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "ForEach() callback"
+  },
+  {
+   "containerName": "build",
+   "kind": 12,
+   "location": {
+    "range": {
+     "end": {
+      "character": 11,
+      "line": 149
+     },
+     "start": {
+      "character": 23,
+      "line": 143
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "onActionEnd() callback"
+  },
+  {
+   "containerName": "onActionEnd() callback",
+   "kind": 12,
+   "location": {
+    "range": {
+     "end": {
+      "character": 13,
+      "line": 148
+     },
+     "start": {
+      "character": 15,
+      "line": 146
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "animateTo() callback"
+  },
+  {
+   "containerName": "onActionEnd() callback",
+   "kind": 8,
+   "location": {
+    "range": {
+     "end": {
+      "character": 22,
+      "line": 145
+     },
+     "start": {
+      "character": 14,
+      "line": 145
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "duration"
+  },
+  {
+   "containerName": "build",
+   "kind": 12,
+   "location": {
+    "range": {
+     "end": {
+      "character": 11,
+      "line": 139
+     },
+     "start": {
+      "character": 25,
+      "line": 136
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "onActionStart() callback"
+  },
+  {
+   "containerName": "build",
+   "kind": 12,
+   "location": {
+    "range": {
+     "end": {
+      "character": 11,
+      "line": 142
+     },
+     "start": {
+      "character": 26,
+      "line": 140
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "onActionUpdate() callback"
+  },
+  {
+   "containerName": "build",
+   "kind": 12,
+   "location": {
+    "range": {
+     "end": {
+      "character": 7,
+      "line": 133
+     },
+     "start": {
+      "character": 15,
+      "line": 131
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "onClick() callback"
+  },
+  {
+   "containerName": "build",
+   "kind": 8,
+   "location": {
+    "range": {
+     "end": {
+      "character": 19,
+      "line": 129
+     },
+     "start": {
+      "character": 16,
+      "line": 129
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "top"
+  },
+  {
+   "containerName": "DemoPage",
+   "kind": 8,
+   "location": {
+    "range": {
+     "end": {
+      "character": 14,
+      "line": 24
+     },
+     "start": {
+      "character": 2,
+      "line": 24
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "changedIndex"
+  },
+  {
+   "containerName": "DemoPage",
+   "kind": 6,
+   "location": {
+    "range": {
+     "end": {
+      "character": 20,
+      "line": 33
+     },
+     "start": {
+      "character": 2,
+      "line": 33
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "getImgCoefficients"
+  },
+  {
+   "containerName": "getImgCoefficients",
+   "kind": 13,
+   "location": {
+    "range": {
+     "end": {
+      "character": 19,
+      "line": 34
+     },
+     "start": {
+      "character": 8,
+      "line": 34
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "coefficient"
+  },
+  {
+   "containerName": "getImgCoefficients",
+   "kind": 13,
+   "location": {
+    "range": {
+     "end": {
+      "character": 18,
+      "line": 39
+     },
+     "start": {
+      "character": 8,
+      "line": 39
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "dataLength"
+  },
+  {
+   "containerName": "getImgCoefficients",
+   "kind": 13,
+   "location": {
+    "range": {
+     "end": {
+      "character": 23,
+      "line": 35
+     },
+     "start": {
+      "character": 8,
+      "line": 35
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "tempCoefficient"
+  },
+  {
+   "containerName": "getImgCoefficients",
+   "kind": 13,
+   "location": {
+    "range": {
+     "end": {
+      "character": 18,
+      "line": 40
+     },
+     "start": {
+      "character": 8,
+      "line": 40
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "tempOffset"
+  },
+  {
+   "containerName": "DemoPage",
+   "kind": 6,
+   "location": {
+    "range": {
+     "end": {
+      "character": 12,
+      "line": 50
+     },
+     "start": {
+      "character": 2,
+      "line": 50
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "getOffSetY"
+  },
+  {
+   "containerName": "getOffSetY",
+   "kind": 13,
+   "location": {
+    "range": {
+     "end": {
+      "character": 19,
+      "line": 51
+     },
+     "start": {
+      "character": 8,
+      "line": 51
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "offsetIndex"
+  },
+  {
+   "containerName": "getOffSetY",
+   "kind": 13,
+   "location": {
+    "range": {
+     "end": {
+      "character": 15,
+      "line": 53
+     },
+     "start": {
+      "character": 8,
+      "line": 53
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "offsetY"
+  },
+  {
+   "containerName": "getOffSetY",
+   "kind": 13,
+   "location": {
+    "range": {
+     "end": {
+      "character": 18,
+      "line": 52
+     },
+     "start": {
+      "character": 8,
+      "line": 52
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "tempOffset"
+  },
+  {
+   "containerName": "DemoPage",
+   "kind": 6,
+   "location": {
+    "range": {
+     "end": {
+      "character": 18,
+      "line": 73
+     },
+     "start": {
+      "character": 2,
+      "line": 73
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "handlePanGesture"
+  },
+  {
+   "containerName": "DemoPage",
+   "kind": 6,
+   "location": {
+    "range": {
+     "end": {
+      "character": 23,
+      "line": 84
+     },
+     "start": {
+      "character": 10,
+      "line": 84
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "jumpToFeature"
+  },
+  {
+   "containerName": "jumpToFeature",
+   "kind": 8,
+   "location": {
+    "range": {
+     "end": {
+      "character": 17,
+      "line": 91
+     },
+     "start": {
+      "character": 6,
+      "line": 91
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "abilityName"
+  },
+  {
+   "containerName": "jumpToFeature",
+   "kind": 8,
+   "location": {
+    "range": {
+     "end": {
+      "character": 16,
+      "line": 90
+     },
+     "start": {
+      "character": 6,
+      "line": 90
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "bundleName"
+  },
+  {
+   "containerName": "jumpToFeature",
+   "kind": 12,
+   "location": {
+    "range": {
+     "end": {
+      "character": 5,
+      "line": 96
+     },
+     "start": {
+      "character": 13,
+      "line": 94
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "catch() callback"
+  },
+  {
+   "containerName": "jumpToFeature",
+   "kind": 12,
+   "location": {
+    "range": {
+     "end": {
+      "character": 5,
+      "line": 94
+     },
+     "start": {
+      "character": 12,
+      "line": 92
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "then() callback"
+  },
+  {
+   "containerName": "DemoPage",
+   "kind": 8,
+   "location": {
+    "range": {
+     "end": {
+      "character": 21,
+      "line": 28
+     },
+     "start": {
+      "character": 9,
+      "line": 28
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "marginBottom"
+  },
+  {
+   "containerName": "DemoPage",
+   "kind": 6,
+   "location": {
+    "range": {
+     "end": {
+      "character": 16,
+      "line": 62
+     },
+     "start": {
+      "character": 2,
+      "line": 62
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "startAnimation"
+  },
+  {
+   "containerName": "startAnimation",
+   "kind": 12,
+   "location": {
+    "range": {
+     "end": {
+      "character": 5,
+      "line": 70
+     },
+     "start": {
+      "character": 7,
+      "line": 65
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "animateTo() callback"
+  },
+  {
+   "containerName": "animateTo() callback",
+   "kind": 13,
+   "location": {
+    "range": {
+     "end": {
+      "character": 20,
+      "line": 66
+     },
+     "start": {
+      "character": 10,
+      "line": 66
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "dataLength"
+  },
+  {
+   "containerName": "animateTo() callback",
+   "kind": 13,
+   "location": {
+    "range": {
+     "end": {
+      "character": 19,
+      "line": 67
+     },
+     "start": {
+      "character": 10,
+      "line": 67
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "tempIndex"
+  },
+  {
+   "containerName": "startAnimation",
+   "kind": 8,
+   "location": {
+    "range": {
+     "end": {
+      "character": 14,
+      "line": 64
+     },
+     "start": {
+      "character": 6,
+      "line": 64
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "duration"
+  },
+  {
+   "containerName": "DemoPage",
+   "kind": 8,
+   "location": {
+    "range": {
+     "end": {
+      "character": 11,
+      "line": 25
+     },
+     "start": {
+      "character": 2,
+      "line": 25
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "items"
+  },
+  {
+   "kind": 13,
+   "location": {
+    "range": {
+     "end": {
+      "character": 16,
+      "line": 15
+     },
+     "start": {
+      "character": 7,
+      "line": 15
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "DemoItem"
+  },
+  {
+   "kind": 13,
+   "location": {
+    "range": {
+     "end": {
+      "character": 21,
+      "line": 18
+     },
+     "start": {
+      "character": 7,
+      "line": 18
+     }
+    },
+    "uri": "/workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+   },
+   "name": "DemoViewModel"
+  }
+ ]
+}

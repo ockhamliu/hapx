@@ -1,0 +1,36 @@
+{
+  "fixture": "completion-missing-official",
+  "caseId": "e04835bc9ae62ee7",
+  "method": "textDocument/completion",
+  "file": "entry/src/main/ets/view/DemoComponent.ets",
+  "projectRoot": "/workspace/project",
+  "params": {
+    "context": {
+      "triggerKind": 1
+    },
+    "position": {
+      "character": 7,
+      "line": 18
+    },
+    "textDocument": {
+      "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+    }
+  },
+  "encoding": "utf-16",
+  "officialEncoding": "utf-16",
+  "native": {
+    "isIncomplete": false,
+    "items": [
+      {
+        "detail": "import",
+        "kind": 9,
+        "label": "DemoViewModel"
+      }
+    ]
+  },
+  "official": {
+    "isIncomplete": false,
+    "items": []
+  },
+  "documentFile": "documents/sample-component.ets"
+}

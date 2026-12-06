@@ -1,0 +1,11 @@
+# API Reference
+
+update_time: 2026-08-25T18:02:19.637644503Z
+
+# Docs
+
+- [Distribution-Sample Connect Setup-Manage Account](https://docs.example.test/distribution/sample-connect/manage-account.md):Manage account
+- [Guide-Catalog-Configuration-Config File](https://docs.example.test/guide/catalog/config-file.md):Config file
+- [Guide-Catalog-Configuration-Config File](https://docs.example.test/guide/catalog/config-file.md):Config file
+- [Guide-Catalog-Resources-Directory](https://docs.example.test/guide/catalog/resources-directory.md):
+- [Guide-Integrations-Sample Kit-Sample Connect-Setup](https://docs.example.test/guide/integrations/sample-kit/setup.md):Setup steps

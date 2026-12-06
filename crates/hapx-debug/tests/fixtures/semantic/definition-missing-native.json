@@ -1,0 +1,34 @@
+{
+ "fixture": "definition-missing-native",
+ "caseId": "8ff729145c7aa755",
+ "method": "textDocument/definition",
+ "file": "entry/src/main/ets/view/DemoComponent.ets",
+ "projectRoot": "/workspace/project",
+ "params": {
+  "position": {
+   "character": 26,
+   "line": 30
+  },
+  "textDocument": {
+   "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+  }
+ },
+ "encoding": "utf-16",
+ "officialEncoding": "utf-16",
+ "native": null,
+ "official": [
+  {
+   "range": {
+    "end": {
+     "character": 19,
+     "line": 23
+    },
+    "start": {
+     "character": 14,
+     "line": 23
+    }
+   },
+   "uri": "file:///workspace/project/entry/src/main/ets/view/DemoComponent.ets"
+  }
+ ]
+}

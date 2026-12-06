@@ -1,0 +1,5 @@
+{
+  "greeting": "你好",
+  "emoji": "😀",
+  "escaped": "a\nb\t\"c\""
+}

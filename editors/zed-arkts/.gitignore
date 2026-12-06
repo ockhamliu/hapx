@@ -1,0 +1,7 @@
+# Zed builds the extension in-tree: `cargo build --target wasm32-wasip2
+# --target-dir <extension dir>/target`, then writes `extension.wasm` next to
+# this file, and clones the pinned grammar into `grammars/<name>/` with the
+# compiled `grammars/<name>.wasm` beside it. None of that is source.
+/target/
+/extension.wasm
+/grammars/

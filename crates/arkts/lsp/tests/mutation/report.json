@@ -1,0 +1,299 @@
+{
+  "baseline": "f647efff332cca236848f4d4a55672c8da278c0d",
+  "head": "f647efff332cca236848f4d4a55672c8da278c0d",
+  "started_at": "unix:1793120285",
+  "denominator": 14,
+  "killed": 13,
+  "survived": 0,
+  "compile_failed": 0,
+  "timed_out": 0,
+  "not_run": 0,
+  "equivalent": 1,
+  "mutations": [
+    {
+      "id": "A1-scope-chain-order",
+      "domain": "symbol-identity",
+      "rule": "inner scopes shadow outer ones: the chain is innermost-first",
+      "file": "crates/arkts/lsp/src/analysis/scope.rs",
+      "patch": "- chain.push(scope);\n+ chain.insert(0, scope);",
+      "command": "cargo test -p arkts-lsp --test nested_scope_navigation",
+      "exit_code": 101,
+      "duration_ms": 6628,
+      "classification": "killed",
+      "hit_tests": [
+        "a_local_shadowing_a_top_level_export_does_not_merge",
+        "block_scopes_shadow_and_sibling_branches_stay_separate",
+        "class_names_stay_in_the_value_namespace_next_to_a_type_parameter",
+        "nested_closures_shadow_and_never_merge",
+        "parameter_defaults_do_not_see_body_declarations",
+        "parameter_defaults_see_the_parameters_of_their_own_signature",
+        "return_type_annotations_resolve_the_signature_not_the_body",
+        "unclosed_signature_bodies_keep_the_signature_split",
+        "var_hoisting_stops_at_the_nearest_function"
+      ],
+      "note": null,
+      "assertion": null
+    },
+    {
+      "id": "A2-parameter-precedence",
+      "domain": "symbol-identity",
+      "rule": "a parameter owns its name inside its scope before a function declaration",
+      "file": "crates/arkts/lsp/src/features/navigation/declaration_lookup.rs",
+      "patch": "- .find(|symbol| symbol.kind == SymbolKind::Parameter)\n+ .find(|symbol| symbol.kind == SymbolKind::Import)",
+      "command": "cargo test -p arkts-lsp --test nested_scope_navigation",
+      "exit_code": 101,
+      "duration_ms": 7040,
+      "classification": "killed",
+      "hit_tests": [
+        "function_precedence_is_order_independent_and_scope_local"
+      ],
+      "note": null,
+      "assertion": null
+    },
+    {
+      "id": "A3-local-alias-over-collect",
+      "domain": "symbol-identity",
+      "rule": "a local alias rename keeps only its own clause token and local uses",
+      "file": "crates/arkts/lsp/src/features/navigation/scan.rs",
+      "patch": "- || occurrence.range == alias_range\n+ || true",
+      "command": "cargo test -p arkts-lsp --test crossfile_navigation",
+      "exit_code": 101,
+      "duration_ms": 12212,
+      "classification": "killed",
+      "hit_tests": [
+        "same_name_alias_renames_locally_from_the_alias_token_and_its_uses",
+        "unresolved_same_name_alias_degrades_to_the_local_alias_rename"
+      ],
+      "note": null,
+      "assertion": null
+    },
+    {
+      "id": "A4-member-side-merge",
+      "domain": "symbol-identity",
+      "rule": "a static and an instance member of one name are separate declaration tokens",
+      "file": "crates/arkts/lsp/src/features/navigation/scan.rs",
+      "patch": "- let member_side = member.and_then(|(member, _)| self.member_side_of(&declaring, member));\n+ let member_side = None;",
+      "command": "cargo test -p arkts-lsp --test occurrence_scope",
+      "exit_code": 0,
+      "duration_ms": 9553,
+      "classification": "equivalent",
+      "hit_tests": [],
+      "note": "the side filter only removes declaration-group duplicates that the token scan re-finds as uses; no targeted test's answer changed (observably equivalent for the tested shapes)",
+      "assertion": null
+    },
+    {
+      "id": "B1-relation-direction",
+      "domain": "type-relation",
+      "rule": "is_assignable(source, target) asks source -> target, never the reverse",
+      "file": "crates/arkts/lsp/src/analysis/ty/assignability.rs",
+      "patch": "- Checker::new(types).assignable(source, target, 0)\n+ Checker::new(types).assignable(target, source, 0)",
+      "command": "cargo test -p arkts-lsp --test type_check",
+      "exit_code": 101,
+      "duration_ms": 9291,
+      "classification": "killed",
+      "hit_tests": [
+        "a_class_member_body_is_checked_like_a_function_body",
+        "a_local_callee_never_borrows_the_module_declarations_type_parameters",
+        "a_member_assignment_reports_2322_at_the_target",
+        "a_nested_calls_report_does_not_suppress_the_outer_relation",
+        "allowlist_matches_reference_diagnostics_byte_for_byte",
+        "an_invalid_assignment_target_reports_2364_at_the_target",
+        "array_and_tuple_literal_elements_report_at_the_element",
+        "call_arity_reports_2554_for_excess_and_missing_arguments",
+        "compound_type_arguments_are_instantiated",
+        "default_type_parameters_bound_the_type_argument_count",
+        "explicit_type_arguments_instantiate_the_callee_signature",
+        "function_type_messages_that_would_differ_stay_silent",
+        "inference_gives_up_rather_than_guessing",
+        "inferred_type_arguments_instantiate_the_callee_signature",
+        "local_callables_get_the_same_arity_and_argument_rules",
+        "module_level_calls_the_stage_cannot_type_stay_silent",
+        "module_level_statements_are_checked_like_a_function_body",
+        "nested_and_wide_inputs_stay_bounded",
+        "optional_and_rest_parameters_are_checked_from_the_declared_shape",
+        "overloaded_callee_keeps_type_argument_reports",
+        "positioned_elements_suppress_the_whole_literal_fallback",
+        "positive_arkts_corpus_has_no_type_diagnostics",
+        "reference_positive_checker_cases_have_no_type_diagnostics",
+        "rest_markers_in_function_type_annotations_are_modelled",
+        "return_statements_report_the_innermost_failure_only",
+        "the_type_relation_source_known_divergences",
+        "the_type_relation_source_rows",
+        "type_argument_counts_and_constraints_follow_the_declaration",
+        "type_argument_reports_need_a_reachable_declaration",
+        "type_arguments_instantiate_optional_default_and_rest_parameters",
+        "type_arguments_reach_local_callables_function_values_and_members",
+        "type_literal_method_arity_is_not_off_by_one",
+        "valid_and_unproven_assignment_targets_do_not_report_2364",
+        "well_typed_assignments_stay_silent",
+        "well_typed_code_stays_silent"
+      ],
+      "note": null,
+      "assertion": null
+    },
+    {
+      "id": "B2-void-return-exception",
+      "domain": "type-relation",
+      "rule": "only a void-returning target skips the return comparison",
+      "file": "crates/arkts/lsp/src/analysis/ty/assignability.rs",
+      "patch": "- if !self\n            .types\n            .with_data(target.ret, |ret| matches!(ret, TyData::Void))\n+ if self\n            .types\n            .with_data(target.ret, |ret| matches!(ret, TyData::Void))",
+      "command": "cargo test -p arkts-lsp --test type_relation_matrix",
+      "exit_code": 101,
+      "duration_ms": 8115,
+      "classification": "killed",
+      "hit_tests": [
+        "the_type_relation_matrix_holds"
+      ],
+      "note": null,
+      "assertion": null
+    },
+    {
+      "id": "B3-union-target-quantifier",
+      "domain": "type-relation",
+      "rule": "a union target accepts a source that matches one member",
+      "file": "crates/arkts/lsp/src/analysis/ty/assignability.rs",
+      "patch": "- if let TyData::Union(members) = target_data {\n                return any_of(\n+ if let TyData::Union(members) = target_data {\n                return all_of(",
+      "command": "cargo test -p arkts-lsp --test type_check",
+      "exit_code": 101,
+      "duration_ms": 8066,
+      "classification": "killed",
+      "hit_tests": [
+        "allowlist_matches_reference_diagnostics_byte_for_byte",
+        "module_level_statements_are_checked_like_a_function_body",
+        "optional_and_rest_parameters_are_checked_from_the_declared_shape",
+        "reference_positive_checker_cases_have_no_type_diagnostics",
+        "the_type_relation_source_rows",
+        "well_typed_assignments_stay_silent",
+        "well_typed_code_stays_silent"
+      ],
+      "note": null,
+      "assertion": null
+    },
+    {
+      "id": "B4-optional-property-direction",
+      "domain": "type-relation",
+      "rule": "an optional source property does not satisfy a required target property",
+      "file": "crates/arkts/lsp/src/analysis/ty/assignability.rs",
+      "patch": "- if source_property.optional && !target_property.optional {\n+ if !source_property.optional && target_property.optional {",
+      "command": "cargo test -p arkts-lsp --test type_relation_matrix",
+      "exit_code": 101,
+      "duration_ms": 8942,
+      "classification": "killed",
+      "hit_tests": [
+        "the_type_relation_matrix_holds"
+      ],
+      "note": null,
+      "assertion": null
+    },
+    {
+      "id": "B5-depth-budget-off-by-one",
+      "domain": "type-relation",
+      "rule": "the depth budget degrades at 65 nested terms, 64 still decides",
+      "file": "crates/arkts/lsp/src/analysis/ty/assignability.rs",
+      "patch": "- if depth > MAX_ASSIGNABILITY_DEPTH || !self.charge()\n+ if depth >= MAX_ASSIGNABILITY_DEPTH || !self.charge()",
+      "command": "cargo test -p arkts-lsp --test type_relation_matrix",
+      "exit_code": 101,
+      "duration_ms": 10399,
+      "classification": "killed",
+      "hit_tests": [
+        "the_type_relation_matrix_holds"
+      ],
+      "note": null,
+      "assertion": null
+    },
+    {
+      "id": "C1-dependency-not-recorded",
+      "domain": "incremental-input",
+      "rule": "an entry point records every input path it read",
+      "file": "crates/arkts/lsp/src/analysis/dependencies.rs",
+      "patch": "- self.events.fetch_add(1, Ordering::AcqRel);\n        self.read_paths\n            .lock()\n            .unwrap_or_else(std::sync::PoisonError::into_inner)\n            .insert(path_key(path));\n+ let _ = path;",
+      "command": "cargo test -p arkts-lsp --test query_dependencies",
+      "exit_code": 101,
+      "duration_ms": 10158,
+      "classification": "killed",
+      "hit_tests": [
+        "a_cancelled_sweep_stops_at_the_next_file_boundary",
+        "a_cyclic_import_closure_is_still_a_precise_read_set",
+        "a_failed_load_publishes_nothing_and_refuses_nothing",
+        "an_edit_to_a_read_input_stales_the_answer",
+        "an_overlay_edit_moves_exactly_its_own_path",
+        "an_unrelated_edit_does_not_stale_a_finished_answer",
+        "cache_eviction_does_not_change_the_verdict",
+        "opening_and_closing_an_unread_overlay_leaves_the_answer_fresh"
+      ],
+      "note": null,
+      "assertion": null
+    },
+    {
+      "id": "C2-path-epoch-comparison",
+      "domain": "incremental-input",
+      "rule": "a path moved after the capture makes the answer stale",
+      "file": "crates/arkts/lsp/src/analysis/dependencies.rs",
+      "patch": "- any(|path| epochs.path_epoch(path) > captured)\n+ any(|path| epochs.path_epoch(path) < captured)",
+      "command": "cargo test -p arkts-lsp --test query_dependencies",
+      "exit_code": 101,
+      "duration_ms": 9344,
+      "classification": "killed",
+      "hit_tests": [
+        "a_cyclic_import_closure_is_still_a_precise_read_set",
+        "a_failed_load_publishes_nothing_and_refuses_nothing",
+        "an_overlay_edit_moves_exactly_its_own_path",
+        "an_unrelated_edit_does_not_stale_a_finished_answer",
+        "cache_eviction_does_not_change_the_verdict",
+        "opening_and_closing_an_unread_overlay_leaves_the_answer_fresh"
+      ],
+      "note": null,
+      "assertion": null
+    },
+    {
+      "id": "C3-structural-epoch-comparison",
+      "domain": "incremental-input",
+      "rule": "a structural move after the capture makes the answer stale",
+      "file": "crates/arkts/lsp/src/analysis/dependencies.rs",
+      "patch": "- if epochs.structural_epoch() > captured\n+ if epochs.structural_epoch() >= captured",
+      "command": "cargo test -p arkts-lsp --lib dependencies::tests::only_the_paths_an_answer_read_can_stale_it",
+      "exit_code": 101,
+      "duration_ms": 15381,
+      "classification": "killed",
+      "hit_tests": [
+        "analysis::dependencies::tests::only_the_paths_an_answer_read_can_stale_it"
+      ],
+      "note": null,
+      "assertion": null
+    },
+    {
+      "id": "C4-parse-cache-invalidation",
+      "domain": "incremental-input",
+      "rule": "a path change drops every cached parse row for that path",
+      "file": "crates/arkts/lsp/src/analysis/query.rs",
+      "patch": "- let doomed: Vec<Arc<ParseKey>> = match state.by_path.get(path) {\n            Some(bucket) => bucket.iter().cloned().collect(),\n            None => Vec::new(),\n        };\n+ let doomed: Vec<Arc<ParseKey>> = Vec::new();",
+      "command": "cargo test -p arkts-lsp --test query_cache",
+      "exit_code": 101,
+      "duration_ms": 8937,
+      "classification": "killed",
+      "hit_tests": [
+        "an_entry_is_charged_exactly_its_accounted_size",
+        "an_incremental_entry_is_charged_for_the_generations_it_retains",
+        "entries_sharing_one_superseded_generation_are_each_charged_it"
+      ],
+      "note": null,
+      "assertion": null
+    },
+    {
+      "id": "A4b-first-declaration-order",
+      "domain": "symbol-identity",
+      "rule": "the first declaration in source order wins when no parameter/function does",
+      "file": "crates/arkts/lsp/src/features/navigation/declaration_lookup.rs",
+      "patch": "- .or_else(|| visible().next())\n+ .or_else(|| visible().last())",
+      "command": "cargo test -p arkts-lsp --test nested_scope_navigation",
+      "exit_code": 101,
+      "duration_ms": 8500,
+      "classification": "killed",
+      "hit_tests": [
+        "local_type_declarations_keep_the_type_namespace"
+      ],
+      "note": null,
+      "assertion": null
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "hapx user configuration",
+  "description": "User-global hapx configuration. Locate it with `hapx config path`.",
+  "type": "object",
+  "required": [
+    "schema_version"
+  ],
+  "properties": {
+    "schema_version": {
+      "description": "Version of the hapx configuration format.",
+      "type": "integer",
+      "const": 1
+    },
+    "overrides": {
+      "description": "Per-project settings keyed by canonical project paths.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/selection"
+      }
+    },
+    "ohpm": {
+      "$ref": "#/$defs/ohpm"
+    },
+    "lsp_host": {
+      "$ref": "#/$defs/lsp_host"
+    }
+  },
+  "$defs": {
+    "selection": {
+      "type": "object",
+      "properties": {
+        "toolchain": {
+          "description": "Registered toolchain name.",
+          "type": "string",
+          "minLength": 1
+        },
+        "ohpm": {
+          "$ref": "#/$defs/ohpm"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ohpm": {
+      "type": "object",
+      "properties": {
+        "registry": {
+          "type": "string",
+          "minLength": 1,
+          "description": "OHPM package registry URL; overridden by --registry."
+        }
+      },
+      "additionalProperties": false
+    },
+    "lsp_host": {
+      "type": "object",
+      "description": "User-global LSP host endpoint (`hapx serve lsp-host`).",
+      "properties": {
+        "transport": {
+          "description": "Transport for the default endpoint. Omitted means the platform IPC endpoint.",
+          "enum": [
+            "ipc",
+            "tcp"
+          ]
+        },
+        "endpoint": {
+          "description": "Complete endpoint override: unix:<absolute path>, pipe:<name> or tcp:<loopback-ip>:<port>.",
+          "type": "string",
+          "minLength": 1
+        },
+        "max_connections": {
+          "description": "Maximum initialized connections the shared host admits (default 64). A client past the limit gets an initialize error naming the limit and recovery; no active connection is evicted.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_concurrent_loads": {
+          "description": "Maximum project loads the shared host may run at once (default 4). Distinct from the per-session discovery budget.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_auto_projects": {
+          "description": "Maximum automatically discovered project contexts leased across all connections (default 32). Explicit projects are exempt; a second connection on the same context costs no slot.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_cache_bytes": {
+          "description": "Bytes the host's one shared-input cache may retain before it reclaims entries (default 67108864). An object larger than the budget is served privately instead of failing the request.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_memory_bytes": {
+          "description": "The shared host process's accounted-cache envelope (default 1073741824). It partitions shared/private input, parse, semantic, inference and member-candidate budgets across all sessions and project bases; it is not an RSS cap.",
+          "type": "integer",
+          "minimum": 8388608
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

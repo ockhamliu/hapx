@@ -1,0 +1,25 @@
+[package]
+name = "arkts-syntax"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Fault-tolerant ArkTS/TypeScript lexer, parser, lossless CST and typed AST"
+
+[lints]
+workspace = true
+
+# The syntax layer is IO-free and protocol-free: it parses text it
+# is handed and answers trees, positions and errors. It never depends on
+# `lsp-types`, the language server (`arkts-lsp`), the CLI (`hapx`), the project
+# model, the analysis database, the server or the formatter document algebra
+# (`hapx-format`); `tests/dependency_direction.rs` pins the dependency set. The
+# two entries below are the whole runtime dependency list:
+#
+# * `text-size` provides the `TextSize`/`TextRange` coordinate types every
+#   position in this crate is spelled with;
+# * `unicode-ident` decides identifier start/continue, the XID rule the lexer
+#   shares with the reference implementation.
+[dependencies]
+text-size = "1"
+unicode-ident = "1"
