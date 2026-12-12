@@ -12,6 +12,8 @@ use sha2::{Digest, Sha256};
 use tempfile::tempdir;
 use toml_edit::{Array, DocumentMut, value};
 
+mod notice;
+
 const TARGETS: [&str; 3] = [
     "x86_64-unknown-linux-gnu",
     "aarch64-apple-darwin",
@@ -22,11 +24,23 @@ fn main() -> Result<()> {
     let mut args = env::args().skip(1);
     let command = args.next();
     let task = args.next();
-    match (command.as_deref(), task.as_deref(), args.next()) {
-        (Some("release"), Some("version"), None) => resolve_version(),
-        (Some("release"), Some("package"), None) => build_package(),
-        (Some("release"), Some("draft"), None) => create_draft(),
-        _ => bail!("Usage: cargo run --locked -p xtask -- release <version|package|draft>"),
+    let target = args.next();
+    match (
+        command.as_deref(),
+        task.as_deref(),
+        target.as_deref(),
+        args.next(),
+    ) {
+        (Some("release"), Some("version"), None, None) => resolve_version(),
+        (Some("release"), Some("package"), None, None) => build_package(),
+        (Some("release"), Some("draft"), None, None) => create_draft(),
+        (Some("release"), Some("notice"), Some(target), None) => {
+            print!("{}", notice::generate(target)?);
+            Ok(())
+        }
+        _ => bail!(
+            "Usage: cargo run --locked -p xtask -- release <version|package|draft|notice TARGET>"
+        ),
     }
 }
 
@@ -110,6 +124,7 @@ fn build_package() -> Result<()> {
     let build_dir = root.join("target");
     let sysroot = output(Command::new("rustc").args(["--print", "sysroot"]))?;
     let prefixes = path_prefixes(&root, &build_dir, Path::new(&sysroot))?;
+    let notice = notice::generate(&target)?;
     let mut ordered: Vec<_> = prefixes.iter().collect();
     // rustc uses the last match, so specific directories go after their parents.
     ordered.sort_by_key(|(prefix, _)| prefix.len());
@@ -157,6 +172,7 @@ fn build_package() -> Result<()> {
         windows,
         &prefixes,
         &version,
+        &notice,
     )?;
     println!("Packaged {}", destination.display());
     Ok(())
@@ -230,13 +246,13 @@ fn package_and_verify(
     windows: bool,
     prefixes: &BTreeMap<String, &str>,
     version: &Version,
+    notice: &str,
 ) -> Result<()> {
     let staging = tempdir()?;
     fs::copy(executable, staging.path().join(name))?;
     let files = ["LICENSE", "NOTICE", name];
-    for file in &files[..2] {
-        fs::copy(file, staging.path().join(file))?;
-    }
+    fs::copy("LICENSE", staging.path().join("LICENSE"))?;
+    fs::write(staging.path().join("NOTICE"), notice)?;
 
     let mut tar = Command::new("tar");
     // BSD tar selects ZIP by suffix on Windows. Normalize ownership on Unix tarballs.
@@ -280,6 +296,12 @@ fn package_and_verify(
         .current_dir(unpacked.path()))?;
     let binary = unpacked.path().join(name);
     verify_paths(&fs::read(&binary)?, prefixes, windows)?;
+    let packaged_notice = fs::read(unpacked.path().join("NOTICE"))?;
+    ensure!(
+        packaged_notice == notice.as_bytes(),
+        "packaged NOTICE differs from generated notice"
+    );
+    verify_paths(&packaged_notice, prefixes, false).context("verify packaged NOTICE")?;
     let reported = output(Command::new(binary).arg("--version"))?;
     ensure!(
         reported == format!("hapx {version} (release)"),
@@ -300,7 +322,7 @@ fn verify_paths(binary: &[u8], prefixes: &BTreeMap<String, &str>, windows: bool)
         ensure!(
             memmem::find(&lowered, prefix_lower.as_bytes()).is_none()
                 && memmem::find(&lowered, &utf16).is_none(),
-            "build-machine path found in packaged executable: {prefix}"
+            "build-machine path found in release artifact: {prefix}"
         );
     }
     if windows {

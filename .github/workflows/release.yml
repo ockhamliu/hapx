@@ -61,6 +61,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Install cargo-about
+        run: cargo install --locked --version 0.9.3 --features cli cargo-about
+
       - name: Build, package, and verify hapx
         env:
           RELEASE_VERSION: ${{ needs.validate.outputs.version }}
