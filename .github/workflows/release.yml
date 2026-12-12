@@ -1,0 +1,106 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Temporary version for this build (leave blank to use the source version)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate release version
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      archive_version: ${{ steps.version.outputs.archive_version }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Resolve build version
+        id: version
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+        run: cargo run --locked -p xtask -- release version
+
+  build:
+    name: Build and package (${{ matrix.label }})
+    needs: validate
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Linux x64
+            runner: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+          - label: macOS arm64
+            runner: macos-15
+            target: aarch64-apple-darwin
+          - label: Windows x64
+            runner: windows-2022
+            target: x86_64-pc-windows-msvc
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Build, package, and verify hapx
+        env:
+          RELEASE_VERSION: ${{ needs.validate.outputs.version }}
+          RUST_TARGET: ${{ matrix.target }}
+        run: cargo run --locked -p xtask -- release package
+
+      - name: Upload the verified package
+        uses: actions/upload-artifact@v7
+        with:
+          name: hapx-${{ needs.validate.outputs.archive_version }}-${{ matrix.target }}
+          path: dist/hapx-${{ needs.validate.outputs.archive_version }}-${{ matrix.target }}.*
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+
+  draft:
+    name: Create or update release draft
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [validate, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Build the release tool
+        run: cargo build --locked -p xtask
+
+      - name: Download the verified packages
+        uses: actions/download-artifact@v8
+        with:
+          pattern: hapx-${{ needs.validate.outputs.archive_version }}-*
+          path: dist
+          merge-multiple: true
+
+      - name: Upload packages and checksums to the release draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ needs.validate.outputs.version }}
+        run: ./target/debug/xtask release draft

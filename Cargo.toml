@@ -1,7 +1,8 @@
 [workspace]
-# Rust packages live under crates/ and editor extensions under editors/.
+# Product crates live under crates/, editor extensions under editors/, and maintainer tooling under xtask/.
 members = [
     "crates/hapx",
+    "xtask",
     "editors/zed-arkts",
     "crates/doc/index",
     "crates/format",
