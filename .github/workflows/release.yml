@@ -1,4 +1,8 @@
 name: Release
+run-name: >-
+  ${{ github.event_name == 'push' && format('Release {0}', github.ref_name) ||
+      (inputs.version && format('Test build v{0}', inputs.version)) ||
+      format('Test build from {0}', github.ref_name) }}
 
 on:
   push:
@@ -38,7 +42,7 @@ jobs:
         run: cargo run --locked -p xtask -- release version
 
   build:
-    name: Build and package (${{ matrix.label }})
+    name: Build and package v${{ needs.validate.outputs.version }} (${{ matrix.label }})
     needs: validate
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45

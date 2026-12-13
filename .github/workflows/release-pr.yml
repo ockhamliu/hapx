@@ -1,0 +1,32 @@
+name: Release PR
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release-pr-main
+  cancel-in-progress: false
+
+jobs:
+  release-pr:
+    name: Update the release pull request
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Sync the release pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: cargo run --locked -p xtask -- release pr

@@ -12,7 +12,9 @@ use sha2::{Digest, Sha256};
 use tempfile::tempdir;
 use toml_edit::{Array, DocumentMut, value};
 
+mod changelog;
 mod notice;
+mod release_pr;
 
 const TARGETS: [&str; 3] = [
     "x86_64-unknown-linux-gnu",
@@ -34,12 +36,13 @@ fn main() -> Result<()> {
         (Some("release"), Some("version"), None, None) => resolve_version(),
         (Some("release"), Some("package"), None, None) => build_package(),
         (Some("release"), Some("draft"), None, None) => create_draft(),
+        (Some("release"), Some("pr"), None, None) => release_pr::sync(),
         (Some("release"), Some("notice"), Some(target), None) => {
             print!("{}", notice::generate(target)?);
             Ok(())
         }
         _ => bail!(
-            "Usage: cargo run --locked -p xtask -- release <version|package|draft|notice TARGET>"
+            "Usage: cargo run --locked -p xtask -- release <version|package|draft|pr|notice TARGET>"
         ),
     }
 }
@@ -55,6 +58,12 @@ fn workspace_version(manifest: &DocumentMut) -> Result<Version> {
         .as_str()
         .context("Cargo.toml is missing workspace.package.version")?;
     version.parse().context("invalid workspace version")
+}
+
+fn update_workspace_version(mut manifest: DocumentMut, version: &Version) -> Result<()> {
+    manifest["workspace"]["package"]["version"] = value(version.to_string());
+    fs::write("Cargo.toml", manifest.to_string())?;
+    run(Command::new("cargo").args(["update", "--workspace"]))
 }
 
 fn tag_version() -> Result<Version> {
@@ -109,15 +118,13 @@ fn build_package() -> Result<()> {
         "unsupported release target {target:?}"
     );
 
-    let mut manifest = manifest()?;
+    let manifest = manifest()?;
     if workspace_version(&manifest)? != version {
         ensure!(
             env::var("GITHUB_EVENT_NAME")? == "workflow_dispatch",
             "only manual builds can override the workspace version"
         );
-        manifest["workspace"]["package"]["version"] = value(version.to_string());
-        fs::write("Cargo.toml", manifest.to_string())?;
-        run(Command::new("cargo").args(["update", "--workspace"]))?;
+        update_workspace_version(manifest, &version)?;
     }
 
     let root = env::current_dir()?;
@@ -373,12 +380,13 @@ fn create_draft() -> Result<()> {
         .context("inspect GitHub Release")?;
     let mut gh = Command::new("gh");
     gh.current_dir(dist);
-    if existing.status.success() {
+    let _notes_file = if existing.status.success() {
         ensure!(
             existing.stdout.trim_ascii() == b"true",
             "release {tag} has already been published"
         );
         gh.args(["release", "upload", &tag, "--repo", &repo, "--clobber"]);
+        None
     } else {
         gh.args([
             "release",
@@ -393,7 +401,12 @@ fn create_draft() -> Result<()> {
         if !version.pre.is_empty() {
             gh.arg("--prerelease");
         }
-    }
+        let notes = changelog::draft_notes(&version)?;
+        if let Some(notes) = &notes {
+            gh.arg("--notes-file").arg(notes.path());
+        }
+        notes
+    };
     run(gh.args(files).arg("SHA256SUMS"))
 }
 
