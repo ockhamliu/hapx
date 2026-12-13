@@ -1739,8 +1739,8 @@ mod tests {
             .unwrap()
         };
         let [first, second] = thread::scope(|scope| {
-            let a = scope.spawn(&lookup);
-            let b = scope.spawn(&lookup);
+            let a = scope.spawn(lookup);
+            let b = scope.spawn(lookup);
             [a.join().unwrap(), b.join().unwrap()]
         });
 

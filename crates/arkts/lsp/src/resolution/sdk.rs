@@ -678,8 +678,7 @@ impl SdkModel {
             .zip(canonical)
             .map(|((path, listed), canonical)| {
                 let path = crate::text::normalize_path_spelling(path);
-                let canonical =
-                    canonical.map(|canonical| crate::text::normalize_path_spelling(canonical));
+                let canonical = canonical.map(crate::text::normalize_path_spelling);
                 let canonical = canonical.filter(|canonical| canonical.as_path() != path.as_path());
                 DeclarationRoot {
                     path,

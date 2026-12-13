@@ -623,9 +623,7 @@ mod tests {
     #[test]
     fn a_single_diagnostic_renders_the_pinned_document() {
         let text = render_sarif(&report_with_one_diagnostic());
-        assert_eq!(
-            text,
-            r#"{
+        let expected = r#"{
   "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
   "version": "2.1.0",
   "runs": [
@@ -633,7 +631,7 @@ mod tests {
       "tool": {
         "driver": {
           "name": "arkts_check",
-          "version": "0.0.1",
+          "version": "__HAPX_VERSION__",
           "rules": [
             {
               "id": "1109",
@@ -696,9 +694,9 @@ mod tests {
     }
   ]
 }
-"#,
-            "the SARIF document is pinned byte for byte"
-        );
+"#
+        .replace("__HAPX_VERSION__", env!("CARGO_PKG_VERSION"));
+        assert_eq!(text, expected, "the SARIF document is pinned byte for byte");
     }
 
     /// The document parses as JSON and carries the specification's identity,

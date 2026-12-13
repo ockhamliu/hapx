@@ -1121,7 +1121,18 @@ fn a_budget_truncated_preload_surfaces_the_gap_and_fails_closed() {
 
     // The gap is a framed notification, not silence and not a stray byte.
     let trace = server.next_frame_matching("the preload gap trace", |message| {
-        matches!(message, Message::Notification(notification) if notification.method == "window/logMessage")
+        matches!(
+            message,
+            Message::Notification(notification)
+                if notification.method == "window/logMessage"
+                    && notification
+                        .params
+                        .get("message")
+                        .and_then(serde_json::Value::as_str)
+                        .is_some_and(|message| {
+                            message.contains("published a prefix of the inputs it needed")
+                        })
+        )
     });
     let Message::Notification(trace) = trace else {
         panic!("the trace is a notification");

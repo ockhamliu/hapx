@@ -10,10 +10,13 @@
 //! write, idempotence, permissions, Unicode/CRLF/BOM, symlink refusal and the
 //! stable project-relative listing.
 
+#[path = "support/coverage_process.rs"]
+mod coverage_process;
+
 use std::{
     fs,
     path::{Path, PathBuf},
-    process::{Command, Output},
+    process::Output,
 };
 
 struct Fixture {
@@ -82,7 +85,7 @@ impl Fixture {
     }
 
     fn run_in(&self, cwd: &Path, args: &[&str]) -> Output {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_hapx"));
+        let mut command = coverage_process::hapx();
         command
             .arg("--color")
             .arg("never")

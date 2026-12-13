@@ -11,11 +11,14 @@
 
 #![cfg(unix)]
 
+#[path = "support/coverage_process.rs"]
+mod coverage_process;
+
 use std::{
     fs,
     os::unix::fs::PermissionsExt as _,
     path::{Path, PathBuf},
-    process::{Command, Output},
+    process::Output,
 };
 
 /// The raw dumpLayout payload the fake device returns for the focus window.
@@ -139,7 +142,7 @@ impl Fixture {
     /// Run `hapx` with the fake device environment; `overrides` replace the
     /// defaults and are therefore applied last.
     fn run_with(&self, arguments: &[&str], overrides: &[(&str, &str)]) -> Output {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_hapx"));
+        let mut command = coverage_process::hapx();
         command
             .args(["--color", "never"])
             .args(arguments)
