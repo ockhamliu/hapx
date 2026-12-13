@@ -1,0 +1,343 @@
+name: Pull request checks
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pull-request-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  CARGO_PROFILE_TEST_DEBUG: "0"
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: "1"
+
+jobs:
+  scope:
+    name: Analyze changed scope
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      packages: ${{ steps.scope.outputs.packages }}
+      format: ${{ steps.scope.outputs.format }}
+      has_changes: ${{ steps.scope.outputs.has_changes }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Resolve affected Cargo packages
+        id: scope
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+
+          changed_file="$RUNNER_TEMP/changed-files.txt"
+          merge_base="$(git merge-base "$BASE_SHA" "$HEAD_SHA")"
+          git diff --name-only "$merge_base" "$HEAD_SHA" -- > "$changed_file"
+
+          scope="$(
+            cargo metadata --locked --no-deps --format-version 1 |
+              jq --arg root "$GITHUB_WORKSPACE" \
+                --rawfile changed_files "$changed_file" '
+                def package_name_for($packages; $file):
+                  [$packages[] as $package
+                   | select($file == $package.dir
+                       or ($file | startswith($package.dir + "/")))
+                   | $package]
+                  | sort_by(.dir | length)
+                  | last
+                  | .name;
+
+                def dependents_closure($packages; $selected):
+                  [$packages[] as $package
+                   | select(($selected | index($package.name)) != null
+                       or any($package.deps[];
+                         . as $dependency
+                         | ($selected | index($dependency)) != null))
+                   | $package.name]
+                  | unique;
+
+                def stabilize($packages; $selected):
+                  dependents_closure($packages; $selected) as $next
+                  | if (($next | sort) == ($selected | sort))
+                    then $next
+                    else stabilize($packages; $next)
+                    end;
+
+                [.packages[]
+                 | {
+                     name,
+                     dir: (
+                       .manifest_path
+                       | ltrimstr($root + "/")
+                       | rtrimstr("/Cargo.toml")
+                     ),
+                     deps: [
+                       .dependencies[]
+                       | select(.path != null)
+                       | .name
+                     ]
+                   }]
+                as $packages
+                | (
+                    $changed_files
+                    | split("\n")
+                    | map(select(length > 0))
+                  ) as $changed
+                | (
+                    [
+                      $changed[] as $file
+                      | package_name_for($packages; $file)
+                      | select(. != null)
+                    ]
+                    | unique
+                  ) as $direct
+                | (
+                    any(
+                      $changed[];
+                      . == "Cargo.toml"
+                      or . == "Cargo.lock"
+                      or . == "rust-toolchain.toml"
+                      or . == "build.rs"
+                      or startswith(".cargo/")
+                    )
+                  ) as $workspace_change
+                | (
+                    [
+                      $changed[]
+                      | select(endswith(".rs"))
+                      | select(package_name_for($packages; .) == null)
+                    ]
+                    | length > 0
+                  ) as $unmapped_rust
+                | if $workspace_change or $unmapped_rust
+                  then ($packages | map(.name) | sort)
+                  else stabilize($packages; $direct)
+                  end
+                | {
+                    packages: .,
+                    format: any($changed[]; endswith(".rs"))
+                  }
+              '
+          )"
+
+          packages="$(jq -c '.packages' <<< "$scope")"
+          format="$(jq -r '.format' <<< "$scope")"
+          has_changes="$(
+            jq -r '(.packages | length > 0) or .format' <<< "$scope"
+          )"
+
+          echo "packages=$packages" >> "$GITHUB_OUTPUT"
+          echo "format=$format" >> "$GITHUB_OUTPUT"
+          echo "has_changes=$has_changes" >> "$GITHUB_OUTPUT"
+
+          {
+            echo "### Changed scope"
+            echo
+            echo "- Affected Cargo packages: \`$packages\`"
+            echo "- Rust formatting: \`$format\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  rust:
+    name: Rust checks (macOS)
+    if: needs.scope.outputs.has_changes == 'true'
+    needs: scope
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install the pinned Rust toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          toolchain="$(
+            sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml
+          )"
+          if [[ -z "$toolchain" ]]; then
+            echo "::error::rust-toolchain.toml does not define a channel."
+            exit 1
+          fi
+          rustup toolchain install "$toolchain" \
+            --profile minimal \
+            --component clippy \
+            --component llvm-tools-preview \
+            --component rustfmt
+          rustup show active-toolchain
+          cargo --version
+          rustc --version
+
+      - name: Install cargo-llvm-cov
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov@0.9.1
+          fallback: none
+
+      - name: Cache Cargo dependencies and build outputs
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+            target/llvm-cov-target
+          key: ${{ runner.os }}-cargo-pr-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-pr-
+            ${{ runner.os }}-cargo-
+
+      - name: Check Rust formatting
+        if: needs.scope.outputs.format == 'true'
+        run: cargo fmt --all -- --check
+
+      - name: Run Clippy on affected packages
+        if: needs.scope.outputs.packages != '[]'
+        shell: bash
+        env:
+          AFFECTED_PACKAGES: ${{ needs.scope.outputs.packages }}
+        run: |
+          set -euo pipefail
+
+          packages=()
+          while IFS= read -r package; do
+            packages+=("$package")
+          done < <(jq -r '.[]' <<< "$AFFECTED_PACKAGES")
+          package_args=()
+          for package in "${packages[@]}"; do
+            package_args+=("-p" "$package")
+          done
+
+          cargo clippy --locked --no-deps "${package_args[@]}" \
+            --all-targets -- -D warnings
+
+      - name: Run unit tests with line coverage
+        if: needs.scope.outputs.packages != '[]'
+        shell: bash
+        env:
+          AFFECTED_PACKAGES: ${{ needs.scope.outputs.packages }}
+        run: |
+          set -euo pipefail
+
+          packages=()
+          while IFS= read -r package; do
+            packages+=("$package")
+          done < <(jq -r '.[]' <<< "$AFFECTED_PACKAGES")
+          package_args=()
+          for package in "${packages[@]}"; do
+            package_args+=("-p" "$package")
+          done
+
+          mkdir -p coverage
+          test_status=0
+          cargo llvm-cov --locked --no-fail-fast --jobs 2 \
+            "${package_args[@]}" --no-report || test_status=$?
+          cargo llvm-cov report --cobertura \
+            --output-path coverage/cobertura.xml || true
+          cargo llvm-cov report --html \
+            --output-dir coverage/html || true
+          cargo llvm-cov report --text \
+            --output-path coverage/summary.txt || true
+          exit "$test_status"
+
+      - name: Add coverage summary
+        if: >-
+          always() &&
+          needs.scope.outputs.packages != '[]'
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if ! cargo llvm-cov report --json --summary-only \
+            > "$RUNNER_TEMP/coverage.json"; then
+            echo "Coverage report was not generated." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          {
+            echo "### Unit test line coverage"
+            echo
+            jq -r '
+              .data[0].totals as $totals
+              | "| Metric | Covered | Total | Coverage |"
+              | "| --- | ---: | ---: | ---: |",
+                (
+                  "| Lines | \($totals.lines.covered) "
+                  + "| \($totals.lines.count) "
+                  + "| \($totals.lines.percent | tonumber | . * 100 | round / 100)% |"
+                ),
+                (
+                  "| Functions | \($totals.functions.covered) "
+                  + "| \($totals.functions.count) "
+                  + "| \($totals.functions.percent | tonumber | . * 100 | round / 100)% |"
+                ),
+                (
+                  "| Regions | \($totals.regions.covered) "
+                  + "| \($totals.regions.count) "
+                  + "| \($totals.regions.percent | tonumber | . * 100 | round / 100)% |"
+                )
+            ' "$RUNNER_TEMP/coverage.json"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload coverage report
+        if: >-
+          always() &&
+          needs.scope.outputs.packages != '[]'
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-pr-${{ github.event.pull_request.number }}
+          path: coverage/
+          if-no-files-found: warn
+          retention-days: 14
+          overwrite: true
+
+  gate:
+    name: PR gate
+    if: always()
+    needs:
+      - scope
+      - rust
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify required jobs
+        shell: bash
+        env:
+          SCOPE_RESULT: ${{ needs.scope.result }}
+          RUST_RESULT: ${{ needs.rust.result }}
+        run: |
+          set -euo pipefail
+
+          echo "Scope result: $SCOPE_RESULT"
+          echo "Rust checks result: $RUST_RESULT"
+
+          if [[ "$SCOPE_RESULT" != "success" ]]; then
+            echo "::error::Changed-scope analysis did not succeed."
+            exit 1
+          fi
+          if [[ "$RUST_RESULT" != "success" && "$RUST_RESULT" != "skipped" ]]; then
+            echo "::error::Rust checks did not succeed."
+            exit 1
+          fi
