@@ -1,4 +1,7 @@
-use std::process::{Command, Output};
+#[path = "support/coverage_process.rs"]
+mod coverage_process;
+
+use std::process::Output;
 
 fn run(home: &std::path::Path, arguments: &[&str]) -> Output {
     run_with_selection_env(home, arguments, None)
@@ -9,7 +12,7 @@ fn run_with_selection_env(
     arguments: &[&str],
     selection: Option<&str>,
 ) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_hapx"))
+    coverage_process::hapx()
         .args(arguments)
         .env("HAPX_HOME", home)
         .env("OHOS_HDC_SERVER_PORT", "0")
@@ -317,7 +320,7 @@ exit 1
     let invoke = |extra: &[&str]| {
         let mut args = vec!["--toolchain", TOOLCHAIN, "lint"];
         args.extend(extra);
-        Command::new(env!("CARGO_BIN_EXE_hapx"))
+        coverage_process::hapx()
             .args(args)
             .current_dir(home.path())
             .env("HAPX_HOME", home.path())
@@ -413,7 +416,7 @@ exit 1
     let invoke = |extra: &[&str]| {
         let mut args = vec!["--toolchain", TOOLCHAIN, "lint"];
         args.extend(extra);
-        Command::new(env!("CARGO_BIN_EXE_hapx"))
+        coverage_process::hapx()
             .args(args)
             .current_dir(home.path())
             .env("HAPX_HOME", home.path())
@@ -511,7 +514,7 @@ exit 1
     std::fs::write(home.path().join("code-linter.json5"), "{}").unwrap();
     std::fs::create_dir_all(home.path().join("entry/src/main/ets/pages")).unwrap();
     std::fs::write(home.path().join("entry/测试.ets"), "const x = 1;\n").unwrap();
-    let output = Command::new(env!("CARGO_BIN_EXE_hapx"))
+    let output = coverage_process::hapx()
         .args(["--toolchain", TOOLCHAIN, "lint"])
         .current_dir(home.path())
         .env("HAPX_HOME", home.path())
@@ -544,7 +547,11 @@ exit 1
 fn current_selection(home: &std::path::Path) -> serde_json::Value {
     let result = run(home, &["toolchain", "current", "--json"]);
     assert!(result.status.success(), "{result:?}");
-    assert!(result.stderr.is_empty());
+    let stderr = String::from_utf8_lossy(&result.stderr);
+    assert!(
+        stderr.is_empty(),
+        "toolchain current --json wrote to stderr: {stderr}"
+    );
     let value: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
     assert_eq!(value.as_object().unwrap().len(), 4);
     assert!(value.get("root").is_none());
@@ -879,7 +886,7 @@ esac
         if accept {
             args.push("--accept-agreements");
         }
-        let result = Command::new(env!("CARGO_BIN_EXE_hapx"))
+        let result = coverage_process::hapx()
             .args(&args)
             .env("HOME", home.path())
             .env("HAPX_HOME", home.path())

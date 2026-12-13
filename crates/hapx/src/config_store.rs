@@ -102,26 +102,38 @@ pub(crate) fn write_atomically(path: &Path, contents: &[u8]) -> Result<()> {
             .as_file()
             .set_permissions(metadata.permissions())?;
     }
+    #[cfg(not(windows))]
+    temporary
+        .persist(&target)
+        .map_err(|error| error.error)
+        .with_context(|| format!("cannot replace configuration {}", path.display()))?;
+
     #[cfg(windows)]
-    let mut attempts = 0;
-    loop {
-        match temporary.persist(&target) {
-            Ok(_) => break,
-            #[cfg(windows)]
-            Err(error) if error.error.kind() == ErrorKind::PermissionDenied && attempts < 50 => {
-                // Another command can still have the old file open for the
-                // instant this rename runs; Windows refuses to replace an open
-                // destination. Retry briefly instead of failing the edit.
-                attempts += 1;
-                temporary = error.file;
-                std::thread::sleep(std::time::Duration::from_millis(10));
-            }
-            Err(error) => {
-                return Err(error.error)
-                    .with_context(|| format!("cannot replace configuration {}", path.display()));
+    {
+        let mut attempts = 0;
+        loop {
+            match temporary.persist(&target) {
+                Ok(_) => break,
+                Err(error)
+                    if error.error.kind() == ErrorKind::PermissionDenied && attempts < 50 =>
+                {
+                    // Another command can still have the old file open for the
+                    // instant this rename runs; Windows refuses to replace an
+                    // open destination. Retry briefly instead of failing the
+                    // edit.
+                    attempts += 1;
+                    temporary = error.file;
+                    std::thread::sleep(std::time::Duration::from_millis(10));
+                }
+                Err(error) => {
+                    return Err(error.error).with_context(|| {
+                        format!("cannot replace configuration {}", path.display())
+                    });
+                }
             }
         }
     }
+
     Ok(())
 }
 

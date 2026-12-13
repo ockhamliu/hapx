@@ -25,11 +25,14 @@
 //! * cleanup — temporary fixtures drop automatically; the project tree and the
 //!   home directory are asserted untouched.
 
+#[path = "support/coverage_process.rs"]
+mod coverage_process;
+
 use std::{
     collections::BTreeSet,
     fs,
     path::{Path, PathBuf},
-    process::{Command, Output},
+    process::Output,
 };
 
 use serde_json::{Value, json};
@@ -248,7 +251,7 @@ impl Fixture {
     }
 
     fn run_in(&self, directory: &Path, args: &[&str]) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_hapx"))
+        coverage_process::hapx()
             .args(args)
             .current_dir(directory)
             .env("HAPX_HOME", self.home())

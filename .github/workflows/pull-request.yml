@@ -8,6 +8,7 @@ on:
       - opened
       - synchronize
       - reopened
+      - ready_for_review
 
 permissions:
   contents: read
@@ -26,6 +27,7 @@ env:
 jobs:
   scope:
     name: Analyze changed scope
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
@@ -157,7 +159,9 @@ jobs:
 
   rust:
     name: Rust checks (macOS)
-    if: needs.scope.outputs.has_changes == 'true'
+    if: >-
+      github.event.pull_request.draft == false &&
+      needs.scope.outputs.has_changes == 'true'
     needs: scope
     runs-on: macos-15
     timeout-minutes: 120
@@ -314,7 +318,9 @@ jobs:
 
   gate:
     name: PR gate
-    if: always()
+    if: >-
+      always() &&
+      github.event.pull_request.draft == false
     needs:
       - scope
       - rust

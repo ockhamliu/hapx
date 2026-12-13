@@ -30,22 +30,22 @@
 use std::{
     fs,
     path::{Path, PathBuf},
-    process::{Command, Output, Stdio},
+    process::{Output, Stdio},
 };
 
 #[cfg(unix)]
 use std::io::Write as _;
 
+#[path = "support/coverage_process.rs"]
+mod coverage_process;
+
 mod common;
 
 use common::{entries, manifest};
 
-/// The binary under test.
-const HAPX: &str = env!("CARGO_BIN_EXE_hapx");
-
 /// Run `hapx` in `directory` with a private home, non-interactive and uncoloured.
 fn run(directory: &Path, arguments: &[&str]) -> Output {
-    Command::new(HAPX)
+    coverage_process::hapx()
         .args(arguments)
         .env("HAPX_HOME", directory.join("home"))
         .current_dir(directory)
@@ -756,7 +756,7 @@ fn an_lsp_session_keeps_stdout_protocol_only() {
     let report = directory.path().join("report.zip");
     // No initialize request: the server refuses and exits non-zero, which is a
     // business failure the capture must record without writing a byte to stdout.
-    let output = Command::new(HAPX)
+    let output = coverage_process::hapx()
         .args([
             "--color",
             "never",
@@ -820,7 +820,7 @@ fn a_real_sigint_is_wrapped_into_a_report() {
 
     let directory = tempfile::tempdir().unwrap();
     let report = directory.path().join("report.zip");
-    let mut child = Command::new(HAPX)
+    let mut child = coverage_process::hapx()
         .args([
             "--color",
             "never",
