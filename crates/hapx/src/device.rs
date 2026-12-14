@@ -210,11 +210,15 @@ pub(crate) fn list_targets(
     hdc: &Path,
     executor: &impl process::CommandExecutor,
 ) -> Result<String> {
-    capture_hdc_query(
+    let output = capture_hdc_query(
         context,
         &process::CommandSpec::new(hdc).args(["list", "targets"]),
         executor,
-    )
+    )?;
+    if output.trim().is_empty() {
+        bail!("device listing returned no output. Check access and retry.");
+    }
+    Ok(output)
 }
 
 pub(crate) fn read_parameter(
@@ -1103,6 +1107,26 @@ mod tests {
         let error = queries(&context(), &executor).inventory().unwrap_err();
 
         assert_eq!(error.to_string(), "hdc unavailable");
+    }
+
+    #[test]
+    fn empty_successful_target_listing_is_reported_as_a_failure() {
+        let executor = RecordingExecutor::with_results([Ok(String::new())]);
+
+        let error = queries(&context(), &executor).inventory().unwrap_err();
+
+        assert_eq!(
+            error.to_string(),
+            "device listing returned no output. Check access and retry."
+        );
+
+        let executor = RecordingExecutor::with_results([Ok("[Empty]\n".to_owned())]);
+        assert!(
+            queries(&context(), &executor)
+                .inventory()
+                .unwrap()
+                .is_empty()
+        );
     }
 
     #[test]
