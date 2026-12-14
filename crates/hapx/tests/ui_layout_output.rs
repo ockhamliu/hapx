@@ -220,7 +220,11 @@ printf '%s\n' "$*" >> "$HAPX_FAKE_HDC_CALLS"
 
 case "$*" in
   "list targets")
+    if [ -n "$HAPX_FAKE_HDC_EMPTY_RESPONSE" ]; then
+      exit 0
+    fi
     if [ -n "$HAPX_FAKE_HDC_NO_DEVICES" ]; then
+      printf '[Empty]\n'
       exit 0
     fi
     printf 'emulator-5554 Connected\n'
@@ -966,6 +970,23 @@ fn an_offline_device_fails_before_window_discovery_or_a_dump() {
     );
     assert!(!fixture.called("hidumper"), "{}", fixture.calls());
     assert!(!fixture.called("dumpLayout"), "{}", fixture.calls());
+}
+
+#[test]
+fn device_list_reports_an_empty_successful_response_on_stderr() {
+    let fixture = Fixture::default();
+    let output = fixture.run_with(
+        &["device", "list"],
+        &[("HAPX_FAKE_HDC_EMPTY_RESPONSE", "1")],
+    );
+
+    assert!(!output.status.success());
+    assert!(output.stdout.is_empty());
+    assert!(
+        stderr(&output).contains("device listing returned no output. Check access and retry."),
+        "{}",
+        stderr(&output)
+    );
 }
 
 #[test]

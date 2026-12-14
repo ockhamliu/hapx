@@ -24,6 +24,10 @@ Run project commands from the intended project/module directory, or use `hapx -C
 | Language server | `hapx serve lsp --help`: DevEco by default; `--experimental` selects native. `hapx serve lsp --experimental --shared` bridges stdio to an already-running `hapx serve lsp-host`; it never starts the host. |
 | API / configuration docs | `hapx doc search app.json5 --limit 5`. Read [references/docs.md](references/docs.md) for retrieval/navigation or refresh. |
 
+Device and emulator operations (`device`, `emulator`, `ui`, `install`, `run`,
+and `exec hdc`) may not work correctly inside the sandbox, so run them outside
+it and report failures instead of treating them as an empty list.
+
 `--product`, `--modules` and `--build-mode` are one shared selection across
 `build`, `sync`, `check`, `install` and `run`, with the same defaults
 (`default`, `debug`) and completion. `install`/`run` add deployment inference:

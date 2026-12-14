@@ -908,7 +908,15 @@ fn running_emulators_with_executor(
     hdc: &Path,
     executor: &impl process::CommandExecutor,
 ) -> Result<BTreeMap<String, String>> {
-    discover_running_emulators(context, hdc, None, executor)
+    discover_running_emulators(context, hdc, None, executor).map_err(|error| {
+        if context.verbose {
+            output::detail(
+                context,
+                format_args!("emulator state query failed: {error:#}"),
+            );
+        }
+        anyhow::anyhow!("emulator state is unavailable. Check access and retry.")
+    })
 }
 
 fn discover_running_emulators(
@@ -1118,7 +1126,7 @@ mod tests {
             running_emulators_with_executor(&context(), Path::new("hdc"), &target_failure)
                 .unwrap_err()
                 .to_string(),
-            "hdc failed"
+            "emulator state is unavailable. Check access and retry."
         );
 
         let name_failure = CaptureExecutor::with_results([
@@ -1129,7 +1137,15 @@ mod tests {
             running_emulators_with_executor(&context(), Path::new("hdc"), &name_failure)
                 .unwrap_err()
                 .to_string(),
-            "param failed"
+            "emulator state is unavailable. Check access and retry."
+        );
+
+        let empty_targets = CaptureExecutor::with_results([Ok(String::new())]);
+        assert_eq!(
+            running_emulators_with_executor(&context(), Path::new("hdc"), &empty_targets)
+                .unwrap_err()
+                .to_string(),
+            "emulator state is unavailable. Check access and retry."
         );
     }
 
