@@ -75,17 +75,24 @@ Run `hapx <command> --help` for options and subcommands.
 
 ## ArkTS language server & Zed
 
-The native ArkTS language server is implemented entirely in Rust and is available
-as a technical preview. It provides completion, diagnostics, and go-to-definition.
+The native ArkTS language server is written in Rust and available as a technical
+preview. It supports completion, hover, diagnostics, go-to-definition,
+references, rename, and formatting.
 
-Configure your LSP client to launch the native server over stdio:
+The [`editors/zed-arkts`](editors/zed-arkts) extension adds ArkTS/ArkUI syntax
+highlighting, JSON5 support, and automatic project discovery for HarmonyOS
+projects in Zed. Install `hapx` and follow the
+[Zed extension guide](editors/zed-arkts/README.md) to set it up.
+
+To use the server from another LSP client over stdio:
 
 ```sh
-hapx serve lsp --experimental --project-path /path/to/project
+hapx serve lsp --experimental
 ```
 
-The ArkTS extension for Zed starts the native server automatically.
-See the [Zed setup guide](editors/zed-arkts/README.md).
+The server takes its workspace from the client's `initialize` request and
+discovers projects inside it. Use `--project-path /path/to/project` to pin an
+exact project root.
 
 ## Project status
 
