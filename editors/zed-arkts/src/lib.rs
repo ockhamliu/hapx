@@ -4,29 +4,26 @@
 //! Zed extension that connects ArkTS (HarmonyOS `*.ets`) buffers to hapx.
 //!
 //! The extension is deliberately thin. It has exactly one job: resolve how to
-//! start `hapx serve lsp --experimental --project-path <worktree root>` and
-//! hand that command back to Zed. Everything else — parsing, protocol framing,
-//! toolchain selection, project discovery — belongs to hapx
-//! (see the editor contract in this directory's README):
+//! start `hapx serve lsp --experimental` and hand that command back to Zed.
+//! Everything else — parsing, protocol framing, toolchain selection, project
+//! discovery — belongs to hapx (see the editor contract in this directory's
+//! README):
 //!
 //! - **The extension never downloads or bundles hapx.** It resolves an
 //!   existing binary: `lsp.hapx.binary.path` first, then `hapx` on the shell
 //!   `PATH` via [`Worktree::which`]. A release extension that shipped its own
 //!   copy would immediately be older than the toolchain it must drive.
 //! - **The extension never inspects the project or the toolchain.** The default
-//!   argv pins `--project-path <worktree root>`, which names an exact project
-//!   root: a directory whose `build-profile.json5` can be used. hapx does not
-//!   search upward and does not fall back, so a worktree root with no usable
-//!   manifest makes `initialize` fail with `is not a HarmonyOS project root` and
-//!   the server exits. The native server *can* serve such a worktree as a
-//!   bounded **detached file service** — but only when
-//!   `--project-path` is not passed, so reaching it through this extension means
-//!   overriding `lsp.hapx.binary.arguments` (see the README's fault table).
-//!   Pinning the worktree as a *workspace* instead is; until that
-//!   lands the extension keeps its argv stable rather than silently changing
-//!   what "the project" means for existing users. There is no plugin-side
-//!   preflight: it would add a second, divergent rule on top of hapx's, and hapx
-//!   already reports a broken manifest or a missing binary on stderr.
+//!   argv leaves the workspace to Zed's LSP `initialize` (`workspaceFolders`,
+//!   then `rootUri`/`rootPath`), and hapx discovers projects from those roots
+//!   with its default `auto` policy. It deliberately does not pass
+//!   `--project-path`: that flag names an exact project root, so pinning the
+//!   worktree root there would fail `initialize` whenever the opened folder is
+//!   not itself a HarmonyOS project. Users who want to pin a specific project
+//!   or tune discovery can override `lsp.hapx.binary.arguments` (see the
+//!   README). There is no plugin-side preflight: it would add a second,
+//!   divergent rule on top of hapx's, and hapx already reports a broken
+//!   manifest or a missing binary on stderr.
 //! - **The extension never talks the LSP.** hapx `serve lsp` owns stdout; the
 //!   extension only chooses the argv and the extra environment.
 //!
@@ -218,27 +215,25 @@ struct LaunchPlan {
     env: Vec<(String, String)>,
 }
 
-/// The default argv: the experimental in-process native server for **one
-/// project**, whose root is the worktree root.
+/// The default argv: the experimental in-process native server.
 ///
-/// `--project-path` names the project itself, so a worktree root without a
-/// usable `build-profile.json5` is an `initialize` error rather than a detached
-/// session — the server has no directory to search, and it does not guess one.
-/// Passing the worktree root as a *workspace* instead of pinning it as a project
-/// is; a user who wants the detached file service before that lands
-/// overrides `lsp.hapx.binary.arguments` (see the README).
+/// `--project-path` is deliberately absent. The workspace comes from Zed's LSP
+/// `initialize` (`workspaceFolders`, then `rootUri`/`rootPath`), and hapx's
+/// default `auto` discovery attaches a project at the workspace root, projects
+/// below it, or an enclosing project above it. Pinning `--project-path <opened
+/// root>` would instead require the opened folder itself to be an exact project
+/// root and make `initialize` fail for a parent workspace or module
+/// subdirectory.
 ///
 /// `--experimental` is required. The default `hapx serve lsp` remains the
 /// DevEco `standardIndex.js` multi-project broker, which is a different feature
 /// with different semantics; this extension pins the native backend so the
 /// editor experience cannot silently change under it.
-fn default_arguments(project_root: &str) -> Vec<String> {
+fn default_arguments() -> Vec<String> {
     vec![
         "serve".to_owned(),
         "lsp".to_owned(),
         "--experimental".to_owned(),
-        "--project-path".to_owned(),
-        project_root.to_owned(),
     ]
 }
 
@@ -248,11 +243,11 @@ fn default_arguments(project_root: &str) -> Vec<String> {
 ///
 /// 1. `binary.path` when set and non-blank, otherwise `hapx` from `PATH`.
 /// 2. `binary.arguments` when set and non-empty, otherwise the session selected
-///    by `lsp.hapx.settings.launch`: `standalone` keeps
-///    [`default_arguments`] for this worktree root, `shared` builds the bridge
-///    argv ([`shared_arguments`]). An explicit argument list is passed through
-///    verbatim and therefore wins over the launch selection, so power users can
-///    target another subcommand or add `--verbose`.
+///    by `lsp.hapx.settings.launch`: `standalone` uses [`default_arguments`],
+///    `shared` builds the bridge argv ([`shared_arguments`]). An explicit
+///    argument list is passed through verbatim and therefore wins over the
+///    launch selection, so power users can target another subcommand, pin a
+///    project with `--project-path`, or add `--verbose`.
 /// 3. `binary.env` entries, sorted for a deterministic command line. Nothing is
 ///    added by default, so Zed's shell environment is inherited unchanged.
 fn plan_launch(
@@ -261,7 +256,6 @@ fn plan_launch(
     configured_env: Option<HashMap<String, String>>,
     launch: Option<LaunchSettings>,
     discovered_path: Option<String>,
-    project_root: &str,
 ) -> Result<LaunchPlan> {
     let command = match configured_path {
         Some(path) if !path.trim().is_empty() => path,
@@ -286,7 +280,7 @@ fn plan_launch(
                             .to_owned(),
                     );
                 }
-                default_arguments(project_root)
+                default_arguments()
             }
             ServerMode::Shared => shared_arguments(launch.as_ref()),
         },
@@ -344,7 +338,6 @@ impl Extension for ArktsExtension {
             binary.and_then(|binary| binary.env.clone()),
             launch_settings,
             worktree.which(HAPX_BINARY),
-            &worktree.root_path(),
         );
 
         match launch {
@@ -381,27 +374,21 @@ mod tests {
     }
 
     #[test]
-    fn defaults_to_the_experimental_server_on_the_worktree_root() {
+    fn defaults_to_the_experimental_server_without_a_project_pin() {
         let plan = plan_launch(
             None,
             None,
             None,
             None,
             Some("/usr/local/bin/hapx".to_owned()),
-            "/home/user/MyApplication",
         )
         .expect("the discovered binary is enough to plan a launch");
 
         assert_eq!(plan.command, "/usr/local/bin/hapx");
-        assert_eq!(
-            plan.args,
-            [
-                "serve",
-                "lsp",
-                "--experimental",
-                "--project-path",
-                "/home/user/MyApplication",
-            ]
+        assert_eq!(plan.args, ["serve", "lsp", "--experimental"]);
+        assert!(
+            !plan.args.iter().any(|arg| arg == "--project-path"),
+            "the server derives its workspace from Zed's initialize params"
         );
         assert!(
             plan.env.is_empty(),
@@ -417,7 +404,6 @@ mod tests {
             None,
             None,
             Some("/usr/local/bin/hapx".to_owned()),
-            "/home/user/MyApplication",
         )
         .expect("an explicit path always plans");
 
@@ -432,7 +418,6 @@ mod tests {
             None,
             None,
             Some("/usr/local/bin/hapx".to_owned()),
-            "/home/user/MyApplication",
         )
         .expect("a blank path is not a path");
 
@@ -451,7 +436,6 @@ mod tests {
             None,
             None,
             Some("/usr/local/bin/hapx".to_owned()),
-            "/home/user/MyApplication",
         )
         .expect("the discovered binary is enough to plan a launch");
 
@@ -466,14 +450,10 @@ mod tests {
             None,
             None,
             Some("/usr/local/bin/hapx".to_owned()),
-            "/home/user/MyApplication",
         )
         .expect("an empty list is not an argument list");
 
-        assert_eq!(
-            plan.args.last().map(String::as_str),
-            Some("/home/user/MyApplication")
-        );
+        assert_eq!(plan.args, ["serve", "lsp", "--experimental"]);
     }
 
     #[test]
@@ -487,7 +467,6 @@ mod tests {
             ])),
             None,
             Some("/usr/local/bin/hapx".to_owned()),
-            "/home/user/MyApplication",
         )
         .expect("the discovered binary is enough to plan a launch");
 
@@ -512,7 +491,6 @@ mod tests {
                 endpoint: None,
             }),
             Some("/usr/local/bin/hapx".to_owned()),
-            "/home/user/MyApplication",
         )
         .expect("the shared bridge plans without a project root");
 
@@ -535,7 +513,6 @@ mod tests {
                 endpoint: Some("tcp:127.0.0.1:9300".to_owned()),
             }),
             Some("/usr/local/bin/hapx".to_owned()),
-            "/home/user/MyApplication",
         )
         .expect("the shared bridge plans");
 
@@ -566,7 +543,6 @@ mod tests {
                 endpoint: None,
             }),
             Some("/usr/local/bin/hapx".to_owned()),
-            "/home/user/MyApplication",
         )
         .expect_err("transport is meaningless in standalone mode");
 
@@ -585,7 +561,6 @@ mod tests {
                 endpoint: None,
             }),
             Some("/usr/local/bin/hapx".to_owned()),
-            "/home/user/MyApplication",
         )
         .expect("an explicit argv is passed through");
 
@@ -624,7 +599,7 @@ mod tests {
 
     #[test]
     fn a_missing_binary_reports_an_actionable_error() {
-        let error = plan_launch(None, None, None, None, None, "/home/user/MyApplication")
+        let error = plan_launch(None, None, None, None, None)
             .expect_err("without a binary there is nothing to launch");
 
         assert_eq!(error, MISSING_HAPX_MESSAGE);
