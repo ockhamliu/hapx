@@ -101,7 +101,7 @@ dependencies = [
 
 [[package]]
 name = "arkts-format"
-version = "0.0.1-alpha.2"
+version = "0.0.1"
 dependencies = [
  "arkts-syntax",
  "hapx-format",
@@ -110,7 +110,7 @@ dependencies = [
 
 [[package]]
 name = "arkts-lsp"
-version = "0.0.1-alpha.2"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "arkts-format",
@@ -138,7 +138,7 @@ dependencies = [
 
 [[package]]
 name = "arkts-lsp-test-support"
-version = "0.0.1-alpha.2"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "arkts-lsp",
@@ -156,7 +156,7 @@ dependencies = [
 
 [[package]]
 name = "arkts-mmap-text"
-version = "0.0.1-alpha.2"
+version = "0.0.1"
 dependencies = [
  "libc",
  "memmap2",
@@ -165,7 +165,7 @@ dependencies = [
 
 [[package]]
 name = "arkts-syntax"
-version = "0.0.1-alpha.2"
+version = "0.0.1"
 dependencies = [
  "text-size",
  "unicode-ident",
@@ -1370,7 +1370,7 @@ dependencies = [
 
 [[package]]
 name = "hapx"
-version = "0.0.1-alpha.2"
+version = "0.0.1"
 dependencies = [
  "anstream",
  "anstyle",
@@ -1436,7 +1436,7 @@ dependencies = [
 
 [[package]]
 name = "hapx-config"
-version = "0.0.1-alpha.2"
+version = "0.0.1"
 dependencies = [
  "hapx-format",
  "hapx-format-test-support",
@@ -1449,7 +1449,7 @@ dependencies = [
 
 [[package]]
 name = "hapx-debug"
-version = "0.0.1-alpha.2"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "globset",
@@ -1461,7 +1461,7 @@ dependencies = [
 
 [[package]]
 name = "hapx-format"
-version = "0.0.1-alpha.2"
+version = "0.0.1"
 dependencies = [
  "hapx-format-test-support",
  "proptest",
@@ -1469,7 +1469,7 @@ dependencies = [
 
 [[package]]
 name = "hapx-format-test-support"
-version = "0.0.1-alpha.2"
+version = "0.0.1"
 dependencies = [
  "serde_json",
  "sha2 0.10.9",
@@ -1478,7 +1478,7 @@ dependencies = [
 
 [[package]]
 name = "hapx-project"
-version = "0.0.1-alpha.2"
+version = "0.0.1"
 dependencies = [
  "json5",
  "serde",
@@ -1813,7 +1813,7 @@ dependencies = [
 
 [[package]]
 name = "index"
-version = "0.0.1-alpha.2"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "serde",
@@ -2178,7 +2178,7 @@ dependencies = [
 
 [[package]]
 name = "lsp-test-server"
-version = "0.0.1-alpha.2"
+version = "0.0.1"
 dependencies = [
  "lsp-server",
  "lsp-types",
@@ -4711,7 +4711,7 @@ dependencies = [
 
 [[package]]
 name = "xtask"
-version = "0.0.1-alpha.2"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "memchr",
