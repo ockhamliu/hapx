@@ -397,13 +397,15 @@ fn create_draft() -> Result<()> {
             "--draft",
             "--verify-tag",
         ])
-        .args(["--title", &tag, "--generate-notes"]);
+        .args(["--title", &tag]);
         if !version.pre.is_empty() {
             gh.arg("--prerelease");
         }
         let notes = changelog::draft_notes(&version)?;
         if let Some(notes) = &notes {
             gh.arg("--notes-file").arg(notes.path());
+        } else {
+            gh.arg("--generate-notes");
         }
         notes
     };
