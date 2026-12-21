@@ -1,0 +1,16 @@
+{
+  "plugins": ["arkts"],
+  "rules": {
+    "arkts/system-api-version": [
+      "error",
+      {
+        "minApiVersion": 9,
+        "apis": {
+          "@ohos.promptAction.promptAction.openCustomDialog": {
+            "since": 12
+          }
+        }
+      }
+    ]
+  }
+}

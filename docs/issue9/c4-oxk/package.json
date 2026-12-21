@@ -1,0 +1,9 @@
+{
+  "name": "hapx-c4-oxk-evaluation",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pinned OXK dependency for the C4 format/lint evaluation",
+  "dependencies": {
+    "@ohos-rs/oxk": "0.10.0"
+  }
+}

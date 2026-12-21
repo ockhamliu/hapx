@@ -1,0 +1,6 @@
+{
+  "plugins": ["arkts"],
+  "rules": {
+    "arkts/system-api-version": ["error", { "minApiVersion": 12 }]
+  }
+}

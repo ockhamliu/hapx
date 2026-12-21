@@ -1,0 +1,9 @@
+{
+  "plugins": ["arkts"],
+  "rules": {
+    "arkts/no-symbol": "error",
+    "arkts/no-var": "error",
+    "arkts/no-any-unknown": "warn",
+    "arkts/no-as-const": "error"
+  }
+}

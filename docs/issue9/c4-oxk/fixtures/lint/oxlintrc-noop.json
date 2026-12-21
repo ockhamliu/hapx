@@ -1,0 +1,7 @@
+{
+  "plugins": ["arkts"],
+  "rules": {
+    "arkts/unique-names": "error",
+    "arkts/no-decl-merging": "error"
+  }
+}
