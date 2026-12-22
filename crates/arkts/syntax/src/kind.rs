@@ -49,6 +49,13 @@ pub enum SyntaxKind {
     StructDeclaration,
     InterfaceDeclaration,
     AnnotationDeclaration,
+    /// One `@Name` or `@Name(argument)` annotation use.
+    ///
+    /// The explicit static ETS grammar builds this node so annotation
+    /// arguments are structured expressions a later validation pass can read.
+    /// Ordinary ArkTS 1.1, TypeScript and JavaScript keep decorators as a flat
+    /// token run on the decorated item.
+    Decorator,
     EnumDeclaration,
     /// The `: type` annotation a static ETS enum declares its underlying type
     /// with (`enum E: byte { … }`). Holds the colon and the type annotation.
@@ -91,6 +98,28 @@ pub enum SyntaxKind {
     SequenceExpression,
     ArrowFunctionExpression,
     NewExpression,
+    /// A static ETS class instance creation (`new Value()`, `new Value`).
+    ///
+    /// The constructed type and optional argument list are the node's children.
+    /// Only the explicit [`crate::LanguageMode::EtsStatic`] grammar produces
+    /// it; every other mode keeps [`SyntaxKind::NewExpression`].
+    EtsNewClassInstanceExpression,
+    /// A static ETS one-dimensional array creation (`new int[3]`).
+    EtsNewArrayInstanceExpression,
+    /// A static ETS array creation with two or more dimensions
+    /// (`new int[2][3]`).
+    EtsNewMultiDimArrayInstanceExpression,
+    /// A static ETS `instanceof` expression whose right operand is a type.
+    EtsInstanceOfExpression,
+    /// A static ETS trailing-block expression: a call followed by a braced
+    /// block (`withParam(5) { work() }`).
+    ///
+    /// In an ArkUI 1.2 component context the same bytes become an
+    /// [`SyntaxKind::EtsComponentExpression`] instead.
+    EtsTrailingBlockExpression,
+    /// A static ETS leading-dot attribute chain (`.fontSize(16)`), the body
+    /// form of an `@Extend` or `@Styles` function.
+    EtsLeadingDotExpression,
     TemplateExpression,
     TaggedTemplateExpression,
     SpreadElement,

@@ -46,7 +46,7 @@ use arkts_lsp::features::diagnostics::result_id_for;
 use arkts_lsp::project::SdkVersions;
 use arkts_lsp::project::model::{ModuleModel, ProjectModel};
 use arkts_lsp::resolution::sdk::SdkModel;
-use arkts_lsp::syntax::{LanguageMode, ParseConfig};
+use arkts_lsp::syntax::{LanguageMode, ParseConfig, SyntaxKind};
 use arkts_lsp::text::{Document, LanguageKind, path_to_uri};
 use arkts_lsp_test_support::protocol::path_uri as uri;
 
@@ -1835,10 +1835,11 @@ fn path_text(path: &Path) -> String {
 
 #[test]
 fn a_project_declaring_ark_ts_1_2_parses_only_its_ets_sources_as_static_ets() {
-    // `struct` is an ArkTS 1.1 declaration: under static ETS (which inherits no
-    // ArkTS 1.1 feature) its bytes are a syntax error. That makes the config
-    // move observable in the parse the snapshot actually serves.
-    const STRUCT_PAGE: &str = "struct Page { build() { } }\n";
+    // The two grammars read the same trailing block differently: ArkTS 1.1
+    // reads it as an implicit ArkUI component, while static ETS outside an
+    // explicit component context reads a trailing-block expression. That makes
+    // the config move observable in the parse the snapshot actually serves.
+    const STRUCT_PAGE: &str = "struct Page { build() { Column() {} } }\n";
     let temp = static_ets_project(Some("1.2"), STRUCT_PAGE);
     let root = temp.path();
     let mut host = host_for_project(root, None);
@@ -1874,8 +1875,16 @@ fn a_project_declaring_ark_ts_1_2_parses_only_its_ets_sources_as_static_ets() {
         .parse_file(Path::new(&page))
         .expect("the page parses");
     assert!(
-        !parsed.output.errors.is_empty(),
-        "the static parse is the one served: ArkTS 1.1's struct is not a static declaration"
+        parsed.output.errors.is_empty()
+            && parsed
+                .output
+                .green
+                .contains_node(SyntaxKind::EtsTrailingBlockExpression)
+            && !parsed
+                .output
+                .green
+                .contains_node(SyntaxKind::EtsComponentExpression),
+        "the static parse is the one served: the trailing block is not an implicit ArkUI component"
     );
 
     // Open and closed files share the one derivation: declaring the editor
@@ -1904,7 +1913,11 @@ fn a_project_declaring_ark_ts_1_2_parses_only_its_ets_sources_as_static_ets() {
         .parse_file(Path::new(&page))
         .expect("the page parses");
     assert!(
-        parsed.output.errors.is_empty(),
+        parsed.output.errors.is_empty()
+            && parsed
+                .output
+                .green
+                .contains_node(SyntaxKind::EtsComponentExpression),
         "the default `.ets` path keeps the ArkTS 1.1 grammar unchanged"
     );
 

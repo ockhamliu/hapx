@@ -81,6 +81,24 @@ pub fn code_for_kind(kind: Option<SyntaxErrorKind>) -> DiagnosticCode {
             DiagnosticCode::SyntaxEtsEnumMemberInitializerRequired
         }
         Some(SyntaxErrorKind::EtsModifierNotAllowed) => DiagnosticCode::SyntaxEtsModifierNotAllowed,
+        Some(SyntaxErrorKind::EtsAnnotationWhitespace) => {
+            DiagnosticCode::SyntaxEtsAnnotationWhitespace
+        }
+        Some(SyntaxErrorKind::EtsAnnotationNotTopLevel) => {
+            DiagnosticCode::SyntaxEtsAnnotationNotTopLevel
+        }
+        Some(SyntaxErrorKind::EtsInvalidAnnotationValue) => {
+            DiagnosticCode::SyntaxEtsInvalidAnnotationValue
+        }
+        Some(SyntaxErrorKind::EtsAnnotationArgumentInitializer) => {
+            DiagnosticCode::SyntaxEtsAnnotationArgumentInitializer
+        }
+        Some(SyntaxErrorKind::EtsAnnotationSingleArgument) => {
+            DiagnosticCode::SyntaxEtsAnnotationSingleArgument
+        }
+        Some(SyntaxErrorKind::EtsArrayDimensionRequired) => {
+            DiagnosticCode::SyntaxEtsArrayDimensionRequired
+        }
         // `UnexpectedToken` and any unclassified error fall back to 2001.
         Some(SyntaxErrorKind::UnexpectedToken) | None => DiagnosticCode::SyntaxUnexpectedToken,
     }
@@ -307,6 +325,12 @@ mod tests {
             (SyntaxErrorKind::EtsEnumUnderlyingType, 2011),
             (SyntaxErrorKind::EtsEnumMemberInitializerRequired, 2012),
             (SyntaxErrorKind::EtsModifierNotAllowed, 2013),
+            (SyntaxErrorKind::EtsAnnotationWhitespace, 2015),
+            (SyntaxErrorKind::EtsAnnotationNotTopLevel, 2016),
+            (SyntaxErrorKind::EtsInvalidAnnotationValue, 2017),
+            (SyntaxErrorKind::EtsAnnotationArgumentInitializer, 2018),
+            (SyntaxErrorKind::EtsAnnotationSingleArgument, 2019),
+            (SyntaxErrorKind::EtsArrayDimensionRequired, 2020),
         ] {
             let code = code_for_kind(Some(kind));
             assert_eq!(code.number(), number, "kind {kind:?}");

@@ -1072,7 +1072,7 @@ impl State<'_> {
         }
     }
 
-    fn parse_type_arguments(&mut self) {
+    pub(super) fn parse_type_arguments(&mut self) {
         debug_assert!(self.at(TokenKind::Lt));
         self.bump();
         while !self.at(TokenKind::Eof) {

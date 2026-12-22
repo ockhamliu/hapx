@@ -68,6 +68,14 @@ struct EnumBody {
     members_without_initializer: Vec<TextRange>,
 }
 
+/// Whether a static ETS struct decorator declares an ArkUI component.
+///
+/// A struct without one of these decorators still parses, but its `build`
+/// body stays ordinary code rather than an ArkUI 1.2 component context.
+fn is_ets_static_component_decorator(name: &str) -> bool {
+    matches!(name, "Component" | "ComponentV2" | "Entry" | "CustomDialog")
+}
+
 /// Whether `word` is a TypeScript keyword. Keyword *names* need a member
 /// continuation to start a member, while plain identifiers never do (the
 /// reference's `isKeyword`; the list is the customized TypeScript's
@@ -677,16 +685,25 @@ impl State<'_> {
             return Some(self.parse_package_declaration(start, context));
         }
         if self.at(TokenKind::At) && self.nth_word(1, "interface") {
-            self.require_feature(
-                SyntaxFeature::AnnotationDeclaration,
-                "annotation declarations require the ArkTS syntax feature",
-            );
-            return self.parse_annotation_declaration(start);
+            if !self.is_ets_static() {
+                self.require_feature(
+                    SyntaxFeature::AnnotationDeclaration,
+                    "annotation declarations require the ArkTS syntax feature",
+                );
+            }
+            return self.parse_annotation_declaration(start, context);
         }
         let decorators = self.parse_decorators();
         let decorated_start = decorators
             .first()
             .map_or(start, |decorator| decorator.range.start());
+        // A decorated annotation declaration (`@Retention("SOURCE")
+        // @interface Mark`) reaches `@interface` only after its decorators.
+        if self.is_ets_static() && self.at(TokenKind::At) && self.nth_word(1, "interface") {
+            let mut item = self.parse_annotation_declaration(start, context)?;
+            item.decorators = decorators;
+            return Some(item);
+        }
 
         let mut is_export = false;
         // `export` is a member modifier with the same lookahead as the other
@@ -713,6 +730,16 @@ impl State<'_> {
             if self.at(TokenKind::Eq) {
                 return self.parse_export_assignment(decorated_start, decorators);
             }
+        }
+        if is_export
+            && self.is_ets_static()
+            && self.at(TokenKind::At)
+            && self.nth_word(1, "interface")
+        {
+            let mut item = self.parse_annotation_declaration(start, context)?;
+            item.is_export = true;
+            item.decorators = decorators;
+            return Some(item);
         }
         let modifier_start = self.cursor;
         while self.current_is_modifier(context) {
@@ -799,22 +826,22 @@ impl State<'_> {
             // reference).
             if !Self::member_position(context) && self.nth_word(1, "enum") {
                 self.bump();
-                self.parse_body_declaration(decorated_start, ItemKind::Enum)
+                self.parse_body_declaration(decorated_start, ItemKind::Enum, &decorators)
             } else {
                 self.parse_variable(decorated_start, Self::member_position(context))
             }
         } else if !Self::member_position(context) && matches!(self.current_text(), "let" | "var") {
             self.parse_variable(decorated_start, false)
         } else if !member_only && self.word("function") {
-            self.parse_function(decorated_start, None)
+            self.parse_function(decorated_start, None, &decorators)
         } else if let Some(kind) = self.declaration_kind().filter(|_| !member_only) {
-            if kind == ItemKind::Struct {
+            if kind == ItemKind::Struct && !self.is_ets_static() {
                 self.require_feature(
                     SyntaxFeature::StructDeclaration,
                     "struct declarations require the ArkTS syntax feature",
                 );
             }
-            self.parse_body_declaration(decorated_start, kind)
+            self.parse_body_declaration(decorated_start, kind, &decorators)
         } else if self.word("type") && !member_only {
             // A type alias is a *statement* form: it can only appear where the
             // statement list parses declarations (module, namespace, block). A
@@ -831,7 +858,7 @@ impl State<'_> {
             // alias is re-parsed as a sibling, probed).
             self.parse_type_alias(decorated_start)
         } else if Self::member_position(context) && self.starts_method() {
-            self.parse_function(decorated_start, Some(ItemKind::Function))
+            self.parse_function(decorated_start, Some(ItemKind::Function), &decorators)
         } else if Self::member_position(context) && self.is_call_or_construct_signature() {
             // `(value: string): number;` call signature / `new (...): T;`
             // construct signature member: the head group and optional
@@ -1079,7 +1106,18 @@ impl State<'_> {
     fn parse_decorators(&mut self) -> Vec<Decorator> {
         let mut decorators = Vec::new();
         while self.at(TokenKind::At) {
+            // `@interface` opens an annotation declaration, not one more
+            // decorator. Stop before it so a decorated declaration such as
+            // `@Retention("SOURCE") @interface Mark` keeps its declaration
+            // head after the decorator list.
+            if self.is_ets_static() && self.nth_word(1, "interface") {
+                break;
+            }
             let start = self.start();
+            // Static ETS annotation uses are structured nodes so their
+            // arguments can be validated after the tree exists. The ordinary
+            // grammars keep the historical flat token run.
+            let marker = self.is_ets_static().then(|| self.start_node());
             self.bump();
             let name = if self.at(TokenKind::Ident) {
                 let name = self.current_text().to_string();
@@ -1090,11 +1128,40 @@ impl State<'_> {
                 String::new()
             };
             if self.at(TokenKind::LParen) {
-                self.skip_balanced(
-                    TokenKind::LParen,
-                    TokenKind::RParen,
-                    SyntaxErrorKind::MissingParen,
-                );
+                if self.is_ets_static() {
+                    // Annotation arguments are validated as constant shapes,
+                    // never as scopes of their own. A malformed arrow or class
+                    // value therefore must not leak its body items into the
+                    // enclosing declaration.
+                    self.push_nested_body_frame();
+                    self.bump();
+                    while !self.at(TokenKind::RParen) && !self.at(TokenKind::Eof) {
+                        if self.parse_expression_bp(2).is_none() {
+                            self.expected_expression();
+                            break;
+                        }
+                        if self.at(TokenKind::Comma) {
+                            self.bump();
+                        } else {
+                            break;
+                        }
+                    }
+                    if self.at(TokenKind::RParen) {
+                        self.bump();
+                    } else {
+                        self.error_current(SyntaxErrorKind::LexTokenExpected, "')' expected.");
+                    }
+                    self.pop_nested_body_frame();
+                } else {
+                    self.skip_balanced(
+                        TokenKind::LParen,
+                        TokenKind::RParen,
+                        SyntaxErrorKind::MissingParen,
+                    );
+                }
+            }
+            if let Some(marker) = marker {
+                self.complete_node(marker, super::SyntaxKind::Decorator);
             }
             decorators.push(Decorator {
                 name,
@@ -1104,13 +1171,39 @@ impl State<'_> {
         decorators
     }
 
-    fn parse_annotation_declaration(&mut self, start: TextSize) -> Option<Item> {
+    fn parse_annotation_declaration(
+        &mut self,
+        start: TextSize,
+        context: ItemContext,
+    ) -> Option<Item> {
+        let at = self.current().range;
+        let interface = self.tokens.get(self.cursor + 1).map(|token| token.range);
+        if self.is_ets_static()
+            && let Some(interface) = interface
+        {
+            let gap = TextRange::new(at.end(), interface.start());
+            if gap.start() < gap.end() {
+                self.errors.push(SyntaxError::with_kind(
+                    gap,
+                    SyntaxErrorKind::EtsAnnotationWhitespace,
+                    "Whitespace is not allowed between `@` and `interface`",
+                ));
+            }
+            if context != ItemContext::Module {
+                self.errors.push(SyntaxError::with_kind(
+                    TextRange::new(start, interface.end()),
+                    SyntaxErrorKind::EtsAnnotationNotTopLevel,
+                    "Annotation declarations are only allowed at the top level",
+                ));
+            }
+        }
         self.bump();
         self.bump();
         Some(self.parse_named_body_declaration(
             start,
             ItemKind::Annotation,
             BodyHeader::Declaration,
+            &[],
         ))
     }
 
@@ -2014,7 +2107,12 @@ impl State<'_> {
         })
     }
 
-    fn parse_function(&mut self, start: TextSize, forced: Option<ItemKind>) -> Option<Item> {
+    fn parse_function(
+        &mut self,
+        start: TextSize,
+        forced: Option<ItemKind>,
+        decorators: &[Decorator],
+    ) -> Option<Item> {
         if forced.is_none() {
             self.bump();
         }
@@ -2198,10 +2296,28 @@ impl State<'_> {
         if self.at(TokenKind::Colon) {
             self.parse_return_type_annotation();
         }
+        let ets_static_ui_body = self.is_ets_static()
+            && ((name.as_deref().is_some_and(|name| {
+                self.ets_static.component > 0 && matches!(name, "build" | "pageTransition")
+            })) || decorators
+                .iter()
+                .any(|decorator| matches!(decorator.name.as_str(), "Builder" | "LocalBuilder")));
+        let ets_static_extend_body = self.is_ets_static()
+            && decorators.iter().any(|decorator| {
+                matches!(
+                    decorator.name.as_str(),
+                    "Extend" | "AnimatableExtend" | "Styles"
+                )
+            });
+        let ui_callback = self.take_ets_static_ui_callback();
         let (body_range, members, end) = if self.at(TokenKind::LBrace) {
             let open = self.start();
             self.bump();
-            let members = self.parse_items(ItemContext::Block);
+            let members = self.with_ets_static_body_context(
+                ets_static_ui_body || ui_callback,
+                ets_static_extend_body,
+                |parser| parser.parse_items(ItemContext::Block),
+            );
             if self.at(TokenKind::RBrace) {
                 self.bump();
                 let end = self.previous_end();
@@ -3156,9 +3272,14 @@ impl State<'_> {
         (end > start).then(|| TextRange::new(start, end))
     }
 
-    fn parse_body_declaration(&mut self, start: TextSize, kind: ItemKind) -> Option<Item> {
+    fn parse_body_declaration(
+        &mut self,
+        start: TextSize,
+        kind: ItemKind,
+        decorators: &[Decorator],
+    ) -> Option<Item> {
         self.bump();
-        Some(self.parse_named_body_declaration(start, kind, BodyHeader::Declaration))
+        Some(self.parse_named_body_declaration(start, kind, BodyHeader::Declaration, decorators))
     }
 
     /// Parse a class expression (`class name? <header> { members }`, the
@@ -3186,8 +3307,12 @@ impl State<'_> {
         let start = self.start();
         self.bump();
         self.push_nested_body_frame();
-        let mut item =
-            self.parse_named_body_declaration(start, ItemKind::Class, BodyHeader::ClassExpression);
+        let mut item = self.parse_named_body_declaration(
+            start,
+            ItemKind::Class,
+            BodyHeader::ClassExpression,
+            &[],
+        );
         let nested = self.pop_nested_body_frame();
         let completed = self.complete_node(marker, super::SyntaxKind::ClassExpression);
         item.kind = ItemKind::ClassExpression;
@@ -3324,6 +3449,7 @@ impl State<'_> {
         start: TextSize,
         kind: ItemKind,
         header: BodyHeader,
+        decorators: &[Decorator],
     ) -> Item {
         // A reserved word is no class expression's name: the reference takes
         // a contextual keyword (`class implements {}` names it `implements`)
@@ -3549,6 +3675,15 @@ impl State<'_> {
                 // `ThrowStatement` with zero diagnostics), so it uses the
                 // module-like context instead of the member-only one.
                 self.parse_items(ItemContext::Namespace)
+            } else if kind == ItemKind::Struct
+                && self.is_ets_static()
+                && decorators
+                    .iter()
+                    .any(|decorator| is_ets_static_component_decorator(&decorator.name))
+            {
+                self.with_ets_static_context(true, false, false, false, |parser| {
+                    parser.parse_items(ItemContext::Member)
+                })
             } else {
                 self.parse_items(ItemContext::Member)
             };

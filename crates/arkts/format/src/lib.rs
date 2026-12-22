@@ -240,7 +240,10 @@ impl ArktsDocument {
                 .map_err(ArktsFormatError::Render);
         }
 
-        let mut document = layout::build(&self.parsed.green);
+        let mut document = layout::build(
+            &self.parsed.green,
+            self.config.language_mode == arkts_syntax::LanguageMode::EtsStatic,
+        );
         if self.source.starts_with('\u{feff}') {
             document = Doc::concat([Doc::text("\u{feff}"), document]);
         }

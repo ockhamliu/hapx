@@ -286,16 +286,19 @@ fn static_ets_is_an_explicit_language_mode() {
     assert_eq!(LanguageMode::EtsStatic.name(), "ets-static");
     assert_eq!(LanguageMode::ArkTs.name(), "arkts");
 
-    // The selected mode reaches the parser. A struct is an ArkTS 1.1
-    // capability (`SyntaxFeature::StructDeclaration`); the static mode asks for
-    // no ArkTS 1.1 capability, so the same bytes do not silently parse as 1.1.
-    let source = "struct S { field: number }\n";
+    // The selected mode reaches the parser: a package declaration is part of
+    // the static ETS grammar and has no ordinary ArkTS 1.1 reading.
+    let source = "package a.b;\n";
     let arkts = parse_config(source, ParseConfig::arkts());
-    assert!(arkts.errors.is_empty(), "{:?}", arkts.errors);
+    assert!(
+        !arkts.errors.is_empty(),
+        "ArkTS 1.1 reads `package` as an ordinary identifier"
+    );
     let static_ets = parse_config(source, ParseConfig::ets_static());
     assert!(
-        !static_ets.errors.is_empty(),
-        "static ETS must not inherit ArkTS 1.1's struct capability"
+        static_ets.errors.is_empty(),
+        "the explicit static mode accepts its package declaration: {:?}",
+        static_ets.errors
     );
     assert_lossless(source, &static_ets);
     assert_eq!(

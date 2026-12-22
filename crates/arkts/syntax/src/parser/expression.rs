@@ -175,6 +175,19 @@ impl State<'_> {
                 left = self.complete_node(marker, super::SyntaxKind::ConditionalExpression);
                 continue;
             }
+            // Static ETS spells the right operand of `instanceof` as a type,
+            // not an ordinary expression (`value instanceof Value`). The pair
+            // is recorded in its own node, so the type operand keeps its type
+            // grammar here instead of being re-read as a value.
+            if self.is_ets_static() && self.current_text() == "instanceof" && minimum_bp <= 11 {
+                let marker = left.precede(&mut self.events);
+                self.bump();
+                if self.at_type_recovery_boundary() || self.parse_type_bp(0).is_none() {
+                    self.type_error("expected type after 'instanceof'");
+                }
+                left = self.complete_node(marker, super::SyntaxKind::EtsInstanceOfExpression);
+                continue;
+            }
             let Some((left_bp, right_bp, kind)) = self.infix_binding_power() else {
                 break;
             };
@@ -840,6 +853,9 @@ impl State<'_> {
     }
 
     fn parse_new_expression_body(&mut self) -> CompletedMarker {
+        if self.is_ets_static() {
+            return self.parse_ets_static_new_expression();
+        }
         let marker = self.start_node();
         self.bump();
         let Some(mut callee) = self.parse_prefix_expression(true) else {
@@ -867,6 +883,72 @@ impl State<'_> {
             }
         }
         self.complete_node(marker, super::SyntaxKind::NewExpression)
+    }
+
+    /// A static ETS `new` expression.
+    ///
+    /// The constructed type is read in entity-name form (`Foo`, `Foo.Bar`,
+    /// `Foo<T>`), followed by either `[dimension]` groups for an array
+    /// creation or an argument list for a class instance creation. More
+    /// elaborate constructed types stay outside this preview.
+    fn parse_ets_static_new_expression(&mut self) -> CompletedMarker {
+        let marker = self.start_node();
+        self.bump();
+        if !self.parse_ets_static_new_type() {
+            self.expected_expression();
+            return self.complete_node(marker, super::SyntaxKind::EtsNewClassInstanceExpression);
+        }
+        if self.at(TokenKind::LBracket) {
+            let mut dimensions = 0usize;
+            while self.at(TokenKind::LBracket) {
+                self.bump();
+                if self.at(TokenKind::RBracket) {
+                    self.error_current(
+                        SyntaxErrorKind::EtsArrayDimensionRequired,
+                        "Expression to initialize array element is missing",
+                    );
+                } else if self.parse_expression_bp(2).is_none() {
+                    self.expected_expression();
+                }
+                if self.at(TokenKind::RBracket) {
+                    self.bump();
+                } else {
+                    self.error_current(SyntaxErrorKind::LexTokenExpected, "']' expected.");
+                }
+                dimensions += 1;
+            }
+            let kind = if dimensions == 1 {
+                super::SyntaxKind::EtsNewArrayInstanceExpression
+            } else {
+                super::SyntaxKind::EtsNewMultiDimArrayInstanceExpression
+            };
+            return self.complete_node(marker, kind);
+        }
+        if self.at(TokenKind::LParen) {
+            self.bump();
+            self.parse_call_arguments();
+        }
+        self.complete_node(marker, super::SyntaxKind::EtsNewClassInstanceExpression)
+    }
+
+    /// The constructed type of a static ETS `new` expression: an entity name
+    /// with optional qualifiers and one type-argument list.
+    fn parse_ets_static_new_type(&mut self) -> bool {
+        let marker = self.start_node();
+        if !self.at_name() {
+            self.complete_node(marker, super::SyntaxKind::Error);
+            return false;
+        }
+        self.bump();
+        while self.at(TokenKind::Dot) && self.nth_is_name(1) {
+            self.bump();
+            self.bump();
+        }
+        if self.at(TokenKind::Lt) {
+            self.parse_type_arguments();
+        }
+        self.complete_node(marker, super::SyntaxKind::TypeReference);
+        true
     }
 
     fn parse_template_expression(&mut self, marker: Marker) -> CompletedMarker {
@@ -903,12 +985,19 @@ impl State<'_> {
     /// binder binds the body declarations from) or an expression. `None` for
     /// the expression body — the arrow's own span is then its scope span.
     fn parse_arrow_body(&mut self) -> Option<Item> {
+        let ui_callback = self.take_ets_static_ui_callback();
         if self.at(TokenKind::LBrace) {
-            return Some(self.parse_braced_body("expected '}' after arrow function body"));
+            return Some(
+                self.with_ets_static_body_context(ui_callback, false, |parser| {
+                    parser.parse_braced_body("expected '}' after arrow function body")
+                }),
+            );
         }
-        if self.at_expression_terminator() || self.parse_expression_bp(2).is_none() {
-            self.expected_expression();
-        }
+        self.with_ets_static_body_context(ui_callback, false, |parser| {
+            if parser.at_expression_terminator() || parser.parse_expression_bp(2).is_none() {
+                parser.expected_expression();
+            }
+        });
         None
     }
 
@@ -979,8 +1068,13 @@ impl State<'_> {
             self.parse_return_type_annotation();
         }
         let body_start = self.start();
+        let ui_callback = self.take_ets_static_ui_callback();
         let block = if self.at(TokenKind::LBrace) {
-            Some(self.parse_braced_body("expected '}' after function body"))
+            Some(
+                self.with_ets_static_body_context(ui_callback, false, |parser| {
+                    parser.parse_braced_body("expected '}' after function body")
+                }),
+            )
         } else {
             // A bodyless function expression is a recovered shape: the
             // reference reports "';' expected." through the statement
@@ -1103,6 +1197,18 @@ impl State<'_> {
                 _ => return None,
             }
         };
+        // A static ETS call's callee and UI-callback shape are decided before
+        // the `(` is consumed. Only a completed bare identifier is a callee:
+        // `this.Create()` and `foo.Bar()` are members, and an optional chain is
+        // not a component. Type arguments (`Text<T>(...)`) take the sibling
+        // path in `parse_expression_type_arguments`.
+        let ets_static_callee = (self.is_ets_static() && token_kind == TokenKind::LParen)
+            .then(|| self.completed_identifier_text(left))
+            .flatten();
+        let ets_static_ui_callback = self.in_ets_static_arkui_context()
+            && ets_static_callee
+                .as_deref()
+                .is_some_and(Self::is_ets_static_arkui_data_source);
         let marker = left.precede(&mut self.events);
         // The template-literal node must start before the head (or whole)
         // template token is bumped so that token lands inside it.
@@ -1167,10 +1273,107 @@ impl State<'_> {
                     super::SyntaxKind::TemplateExpression,
                 );
             }
+            TokenKind::LParen if ets_static_ui_callback => {
+                self.parse_call_arguments_with_ui_callback();
+            }
             TokenKind::LParen => self.parse_call_arguments(),
             _ => debug_assert!(!bracketed),
         }
-        Some(self.complete_node(marker, kind))
+        let completed = self.complete_node(marker, kind);
+        if self.is_ets_static() && kind == super::SyntaxKind::CallExpression {
+            return Some(self.finish_ets_static_call(completed, ets_static_callee.as_deref()));
+        }
+        Some(completed)
+    }
+
+    /// Whether a static ETS call name follows the PascalCase component
+    /// convention.
+    ///
+    /// Names imported from `@ohos.arkui.component` are resolved by binding;
+    /// this preview records the naming rule used for project-local
+    /// components.
+    fn is_ets_static_component_name(name: &str) -> bool {
+        name.chars()
+            .next()
+            .is_some_and(|first| first.is_ascii_uppercase())
+    }
+
+    /// The data-source calls whose later arguments are UI callbacks.
+    fn is_ets_static_arkui_data_source(name: &str) -> bool {
+        matches!(name, "ForEach" | "LazyForEach")
+    }
+
+    /// ArkUI calls that are never component expressions even when their name
+    /// is PascalCase.
+    fn is_ets_static_arkui_non_component_call(name: &str) -> bool {
+        matches!(name, "ForEach" | "LazyForEach" | "Repeat")
+    }
+
+    /// Finish a static ETS call: a following block is a component body in the
+    /// UI context and an ordinary trailing block elsewhere; a bodyless
+    /// PascalCase bare callee is a component. `ForEach`/`LazyForEach`/`Repeat`
+    /// stay calls even when capitalized.
+    fn finish_ets_static_call(
+        &mut self,
+        completed: CompletedMarker,
+        callee: Option<&str>,
+    ) -> CompletedMarker {
+        if self.at(TokenKind::LBrace) {
+            return if self.in_ets_static_arkui_context() {
+                self.parse_ets_static_component_after_call(completed)
+            } else {
+                self.parse_ets_static_trailing_block_after_call(completed)
+            };
+        }
+        if self.in_ets_static_arkui_context()
+            && callee.is_some_and(Self::is_ets_static_component_name)
+            && !callee.is_some_and(Self::is_ets_static_arkui_non_component_call)
+        {
+            return self.parse_ets_static_component_after_call(completed);
+        }
+        completed
+    }
+
+    /// Wrap a static ETS call and the ArkUI children/attribute chains written
+    /// around it in an [`SyntaxKind::EtsComponentExpression`].
+    ///
+    /// A bodyless component (`Text(value)` inside a `ForEach` callback) and a
+    /// component with children (`Column() { … }`) share the same node; its
+    /// `body()` accessor is `None` for the bodyless form.
+    fn parse_ets_static_component_after_call(&mut self, call: CompletedMarker) -> CompletedMarker {
+        let component = call.precede(&mut self.events);
+        loop {
+            if self.at(TokenKind::LBrace) {
+                let body = self.with_ets_static_context(false, false, true, false, |parser| {
+                    parser.parse_item(ItemContext::Block)
+                });
+                if let Some(body) = body {
+                    self.push_nested_body(body);
+                    continue;
+                }
+            }
+            if self.at(TokenKind::Dot) {
+                self.parse_arkui_attribute_chain();
+                continue;
+            }
+            break;
+        }
+        self.complete_node(component, super::SyntaxKind::EtsComponentExpression)
+    }
+
+    /// Wrap a static ETS call followed by a braced block in an
+    /// [`SyntaxKind::EtsTrailingBlockExpression`].
+    fn parse_ets_static_trailing_block_after_call(
+        &mut self,
+        call: CompletedMarker,
+    ) -> CompletedMarker {
+        let trailing = call.precede(&mut self.events);
+        if self.at(TokenKind::LBrace)
+            && let Some(body) = self.parse_item(ItemContext::Block)
+        {
+            self.push_nested_body(body);
+        }
+        self.complete_node(trailing, super::SyntaxKind::EtsTrailingBlockExpression)
     }
 
     /// The type-argument forms of a postfix chain: `f<number>(1)` (a call
@@ -1215,12 +1418,29 @@ impl State<'_> {
         })?;
         let group_range = TextRange::new(group_start, self.previous_end());
 
+        let ets_static_callee = self
+            .is_ets_static()
+            .then(|| self.completed_identifier_text(left))
+            .flatten();
         let marker = left.precede(&mut self.events);
         match form {
             Form::Call => {
                 self.bump();
-                self.parse_call_arguments();
-                Some(self.complete_node(marker, super::SyntaxKind::CallExpression))
+                if self.in_ets_static_arkui_context()
+                    && ets_static_callee
+                        .as_deref()
+                        .is_some_and(Self::is_ets_static_arkui_data_source)
+                {
+                    self.parse_call_arguments_with_ui_callback();
+                } else {
+                    self.parse_call_arguments();
+                }
+                let completed = self.complete_node(marker, super::SyntaxKind::CallExpression);
+                Some(if self.is_ets_static() {
+                    self.finish_ets_static_call(completed, ets_static_callee.as_deref())
+                } else {
+                    completed
+                })
             }
             Form::TaggedTemplate => {
                 let template = self.start_node();
@@ -1424,12 +1644,32 @@ impl State<'_> {
     /// plain argument stays silent until the missing `)` is reported
     /// (oracle probe `model?.( ;`, baseline `expr-unclosed-call`).
     pub(super) fn parse_call_arguments(&mut self) {
+        self.parse_call_arguments_with(false);
+    }
+
+    /// Parse `ForEach`/`LazyForEach` arguments, marking every argument after
+    /// the data source as a UI callback.
+    ///
+    /// The marker is consumed by the next arrow or function body, so only the
+    /// callback argument's own body enters the ArkUI 1.2 context.
+    fn parse_call_arguments_with_ui_callback(&mut self) {
+        self.parse_call_arguments_with(true);
+    }
+
+    fn parse_call_arguments_with(&mut self, ui_callback_after_first: bool) {
+        let mut argument_index = 0usize;
         while !self.at(TokenKind::RParen) && !self.at(TokenKind::Eof) {
             let spread = self.at(TokenKind::Ellipsis).then(|| self.start_node());
             if spread.is_some() {
                 self.bump();
             }
-            if self.parse_expression_bp(2).is_none() {
+            let previous_callback = self.ets_static.next_callback;
+            if ui_callback_after_first && argument_index > 0 {
+                self.ets_static.next_callback = true;
+            }
+            let parsed = self.parse_expression_bp(2);
+            self.ets_static.next_callback = previous_callback;
+            if parsed.is_none() {
                 if let Some(spread) = spread {
                     self.expected_expression();
                     self.complete_node(spread, super::SyntaxKind::SpreadElement);
@@ -1444,6 +1684,7 @@ impl State<'_> {
             } else {
                 break;
             }
+            argument_index += 1;
         }
         if self.at(TokenKind::RParen) {
             self.bump();

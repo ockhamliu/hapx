@@ -28,11 +28,12 @@ use arkts_syntax::{GreenElement, GreenNode, GreenToken, SyntaxKind, TokenKind};
 use hapx_format::Doc;
 
 /// Builds the document for one parsed source file.
-pub(crate) fn build(root: &GreenNode) -> Doc {
+pub(crate) fn build(root: &GreenNode, static_ets: bool) -> Doc {
     let mut printer = Printer {
         stack: vec![Task::Visit(Elem::Node(root.clone()), Ctx::Normal)],
         out: Vec::new(),
         marks: Vec::new(),
+        static_ets,
     };
     printer.run()
 }
@@ -116,6 +117,7 @@ struct Printer {
     stack: Vec<Task>,
     out: Vec<Doc>,
     marks: Vec<Mark>,
+    static_ets: bool,
 }
 
 impl Printer {
@@ -467,7 +469,7 @@ impl Printer {
                 .collect(),
             None => significant(node),
         };
-        let (decorators, rest) = split_decorators(&header);
+        let (decorators, rest) = split_decorators(&header, self.static_ets);
         let mut tasks = Vec::new();
         for decorator in &decorators {
             tasks.extend(inline_tasks(decorator, Ctx::Normal));
@@ -492,7 +494,7 @@ impl Printer {
             .filter(|child| !is_whitespace(&child.elem))
             .map(|child| child.elem.clone())
             .collect();
-        let (decorators, rest) = split_decorators(&header);
+        let (decorators, rest) = split_decorators(&header, self.static_ets);
         let mut tasks = Vec::new();
         for decorator in &decorators {
             tasks.extend(inline_tasks(decorator, Ctx::Normal));
@@ -515,7 +517,7 @@ impl Printer {
             .filter(|child| !is_whitespace(&child.elem))
             .map(|child| child.elem.clone())
             .collect();
-        let (decorators, rest) = split_decorators(&header);
+        let (decorators, rest) = split_decorators(&header, self.static_ets);
         let mut tasks = Vec::new();
         for decorator in &decorators {
             tasks.extend(inline_tasks(decorator, Ctx::Normal));
@@ -1507,11 +1509,26 @@ fn chain_needs_break(node: &GreenNode) -> bool {
     count >= 5 || newline
 }
 
-fn split_decorators(elems: &[Elem]) -> (Vec<Vec<Elem>>, usize) {
+fn split_decorators(elems: &[Elem], static_ets: bool) -> (Vec<Vec<Elem>>, usize) {
     let mut decorators = Vec::new();
     let mut index = 0;
-    while index < elems.len() && is_text(&elems[index], "@") {
+    while index < elems.len()
+        && (is_text(&elems[index], "@") || elems[index].kind() == SyntaxKind::Decorator)
+    {
         let start = index;
+        if elems[index].kind() == SyntaxKind::Decorator {
+            index += 1;
+            decorators.push(elems[start..index].to_vec());
+            continue;
+        }
+        // In the explicit static mode `@interface` opens an annotation
+        // declaration, not a decorator. Stopping here keeps its header on one
+        // line while leaving real decorators before it
+        // (`@Retention(...) @interface X`) in the decorator list. The ordinary
+        // grammars keep their historical flat `@interface` decorator run.
+        if static_ets && index + 1 < elems.len() && is_text(&elems[index + 1], "interface") {
+            break;
+        }
         index += 1;
         if index < elems.len() {
             index += 1;
