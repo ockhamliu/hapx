@@ -377,6 +377,7 @@ impl State<'_> {
             TokenKind::Number
             | TokenKind::BigInt
             | TokenKind::String
+            | TokenKind::Char
             | TokenKind::Regex
             | TokenKind::Template => super::SyntaxKind::LiteralExpression,
             TokenKind::TemplateHead => return Some(self.parse_template_expression(marker)),
@@ -1396,6 +1397,7 @@ impl State<'_> {
             TokenKind::Number
             | TokenKind::BigInt
             | TokenKind::String
+            | TokenKind::Char
             | TokenKind::Regex
             | TokenKind::Template
             | TokenKind::TemplateHead
@@ -1512,6 +1514,7 @@ impl State<'_> {
                 | TokenKind::Number
                 | TokenKind::BigInt
                 | TokenKind::String
+                | TokenKind::Char
                 | TokenKind::Regex
                 | TokenKind::Template
                 | TokenKind::TemplateHead
@@ -1610,6 +1613,12 @@ impl State<'_> {
             let before = self.cursor;
             self.parse_object_literal_member();
             if self.cursor == before {
+                if self.at(TokenKind::Char) {
+                    // A static ETS character literal is an expression, never a
+                    // property name. Report the name instead of skipping it
+                    // silently.
+                    self.error_current(SyntaxErrorKind::IdentifierExpected, "Identifier expected.");
+                }
                 // A shape the member parser could not place: consume one token
                 // silently, exactly as the previous flat body did, so the loop
                 // always makes progress and never invents a diagnostic.

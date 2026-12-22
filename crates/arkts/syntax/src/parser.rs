@@ -149,7 +149,7 @@ use super::error::{SyntaxError, SyntaxErrorKind};
 use super::event::{Event, emit_token, emit_trivia, sink_file, syntax_kind};
 use super::green::GreenNode;
 use super::keyword::reserved_word;
-use super::lexer::{Token, TokenKind, lex};
+use super::lexer::{Token, TokenKind, lex_with_mode};
 use super::{LanguageMode, SyntaxKind};
 use crate::text::FileText;
 
@@ -292,7 +292,7 @@ impl RecursiveDescentParser {
     /// allocation.
     pub fn parse_file_with_config(&mut self, text: &FileText, config: ParseConfig) -> ParseOutput {
         let source = text.text();
-        let lexed = lex(source);
+        let lexed = lex_with_mode(source, config.language_mode);
         let lexical_errors = lexed.errors.clone();
         let folds = collect_folds(&lexed.tokens);
         let mut state = State {
@@ -615,6 +615,7 @@ impl State<'_> {
                 | TokenKind::Number
                 | TokenKind::BigInt
                 | TokenKind::String
+                | TokenKind::Char
                 | TokenKind::Regex
                 | TokenKind::Template
                 | TokenKind::TemplateHead
@@ -785,6 +786,15 @@ impl State<'_> {
         self.at(TokenKind::Ident) && self.current_text() == word
     }
 
+    /// Whether the explicit static ETS (ArkTS 1.2) grammar is selected.
+    ///
+    /// Every static-only production and diagnostic is gated on this answer, so
+    /// the same bytes keep their ArkTS 1.1/TypeScript/JavaScript reading unless
+    /// the caller asked for [`LanguageMode::EtsStatic`].
+    fn is_ets_static(&self) -> bool {
+        self.config.language_mode == LanguageMode::EtsStatic
+    }
+
     fn nth_word(&self, offset: usize, word: &str) -> bool {
         let Some(token) = self.tokens.get(self.cursor + offset) else {
             return false;
@@ -885,6 +895,12 @@ impl State<'_> {
 
     fn current_text(&self) -> &str {
         let range = self.current().range;
+        &self.source[u32::from(range.start()) as usize..u32::from(range.end()) as usize]
+    }
+
+    /// The source text of an arbitrary token of this parse.
+    fn token_text(&self, token: &Token) -> &str {
+        let range = token.range;
         &self.source[u32::from(range.start()) as usize..u32::from(range.end()) as usize]
     }
 

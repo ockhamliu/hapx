@@ -148,6 +148,27 @@ pub enum SyntaxErrorKind {
     /// (no member name), `a<b> as any;`, `(a<b>).c;`, `a<b>()` and
     /// `new a<b>().c;` do not.
     InstantiationExpressionPropertyAccess,
+    /// A static ETS character literal (`c'…'`) does not decode to exactly one
+    /// UTF-16 code unit. Anchored on the
+    /// whole literal. Only [`crate::LanguageMode::EtsStatic`] can produce it.
+    EtsCharLiteralLength,
+    /// A `package` declaration appeared outside the top level or a namespace
+    /// Anchored on the
+    /// `package` keyword.
+    EtsPackageNotTopLevel,
+    /// A `package` declaration carried a decorator, `export` or a modifier.
+    /// Only a bare `package` at declaration start is a declaration. Anchored
+    /// on the `package` keyword.
+    EtsPackagePrefixed,
+    /// A static ETS enum underlying type is not one of the supported types.
+    /// Anchored on the `: type` annotation.
+    EtsEnumUnderlyingType,
+    /// A member of a non-integer static ETS enum has no initializer. Anchored
+    /// on the member.
+    EtsEnumMemberInitializerRequired,
+    /// A modifier is not allowed on this declaration in static ETS. Anchored
+    /// on the modifier token.
+    EtsModifierNotAllowed,
     MissingSemicolon,
     MissingBrace,
     /// "'{' or ';' expected." (TS 1144): a function or method body that does

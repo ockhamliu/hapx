@@ -347,6 +347,7 @@ fn emit_pieces_until(
 pub(crate) const fn syntax_kind(kind: ItemKind) -> SyntaxKind {
     match kind {
         ItemKind::Import => SyntaxKind::ImportDeclaration,
+        ItemKind::Package => SyntaxKind::PackageDeclaration,
         ItemKind::Export => SyntaxKind::ExportDeclaration,
         ItemKind::ExportAssignment => SyntaxKind::ExportAssignment,
         ItemKind::Function => SyntaxKind::FunctionDeclaration,

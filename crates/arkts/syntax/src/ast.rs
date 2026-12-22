@@ -69,6 +69,13 @@ pub struct DynamicImportSpecifier {
 pub enum ItemKind {
     /// `import ... from "..."` or side-effect import.
     Import,
+    /// A static ETS package declaration: `package a.b;`.
+    ///
+    /// It declares the module's package identity rather than a binding, so
+    /// [`Item::name`] is the dotted name exactly as written and
+    /// [`Item::name_range`] covers that dotted run. Only the explicit
+    /// [`crate::LanguageMode::EtsStatic`] grammar produces it.
+    Package,
     /// `export { a, b }` / `export * from "..."` list (other exports are a
     /// modifier on the declared item: see [`Item::is_export`]).
     Export,
@@ -151,7 +158,7 @@ impl ItemKind {
     /// is an exhaustive match over it, so adding a variant fails to compile
     /// until it is listed here and in `tag`, and the round-trip test below
     /// pins the correspondence.
-    pub const ALL: [ItemKind; 23] = [
+    pub const ALL: [ItemKind; 24] = [
         ItemKind::Import,
         ItemKind::Export,
         ItemKind::ExportAssignment,
@@ -175,6 +182,7 @@ impl ItemKind {
         ItemKind::Block,
         ItemKind::Statement,
         ItemKind::Expression,
+        ItemKind::Package,
     ];
 
     /// A stable one-byte tag for an on-disk format.
@@ -187,6 +195,7 @@ impl ItemKind {
     pub const fn tag(self) -> u8 {
         match self {
             ItemKind::Import => 1,
+            ItemKind::Package => 24,
             ItemKind::Export => 2,
             ItemKind::ExportAssignment => 3,
             ItemKind::Function => 4,
@@ -217,6 +226,7 @@ impl ItemKind {
     pub const fn from_tag(tag: u8) -> Option<ItemKind> {
         match tag {
             1 => Some(ItemKind::Import),
+            24 => Some(ItemKind::Package),
             2 => Some(ItemKind::Export),
             3 => Some(ItemKind::ExportAssignment),
             4 => Some(ItemKind::Function),

@@ -4,6 +4,7 @@
 //! Template interpolation is emitted as template head/middle/tail tokens and
 //! ordinary expression tokens, so `${...}` is available to later parsers.
 
+use crate::config::LanguageMode;
 use crate::text::TextRange;
 use text_size::TextSize;
 
@@ -20,6 +21,13 @@ pub enum TokenKind {
     BigInt,
     /// Single- or double-quoted string.
     String,
+    /// Static ETS character literal: a lowercase `c` immediately followed by a
+    /// single-quoted string, e.g. `c'a'`, `c'\n'`, `c'\u0041'`.
+    ///
+    /// Only the explicit [`LanguageMode::EtsStatic`] lexes this form. In every
+    /// other mode the `c` is an identifier and the quoted text a string, which
+    /// is exactly what ArkTS 1.1, TypeScript and JavaScript already read.
+    Char,
     /// ECMAScript regular-expression literal, including flags.
     Regex,
     /// A template without interpolation.
@@ -109,9 +117,20 @@ pub struct Lexed {
     pub errors: Vec<SyntaxError>,
 }
 
-/// Lex `source`; never panics on arbitrary input. Errors are reported for
-/// illegal characters and unterminated strings/templates/comments.
+/// Lex `source` in the ordinary ArkTS 1.1 grammar; never panics on arbitrary
+/// input. Errors are reported for illegal characters and unterminated
+/// strings/templates/comments.
 pub fn lex(source: &str) -> Lexed {
+    lex_with_mode(source, LanguageMode::ArkTs)
+}
+
+/// Lex `source` for an explicit language mode.
+///
+/// The mode reaches the scanner because two static ETS forms are lexical:
+/// the `c'…'` character literal and the `f` numeric suffix. Both are read only
+/// under [`LanguageMode::EtsStatic`]; the ordinary ArkTS 1.1 path keeps the
+/// default reading of the same bytes.
+pub fn lex_with_mode(source: &str, mode: LanguageMode) -> Lexed {
     let bytes = source.as_bytes();
     let mut tokens = Vec::new();
     let mut errors = Vec::new();
@@ -170,6 +189,34 @@ pub fn lex(source: &str) -> Lexed {
             continue;
         }
 
+        // `c'…'` is a static ETS character literal, not an identifier followed
+        // by a string. The lookahead is exactly the two-byte prefix the static
+        // grammar requires; `C'A'`, `c "A"` and `c` on its own stay
+        // identifiers.
+        if mode == LanguageMode::EtsStatic && byte == b'c' && bytes.get(offset + 1) == Some(&b'\'')
+        {
+            let start = offset;
+            let (end, terminated, mut literal_errors) = scan_quoted_string(source, offset + 1);
+            let clean = literal_errors.is_empty();
+            errors.append(&mut literal_errors);
+            tokens.push(token(TokenKind::Char, start, end));
+            if terminated
+                && clean
+                && char_literal_code_units(source, offset + 2, end.saturating_sub(1)) != Some(1)
+            {
+                // The diagnostic covers the whole literal and is the same for
+                // a two-code-unit scalar value and for an escaped sequence
+                // that decodes to more than one unit.
+                errors.push(SyntaxError::with_kind(
+                    range(start, end),
+                    super::error::SyntaxErrorKind::EtsCharLiteralLength,
+                    "A static ETS character literal must contain exactly one UTF-16 code unit",
+                ));
+            }
+            offset = end;
+            continue;
+        }
+
         if is_identifier_start(source, offset) || identifier_escape(source, offset, true).is_some()
         {
             let start = offset;
@@ -206,7 +253,7 @@ pub fn lex(source: &str) -> Lexed {
         if byte.is_ascii_digit()
             || byte == b'.' && bytes.get(offset + 1).is_some_and(u8::is_ascii_digit)
         {
-            let (end, kind, number_errors) = scan_number(source, offset);
+            let (end, kind, number_errors) = scan_number(source, offset, mode);
             tokens.push(token(kind, offset, end));
             errors.extend(number_errors);
             offset = end;
@@ -215,35 +262,10 @@ pub fn lex(source: &str) -> Lexed {
 
         if matches!(byte, b'\'' | b'"') {
             let start = offset;
-            let quote = byte;
-            offset += 1;
-            let mut terminated = false;
-            while offset < bytes.len() {
-                match bytes[offset] {
-                    b'\\' => {
-                        let (end, mut escape_errors) = string_escape(source, offset);
-                        errors.append(&mut escape_errors);
-                        offset = end;
-                    }
-                    current if current == quote => {
-                        offset += 1;
-                        terminated = true;
-                        break;
-                    }
-                    b'\n' | b'\r' => break,
-                    _ => offset += char_len(source, offset),
-                }
-            }
-            tokens.push(token(TokenKind::String, start, offset));
-            if !terminated {
-                // TS 1002 anchors zero-width where the literal stopped: the
-                // newline or EOF that ended the scan (token end).
-                errors.push(SyntaxError::with_kind(
-                    range(offset, offset),
-                    super::error::SyntaxErrorKind::LexUnterminatedString,
-                    "Unterminated string literal.",
-                ));
-            }
+            let (end, _, mut literal_errors) = scan_quoted_string(source, offset);
+            errors.append(&mut literal_errors);
+            tokens.push(token(TokenKind::String, start, end));
+            offset = end;
             continue;
         }
 
@@ -350,6 +372,140 @@ struct TemplateSegment {
     terminated: bool,
 }
 
+/// Scan one quoted string literal starting at its opening quote.
+///
+/// Returns the byte offset just past the closing quote (or the stop position
+/// for an unterminated literal), whether the closing quote was reached, and
+/// the escape diagnostics. The caller decides the token kind, so the single
+/// scan serves both ordinary strings and static ETS character literals.
+fn scan_quoted_string(source: &str, start: usize) -> (usize, bool, Vec<SyntaxError>) {
+    let bytes = source.as_bytes();
+    let mut errors = Vec::new();
+    let Some(&quote) = bytes.get(start) else {
+        return (start, false, errors);
+    };
+    let mut offset = start + 1;
+    let mut terminated = false;
+    while offset < bytes.len() {
+        match bytes[offset] {
+            b'\\' => {
+                let (end, mut escape_errors) = string_escape(source, offset);
+                errors.append(&mut escape_errors);
+                offset = end;
+            }
+            current if current == quote => {
+                offset += 1;
+                terminated = true;
+                break;
+            }
+            b'\n' | b'\r' => break,
+            _ => offset += char_len(source, offset),
+        }
+    }
+    if !terminated {
+        // TS 1002 anchors zero-width where the literal stopped: the newline or
+        // EOF that ended the scan (token end).
+        errors.push(SyntaxError::with_kind(
+            range(offset, offset),
+            super::error::SyntaxErrorKind::LexUnterminatedString,
+            "Unterminated string literal.",
+        ));
+    }
+    (offset, terminated, errors)
+}
+
+/// The number of UTF-16 code units a static ETS character literal's content
+/// decodes to, or `None` when an escape is malformed.
+///
+/// The scanner already reports malformed escapes; this walk only answers the
+/// static grammar's "exactly one code unit" question for a literal whose
+/// escapes are well formed. It follows ECMAScript string-escape semantics for
+/// the forms that can appear in the literal: a literal character contributes
+/// its own UTF-16 width, `\xHH`/`\uHHHH`/`\u{…}` contribute one or two units,
+/// line continuations contribute none and an ordinary escape contributes the
+/// escaped character's width.
+fn char_literal_code_units(
+    source: &str,
+    content_start: usize,
+    content_end: usize,
+) -> Option<usize> {
+    let bytes = source.as_bytes();
+    if content_start > content_end || content_end > bytes.len() {
+        return None;
+    }
+    let mut offset = content_start;
+    let mut units = 0usize;
+    while offset < content_end {
+        if bytes[offset] != b'\\' {
+            let character = source[offset..content_end].chars().next()?;
+            units = units.checked_add(character.len_utf16())?;
+            offset += character.len_utf8();
+            continue;
+        }
+        let escape = offset + 1;
+        match *bytes.get(escape)? {
+            b'u' if bytes.get(escape + 1) == Some(&b'{') => {
+                let mut cursor = escape + 2;
+                let mut value = 0u32;
+                let mut digits = 0usize;
+                while cursor < content_end {
+                    let Some(digit) = byte_to_hex(bytes[cursor]) else {
+                        break;
+                    };
+                    value = value.checked_mul(16)?.checked_add(digit)?;
+                    cursor += 1;
+                    digits += 1;
+                }
+                if digits == 0
+                    || cursor >= content_end
+                    || bytes[cursor] != b'}'
+                    || value > 0x10_FFFF
+                {
+                    return None;
+                }
+                units = units.checked_add(if value > 0xFFFF { 2 } else { 1 })?;
+                offset = cursor + 1;
+            }
+            b'u' => {
+                let mut cursor = escape + 1;
+                let mut digits = 0usize;
+                while digits < 4 && cursor < content_end && bytes[cursor].is_ascii_hexdigit() {
+                    cursor += 1;
+                    digits += 1;
+                }
+                if digits < 4 {
+                    return None;
+                }
+                units = units.checked_add(1)?;
+                offset = cursor;
+            }
+            b'x' => {
+                if escape + 2 >= content_end
+                    || !bytes[escape + 1].is_ascii_hexdigit()
+                    || !bytes[escape + 2].is_ascii_hexdigit()
+                {
+                    return None;
+                }
+                units = units.checked_add(1)?;
+                offset = escape + 3;
+            }
+            b'\r' => {
+                offset = escape + 1;
+                if bytes.get(offset) == Some(&b'\n') {
+                    offset += 1;
+                }
+            }
+            b'\n' => offset = escape + 1,
+            _ => {
+                let character = source[escape..content_end].chars().next()?;
+                units = units.checked_add(character.len_utf16())?;
+                offset = escape + character.len_utf8();
+            }
+        }
+    }
+    Some(units)
+}
+
 /// TS 1160 anchors "Unterminated template literal." zero-width at the end
 /// of the scanned template segment (EOF for every unterminated case).
 fn unterminated_template(at: usize) -> SyntaxError {
@@ -441,6 +597,7 @@ fn can_start_regex(source: &str, tokens: &[Token]) -> bool {
         TokenKind::Number
         | TokenKind::BigInt
         | TokenKind::String
+        | TokenKind::Char
         | TokenKind::Regex
         | TokenKind::Template
         | TokenKind::TemplateTail
@@ -774,7 +931,11 @@ fn string_escape(source: &str, backslash: usize) -> (usize, Vec<SyntaxError>) {
 ///   at the scan stop) report the codes captured in the committed baseline
 ///   (`lex-bigint-*`, `lex-empty-exponent`, gap plan §7.8); a fraction
 ///   suppresses the exponent report on `X.YeZn`, matching the reference.
-fn scan_number(source: &str, start: usize) -> (usize, TokenKind, Vec<SyntaxError>) {
+fn scan_number(
+    source: &str,
+    start: usize,
+    mode: LanguageMode,
+) -> (usize, TokenKind, Vec<SyntaxError>) {
     let bytes = source.as_bytes();
     let mut errors = Vec::new();
     let mut offset = start;
@@ -830,6 +991,7 @@ fn scan_number(source: &str, start: usize) -> (usize, TokenKind, Vec<SyntaxError
         } else {
             (offset, TokenKind::Number)
         };
+        let end = apply_float_suffix(source, start, end, kind, mode, &mut errors);
         return (end, kind, errors);
     }
 
@@ -885,7 +1047,48 @@ fn scan_number(source: &str, start: usize) -> (usize, TokenKind, Vec<SyntaxError
         }
         return (offset + 1, TokenKind::BigInt, errors);
     }
+    let offset = apply_float_suffix(source, start, offset, TokenKind::Number, mode, &mut errors);
     (offset, TokenKind::Number, errors)
+}
+
+/// Consume the static ETS `f` float suffix and validate the literal's value.
+///
+/// The suffix is part of the token spelling, so the parser and formatter
+/// preserve it. It is consumed on the `Number` token forms this lexer produces
+/// and the text before it is parsed as an `f32`; a form that does not parse (a
+/// radix literal such as `0b1f`, or an out-of-range float such as `1e999f`) is
+/// reported as an invalid number rather than silently accepted. `0x1f` never
+/// reaches here because its `f` is a hex digit of the literal, and a bigint
+/// followed by `f` keeps its ordinary bigint reading.
+fn apply_float_suffix(
+    source: &str,
+    start: usize,
+    end: usize,
+    kind: TokenKind,
+    mode: LanguageMode,
+    errors: &mut Vec<SyntaxError>,
+) -> usize {
+    if mode != LanguageMode::EtsStatic
+        || kind != TokenKind::Number
+        || source.as_bytes().get(end) != Some(&b'f')
+    {
+        return end;
+    }
+    let suffix_end = end + 1;
+    let number = source.get(start..end).unwrap_or_default();
+    let normalized = number.replace('_', "");
+    let invalid = match normalized.parse::<f32>() {
+        Ok(value) => !value.is_finite(),
+        Err(_) => true,
+    };
+    if invalid {
+        errors.push(SyntaxError::with_kind(
+            range(start, suffix_end),
+            super::error::SyntaxErrorKind::LexInvalidNumber,
+            format!("Invalid Number {}", &source[start..suffix_end]),
+        ));
+    }
+    suffix_end
 }
 
 /// Separator validation state for one numeric digit run, mirroring the
