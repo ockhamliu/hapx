@@ -914,6 +914,10 @@ name = "static_ets_binding"
 path = "tests/static_ets/binding.rs"
 
 [[test]]
+name = "static_ets_types"
+path = "tests/static_ets/types.rs"
+
+[[test]]
 name = "stdio_config_e2e"
 path = "tests/protocol/config_e2e.rs"
 

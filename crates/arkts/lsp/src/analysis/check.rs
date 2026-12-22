@@ -137,7 +137,7 @@ use crate::text::{TextRange, uri_to_path};
 /// Function-signature type positions extend the shared 2304 envelope.
 /// The strategy marker belongs here so native-check and LSP identities move
 /// together; the LSP publication policy itself has not changed.
-pub const CHECK_STRATEGY_REVISION: &str = "arkts-check:lexical+syntax+declaration+resolution+types+restrictions+inferred-any-unknown+arkui+unresolved-names+function-signature-types+untyped-object-literals-v2+api-applicability-v2+permissions-v1+sdk-deprecation-v1+unused-parameters-v3+unused-members-v1+unused-locals-v2+sdk-exceptions-v2+init-list-component+entry-struct-no-export+ui-consistency-v1+etslint-decorators-v1+no-non-ui-syntax-v1";
+pub const CHECK_STRATEGY_REVISION: &str = "arkts-check:lexical+syntax+declaration+resolution+types+restrictions+inferred-any-unknown+arkui+unresolved-names+function-signature-types+untyped-object-literals-v2+api-applicability-v2+permissions-v1+sdk-deprecation-v1+unused-parameters-v3+unused-members-v1+unused-locals-v2+sdk-exceptions-v2+init-list-component+entry-struct-no-export+ui-consistency-v1+etslint-decorators-v1+no-non-ui-syntax-v1+static-ets-types-v1";
 
 /// How much of the pipeline a caller asks for (design §13).
 ///
@@ -490,23 +490,42 @@ pub fn diagnostics_with_selection(
             inner: &augmentations,
             used: &augmentations_used,
         };
+        // Static ETS replaces the ordinary type relation with the fixed-width
+        // primitive relation (`analysis::static_ets_types`). The body map is
+        // still the shared one: the pass reads declarations, assignments and
+        // field initializers from the same parse the stage always used, and the
+        // ordinary ArkTS path below stays untouched.
+        let static_ets = parse_config.language_mode == LanguageMode::EtsStatic;
         let (type_diagnostics, body_map) =
             snapshot.type_stage_diagnostics_and_body(&parsed, |body_map, counters| {
-                let diagnostics = crate::analysis::ty::type_diagnostics_counted(
-                    &parsed.output,
-                    body_map,
-                    counters,
-                    text,
-                    // Stage 2 above bound the scope; `Types` is cumulative and always
-                    // follows `Declaration`, so the binding is present here.
-                    scope
-                        .as_deref()
-                        .expect("the declaration stage precedes the type stage"),
-                    recording_resolver
-                        .as_ref()
-                        .map(|resolver| resolver as &dyn QualifiedMemberResolver),
-                    Some(&recording_augmentations as &dyn BuiltinAugmentationSource),
-                );
+                let diagnostics = if static_ets {
+                    crate::analysis::static_ets_types::diagnostics(
+                        &parsed.output,
+                        // Stage 2 above bound the scope; `Types` is cumulative
+                        // and always follows `Declaration`, so the binding is
+                        // present here.
+                        scope
+                            .as_deref()
+                            .expect("the declaration stage precedes the type stage"),
+                    )
+                } else {
+                    crate::analysis::ty::type_diagnostics_counted(
+                        &parsed.output,
+                        body_map,
+                        counters,
+                        text,
+                        // Stage 2 above bound the scope; `Types` is cumulative
+                        // and always follows `Declaration`, so the binding is
+                        // present here.
+                        scope
+                            .as_deref()
+                            .expect("the declaration stage precedes the type stage"),
+                        recording_resolver
+                            .as_ref()
+                            .map(|resolver| resolver as &dyn QualifiedMemberResolver),
+                        Some(&recording_augmentations as &dyn BuiltinAugmentationSource),
+                    )
+                };
                 (
                     diagnostics,
                     !resolver_used.get() && !augmentations_used.get(),

@@ -292,6 +292,24 @@ pub enum DiagnosticCode {
     /// ([`crate::analysis::type_members`]). The message repeats the two spaces
     /// after the sentence period exactly as the reference renders it.
     TypeSubsequentPropertyMismatch,
+    // Static ETS type checks. They are declared in this block because the
+    // type stage produces them even though 2083/2084/2178 fall numerically
+    // inside the syntax range.
+    /// `Type 'x' cannot be assigned to type 'y'` (`2318`): a static ETS
+    /// annotated declaration or assignment whose constant/literal value does
+    /// not fit the target's primitive or literal type. Anchored on the **value
+    /// expression** (`let n: int = 1.5` reports at `1.5`, not at `n`).
+    StaticEtsTypeNotAssignable,
+    /// `Cannot inherit with 'final' modifier.` (`2178`): a class whose local
+    /// superclass declaration is `final`. Anchored on the superclass name.
+    StaticEtsExtendingFinal,
+    /// `Native, Abstract and Declare methods cannot have body.` (`2083`): a
+    /// native function/method with a body. Anchored on the body's opening
+    /// brace.
+    StaticEtsNativeFunctionBody,
+    /// `Native constructor declaration cannot have a body.` (`2084`): a native
+    /// constructor with a body. Anchored on the body's opening brace.
+    StaticEtsNativeConstructorBody,
     // Type checking (P4.4b). Each variant carries its TypeScript checker
     // number, like the syntax block above (the pipeline's stage ordering is
     // what groups them, not the number's leading digit).
@@ -726,6 +744,10 @@ impl DiagnosticCode {
             DiagnosticCode::ResolutionPackageEntryUnusable => 4006,
             DiagnosticCode::ResolutionMissingNamedExport => 4007,
             DiagnosticCode::TypeSubsequentPropertyMismatch => 2717,
+            DiagnosticCode::StaticEtsTypeNotAssignable => 2318,
+            DiagnosticCode::StaticEtsExtendingFinal => 2178,
+            DiagnosticCode::StaticEtsNativeFunctionBody => 2083,
+            DiagnosticCode::StaticEtsNativeConstructorBody => 2084,
             DiagnosticCode::TypeNotAssignable => 2322,
             DiagnosticCode::TypeArgumentNotAssignable => 2345,
             DiagnosticCode::TypeNotCallable => 2349,

@@ -487,7 +487,7 @@ const LEDGER_LEN: usize = 66;
 // Main's workspace-symbol surface, this branch's owner/member renderer
 // helpers, and the completion return-type renderer tests are deliberate
 // additions to the scanned surface.
-const SCANNED_ITEMS: usize = 3072;
+const SCANNED_ITEMS: usize = 3074;
 
 /// The top-level source roots the ledger scans, as directories directly under
 /// `src/` (`analysis` -> `src/analysis/**`). This constant is the one
