@@ -1093,6 +1093,9 @@ const QUERY_ENTRY_POINTS: &[&str] = &[
     "source_options",
     "to_lsp_diagnostic",
     "to_lsp_range",
+    // The file-rename request scans the deep document's import/export clauses
+    // and re-resolves rewritten specifiers over the same input.
+    "will_rename_files",
     "workspace_diagnostic_report",
     "workspace_report_once",
     // The workspace-symbol entries: the compact catalog,
@@ -2066,6 +2069,20 @@ fn query_answers(
             )
         ),
     );
+    let rename_files = lsp_types::RenameFilesParams {
+        files: vec![lsp_types::FileRename {
+            old_uri: uri.to_string(),
+            new_uri: path_to_uri(Path::new(&format!("{QUERY_ROOT}/pages/Renamed.ets"))),
+        }],
+    };
+    run(
+        "will_rename_files",
+        format!(
+            "{:?}",
+            features::file_rename::will_rename_files(snapshot, &rename_files)
+                .map(|edit| edit.is_some())
+        ),
+    );
     // The routing owner's whole workspace answer: the plan
     // adds the deep open buffer as its one target, so the check walk runs here.
     let workspace_params = lsp_types::WorkspaceDiagnosticParams {
@@ -2584,7 +2601,7 @@ fn the_guarded_entry_points_are_every_feature_entry_point() {
     );
     assert_eq!(
         QUERY_ENTRY_POINTS.len(),
-        93,
+        94,
         "the ledger's size is a literal, so growing it is an explicit edit"
     );
 }

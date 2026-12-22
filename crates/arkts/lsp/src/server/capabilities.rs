@@ -97,6 +97,13 @@
 //!   `textDocument/did*` statuses cannot disagree. `save` is declared because
 //!   the didSave handler exists, with `includeText = false` because that handler
 //!   republishes the server's own overlay.
+//! * **File operations** — [`supports_will_rename`] reads
+//!   `workspace.fileOperations.willRename`. Only a client that opted in
+//!   receives the static `workspace.fileOperations.willRename` filters; the
+//!   request itself stays in the handler table either way, so a client that
+//!   sends the standard request directly is answered. No dynamic
+//!   `client/registerCapability` request is sent for this capability. The
+//!   shared `hapx lsp-host` technical preview serves no file operations.
 //!
 //! Everything else is advertised unconditionally; the remaining client capability
 //! gates belong to the features that evaluate them (e.g.
@@ -105,10 +112,12 @@
 use lsp_types::{
     ClientCapabilities, CodeActionKind, CodeActionOptions, CodeActionProviderCapability,
     DiagnosticOptions, DiagnosticServerCapabilities, DocumentLinkOptions, ExecuteCommandOptions,
-    HoverProviderCapability, MarkupKind, OneOf, PositionEncodingKind, SaveOptions,
-    SemanticTokensFullOptions, SemanticTokensOptions, SemanticTokensServerCapabilities,
-    ServerCapabilities, TextDocumentSyncCapability, TextDocumentSyncKind, TextDocumentSyncOptions,
-    TextDocumentSyncSaveOptions, WorkspaceSymbolOptions,
+    FileOperationFilter, FileOperationPattern, FileOperationPatternKind,
+    FileOperationRegistrationOptions, HoverProviderCapability, MarkupKind, OneOf,
+    PositionEncodingKind, SaveOptions, SemanticTokensFullOptions, SemanticTokensOptions,
+    SemanticTokensServerCapabilities, ServerCapabilities, TextDocumentSyncCapability,
+    TextDocumentSyncKind, TextDocumentSyncOptions, TextDocumentSyncSaveOptions,
+    WorkspaceFileOperationsServerCapabilities, WorkspaceSymbolOptions,
 };
 use serde::Serialize;
 
@@ -188,6 +197,46 @@ pub fn supports_workspace_symbol_location_resolve(client: &ClientCapabilities) -
                 .iter()
                 .any(|property| property == "location.range" || property == "location")
         })
+}
+
+/// The file-name pattern the server asks file-rename operations about.
+///
+/// One glob covers every source extension the parser knows (`.ets`, `.ts`,
+/// `.js`, with `.d.ets`/`.d.ts` covered by the same suffixes). The request is
+/// still answered from the file table, so a `.json`/`.json5` rename is ignored
+/// without ever asking for it.
+pub const WILL_RENAME_FILE_GLOB: &str = "**/*.{ets,ts,js}";
+
+/// Whether the client opted into sending `workspace/willRenameFiles` requests
+/// (LSP 3.17 `workspace.fileOperations.willRename`).
+///
+/// Only a client that announced this receives the server's static
+/// `workspace.fileOperations.willRename` filters. The handler itself is always
+/// served: a client that sends the standard request without announcing the
+/// capability still gets the answer. The advertisement is what the client
+/// opted into, not a precondition for answering.
+pub fn supports_will_rename(client: &ClientCapabilities) -> bool {
+    client
+        .workspace
+        .as_ref()
+        .and_then(|workspace| workspace.file_operations.as_ref())
+        .and_then(|operations| operations.will_rename)
+        .unwrap_or(false)
+}
+
+/// The static `workspace.fileOperations.willRename` filters this server
+/// advertises: file renames of the source extensions, in the `file` scheme.
+fn will_rename_registration() -> lsp_types::FileOperationRegistrationOptions {
+    FileOperationRegistrationOptions {
+        filters: vec![FileOperationFilter {
+            scheme: Some("file".to_string()),
+            pattern: FileOperationPattern {
+                glob: WILL_RENAME_FILE_GLOB.to_string(),
+                matches: Some(FileOperationPatternKind::File),
+                options: None,
+            },
+        }],
+    }
 }
 
 /// The `initialize` capabilities on the LSP 3.17 wire.
@@ -285,7 +334,16 @@ pub fn capabilities(client: &ClientCapabilities) -> ServerCapabilitiesWire {
                 supported: Some(true),
                 change_notifications: Some(OneOf::Left(true)),
             }),
-            file_operations: None,
+            // Both sides opt in: the client by announcing
+            // `workspace.fileOperations.willRename`, the server by these
+            // static filters. No dynamic registration request is sent, so
+            // the client capability `dynamicRegistration` changes nothing.
+            file_operations: supports_will_rename(client).then(|| {
+                WorkspaceFileOperationsServerCapabilities {
+                    will_rename: Some(will_rename_registration()),
+                    ..WorkspaceFileOperationsServerCapabilities::default()
+                }
+            }),
         }),
         execute_command_provider: Some(ExecuteCommandOptions {
             // The advertised list is exactly the shared command table; the
@@ -675,7 +733,6 @@ pub(crate) fn advertised_request_methods(
             "typeHierarchy/subtypes",
         ]);
     }
-    advertised.sort_unstable();
 
     // The negotiated position encoding carries no request method, so it is
     // asserted separately: this server implements UTF-16 only.
@@ -688,6 +745,35 @@ pub(crate) fn advertised_request_methods(
     // Every remaining field: this server does not advertise it. Each is
     // named here so that setting one without mapping it above fails the
     // test rather than advertising a method with no handler.
+    // The file-operation capability carries request methods
+    // (`workspace/willRenameFiles`) only when the negotiated client support
+    // produced the static filters; every other file operation stays absent.
+    match workspace
+        .as_ref()
+        .and_then(|workspace| workspace.file_operations.as_ref())
+    {
+        Some(lsp_types::WorkspaceFileOperationsServerCapabilities {
+            will_rename: Some(options),
+            did_create: None,
+            will_create: None,
+            did_rename: None,
+            did_delete: None,
+            will_delete: None,
+        }) => {
+            assert_eq!(
+                options.filters.len(),
+                1,
+                "the one willRename filter covers every source extension"
+            );
+            assert_eq!(options.filters[0].scheme.as_deref(), Some("file"));
+            assert_eq!(options.filters[0].pattern.glob, WILL_RENAME_FILE_GLOB);
+            advertised.push("workspace/willRenameFiles");
+        }
+        Some(other) => panic!(
+            "only the negotiated workspace/willRenameFiles file operation is advertised: {other:?}"
+        ),
+        None => {}
+    }
     // The workspace folder capability advertises no request method of its
     // own, so it is asserted here: folder add/remove is served as a
     // notification, and the server plans every context from the folder set.
@@ -731,6 +817,7 @@ pub(crate) fn advertised_request_methods(
         "document sync is advertised and handled on the notification path"
     );
 
+    advertised.sort_unstable();
     advertised
 }
 
@@ -867,6 +954,69 @@ mod tests {
             }
             other => panic!("workspace symbols must be advertised with options: {other:?}"),
         }
+    }
+
+    /// Only a client that announced `workspace.fileOperations.willRename`
+    /// receives the static file-rename filter. The filter names the file
+    /// scheme, file-only matches and the one glob over every source extension.
+    #[test]
+    fn will_rename_is_advertised_only_to_an_opted_in_client() {
+        let quiet = capabilities(&ClientCapabilities::default());
+        assert!(
+            quiet
+                .workspace
+                .as_ref()
+                .and_then(|workspace| workspace.file_operations.as_ref())
+                .is_none(),
+            "the client did not opt into file operations"
+        );
+
+        let client = ClientCapabilities {
+            workspace: Some(lsp_types::WorkspaceClientCapabilities {
+                file_operations: Some(lsp_types::WorkspaceFileOperationsClientCapabilities {
+                    will_rename: Some(true),
+                    ..lsp_types::WorkspaceFileOperationsClientCapabilities::default()
+                }),
+                ..lsp_types::WorkspaceClientCapabilities::default()
+            }),
+            ..ClientCapabilities::default()
+        };
+        let advertised = capabilities(&client);
+        let operations = advertised
+            .workspace
+            .as_ref()
+            .and_then(|workspace| workspace.file_operations.as_ref())
+            .expect("the client opted into file operations");
+        let registration = operations
+            .will_rename
+            .as_ref()
+            .expect("the static willRename filter");
+        assert_eq!(registration.filters.len(), 1);
+        assert_eq!(registration.filters[0].scheme.as_deref(), Some("file"));
+        assert_eq!(registration.filters[0].pattern.glob, WILL_RENAME_FILE_GLOB);
+        assert_eq!(WILL_RENAME_FILE_GLOB, "**/*.{ets,ts,js}");
+        assert_eq!(
+            registration.filters[0].pattern.matches,
+            Some(lsp_types::FileOperationPatternKind::File)
+        );
+        assert!(operations.did_create.is_none());
+        assert!(operations.will_create.is_none());
+        assert!(operations.did_rename.is_none());
+        assert!(operations.did_delete.is_none());
+        assert!(operations.will_delete.is_none());
+
+        // An explicit `false` is the same as not opting in.
+        assert!(!supports_will_rename(&ClientCapabilities {
+            workspace: Some(lsp_types::WorkspaceClientCapabilities {
+                file_operations: Some(lsp_types::WorkspaceFileOperationsClientCapabilities {
+                    will_rename: Some(false),
+                    ..lsp_types::WorkspaceFileOperationsClientCapabilities::default()
+                }),
+                ..lsp_types::WorkspaceClientCapabilities::default()
+            }),
+            ..ClientCapabilities::default()
+        }));
+        assert!(supports_will_rename(&client));
     }
 
     /// The advertised set is independent of the hover format: `contentFormat`
