@@ -192,6 +192,11 @@ fn assert_initialized(message: &Message) {
         capabilities["workspace"]["workspaceFolders"]["supported"],
         true
     );
+    assert!(
+        capabilities["workspace"].get("fileOperations").is_none(),
+        "the shared host serves no file operations; the stdio server owns \
+         workspace/willRenameFiles"
+    );
     assert_eq!(
         capabilities["experimental"]["hapx"]["maturity"],
         "technical-preview"

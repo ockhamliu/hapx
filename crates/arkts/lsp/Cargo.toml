@@ -374,6 +374,10 @@ name = "file_id_diagnostics"
 path = "tests/database/file_id_diagnostics.rs"
 
 [[test]]
+name = "file_rename"
+path = "tests/protocol/file_rename.rs"
+
+[[test]]
 name = "flow_narrowing"
 path = "tests/analysis/flow_narrowing.rs"
 

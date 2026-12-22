@@ -1279,3 +1279,106 @@ fn memory_summary(message: &Message) -> Option<String> {
         .starts_with("hapx-lsp memory")
         .then_some(params.message)
 }
+
+// ------------------------------------------------ file rename over stdio
+
+/// The file-rename fixture from the language server's own test tree: a small
+/// ArkTS project whose static relative imports and re-exports resolve.
+fn file_rename_fixture() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../arkts/lsp/tests/fixtures/lsp/file-rename/project")
+        .canonicalize()
+        .expect("the file-rename fixture is in the arkts-lsp crate")
+}
+
+/// `initialize` with a client that opted into `workspace.fileOperations.willRename`.
+fn initialize_with_will_rename(id: i32) -> Message {
+    Message::Request(Request::new(
+        RequestId::from(id),
+        "initialize".to_string(),
+        lsp_types::InitializeParams {
+            capabilities: lsp_types::ClientCapabilities {
+                workspace: Some(lsp_types::WorkspaceClientCapabilities {
+                    file_operations: Some(lsp_types::WorkspaceFileOperationsClientCapabilities {
+                        will_rename: Some(true),
+                        ..lsp_types::WorkspaceFileOperationsClientCapabilities::default()
+                    }),
+                    ..lsp_types::WorkspaceClientCapabilities::default()
+                }),
+                ..lsp_types::ClientCapabilities::default()
+            },
+            ..lsp_types::InitializeParams::default()
+        },
+    ))
+}
+
+/// A real stdio process advertises the negotiated static filter and answers
+/// `workspace/willRenameFiles` with the same relative-import edit the
+/// in-memory protocol suite applies. This is the stdio half of the file-operation
+/// coverage; the shared `hapx lsp-host` technical preview does not serve file
+/// operations and advertises no file-operation capability.
+#[test]
+fn a_stdio_session_negotiates_and_answers_file_rename() {
+    let temp = tempfile::tempdir().expect("tempdir");
+    let project = temp.path().join("project");
+    arkts_lsp_test_support::fixtures::copy_dir(&file_rename_fixture(), &project);
+    let session = HapxSession::new();
+    let mut server = StdioChild::start(&session, &project, &[]);
+
+    server.send(&initialize_with_will_rename(1));
+    let Message::Response(response) =
+        server.next_frame_matching("the initialize answer", |message| {
+            matches!(message, Message::Response(response) if response.id == RequestId::from(1))
+        })
+    else {
+        panic!("the initialize is answered with a response");
+    };
+    let result: serde_json::Value = response.response_result.expect("initialize succeeds");
+    assert_eq!(
+        result["capabilities"]["workspace"]["fileOperations"]["willRename"]["filters"][0]["pattern"]
+            ["glob"],
+        serde_json::json!("**/*.{ets,ts,js}"),
+        "the stdio initialize result advertises the negotiated file-rename filter"
+    );
+    server.send(&Message::Notification(Notification::new(
+        "initialized".to_string(),
+        lsp_types::InitializedParams {},
+    )));
+
+    let old = project.join("entry/src/main/ets/common/Util.ets");
+    let new = project.join("entry/src/main/ets/common/Core.ets");
+    server.send(&Message::Request(Request::new(
+        RequestId::from(40),
+        "workspace/willRenameFiles".to_string(),
+        lsp_types::RenameFilesParams {
+            files: vec![lsp_types::FileRename {
+                old_uri: arkts_lsp::text::path_to_uri(&old),
+                new_uri: arkts_lsp::text::path_to_uri(&new),
+            }],
+        },
+    )));
+    let Message::Response(response) = server.next_frame_matching("the file-rename answer", |message| {
+        matches!(message, Message::Response(response) if response.id == RequestId::from(40))
+    }) else {
+        panic!("the file rename is answered with a response");
+    };
+    let edit: lsp_types::WorkspaceEdit =
+        serde_json::from_value(response.response_result.expect("the file rename succeeds"))
+            .expect("a WorkspaceEdit");
+    let edits: Vec<(lsp_types::Range, String)> = edit
+        .changes
+        .expect("changes are keyed per document")
+        .into_values()
+        .flatten()
+        .map(|edit| (edit.range, edit.new_text))
+        .collect();
+    assert!(
+        edits
+            .iter()
+            .any(|(_, text)| text == "../common/Core" || text == "../common/Core.ets"),
+        "the stdio answer rewrites the import specifiers: {edits:?}"
+    );
+
+    let stderr = finish_cleanly(server, 41);
+    println!("STDIO-SESSION file-rename stderr: {stderr}");
+}

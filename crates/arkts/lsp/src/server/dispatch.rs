@@ -2169,6 +2169,29 @@ fn handler_table_with_log(
                 },
             },
         ),
+        // `workspace/willRenameFiles` answers the client's pre-rename question
+        // with the edits that keep static relative imports and re-exports
+        // pointing at the renamed files. The answer is whole-project (an
+        // importer outside the file table cannot be enumerated), so the request
+        // earns the project table with the same bounded, one-attempt-per-state
+        // preparation `definition` and `rename` use; the pure compute then
+        // refuses rather than returning a partial edit set when the table is
+        // still incomplete.
+        Box::new(
+            PooledPrepared::<lsp_types::RenameFilesParams, Option<lsp_types::WorkspaceEdit>> {
+                method: "workspace/willRenameFiles",
+                class: JobClass::Interactive,
+                wait_for_startup_surface: false,
+                cold_gate: None,
+                warrant: project_first_warranted::<lsp_types::RenameFilesParams>,
+                prepare: prepare_will_rename_files,
+                commit: None,
+                compute: Arc::new(|snapshot, params| {
+                    crate::features::file_rename::will_rename_files(snapshot, params)
+                        .map_err(file_rename_failure)
+                }),
+            },
+        ),
         Box::new(PooledPrepared::<
             lsp_types::SignatureHelpParams,
             Option<lsp_types::SignatureHelp>,
@@ -8878,6 +8901,29 @@ fn prepare_project_signature_help(
     project_step(snapshot, published, &uri)
 }
 
+/// The project-table step for `workspace/willRenameFiles`: the importers of
+/// every file in the request are enumerated from the whole file table, so the
+/// old file of the first usable rename anchors the same bounded project load
+/// the position queries use. `None` when the published table already proves
+/// itself complete or the request names no readable file URI.
+fn prepare_will_rename_files(
+    snapshot: &AnalysisSnapshot,
+    published: &PublishedContext<'_>,
+    params: &lsp_types::RenameFilesParams,
+) -> Option<PrepareStep> {
+    if published.snapshot().project_inputs_complete() {
+        return None;
+    }
+    if !project_first_warranted::<lsp_types::RenameFilesParams>(snapshot, params) {
+        return None;
+    }
+    params
+        .files
+        .iter()
+        .find_map(|file| uri_to_path(&file.old_uri).or_else(|| uri_to_path(&file.new_uri)))
+        .map(PrepareStep::Project)
+}
+
 /// The two state-owner preparations a `codeAction` needs, anchored at the
 /// queried document: the project table when it still needs completing (the
 /// candidate can be a project-file export) and always the import surface (the
@@ -8973,6 +9019,15 @@ fn type_hierarchy_failure(
     RequestFailure {
         code: ErrorCode::RequestFailed,
         message: error.message,
+    }
+}
+
+/// `workspace/willRenameFiles`'s refusal: the snapshot's file table is not
+/// proven whole, so a partial edit set is not answered.
+fn file_rename_failure(error: crate::features::file_rename::FileRenameError) -> RequestFailure {
+    RequestFailure {
+        code: ErrorCode::RequestFailed,
+        message: error.to_string(),
     }
 }
 
@@ -12396,9 +12451,19 @@ mod tests {
     /// the server does not have — or omit one it does.
     #[test]
     fn advertised_request_capabilities_are_exactly_the_handled_methods() {
-        let advertised = capabilities::advertised_request_methods(capabilities::capabilities(
-            &lsp_types::ClientCapabilities::default(),
-        ));
+        // The client opts into file operations, so the negotiated
+        // `workspace/willRenameFiles` capability is part of the advertised
+        // set this symmetry check compares with the handler table.
+        let mut client = lsp_types::ClientCapabilities::default();
+        client.workspace = Some(lsp_types::WorkspaceClientCapabilities {
+            file_operations: Some(lsp_types::WorkspaceFileOperationsClientCapabilities {
+                will_rename: Some(true),
+                ..lsp_types::WorkspaceFileOperationsClientCapabilities::default()
+            }),
+            ..lsp_types::WorkspaceClientCapabilities::default()
+        });
+        let advertised =
+            capabilities::advertised_request_methods(capabilities::capabilities(&client));
         let mut handled = handled_request_methods();
         handled.sort_unstable();
         assert_eq!(
