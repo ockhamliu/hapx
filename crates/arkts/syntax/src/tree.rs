@@ -229,6 +229,56 @@ pub fn import_type_modifier(
     }
 }
 
+/// Whether the `lazy` word after `import` is the ArkTS lazy-import modifier
+/// rather than the clause's default binding name.
+///
+/// It uses the same continuation test as `type`: the modifier is present
+/// exactly when the clause continues with a named list, a namespace form, or a
+/// binding identifier that is not `from`. A comma, a string or the word `from`
+/// therefore keeps `lazy` in the default-binding slot (`import lazy from
+/// './m'`, `import lazy, { x } from './m'`), while `import lazy { x } from
+/// './m'`, `import lazy * as ns from './m'` and `import lazy x from './m'`
+/// consume it as a modifier. The namespace continuation is recognised here so
+/// the import parser can report that form and recover without binding a name.
+///
+/// The decision is the shared [`import_type_modifier`] table, so the parser
+/// and the typed views cannot drift on which continuation words can start a
+/// binding.
+pub fn import_lazy_modifier(
+    after: Option<(TokenKind, &str)>,
+    can_start_binding: fn(&str) -> bool,
+) -> bool {
+    import_type_modifier(after, can_start_binding)
+}
+
+/// Whether the clause after a parser-marked `lazy` modifier has a shape HAPX
+/// rejects: a namespace binding, or mixing the lazy modifier with the clause's
+/// `type` modifier.
+///
+/// `after` yields the clause's significant tokens following `lazy`, in order.
+/// A namespace binding is rejected whether it is the whole group (`* as ns`)
+/// or follows a default binding (`default, * as ns`). A default binding named
+/// `type` is not the `type` modifier, but a namespace after it is still
+/// rejected. The parser uses this single shape decision to consume a rejected
+/// group for recovery, and the typed clause reader uses it to publish no
+/// bindings for that group.
+pub fn import_lazy_clause_rejected<'a>(
+    mut after: impl FnMut(usize) -> Option<(TokenKind, &'a str)>,
+    can_start_binding: fn(&str) -> bool,
+) -> bool {
+    match after(0) {
+        Some((TokenKind::Star, _)) => true,
+        Some((TokenKind::Ident, word)) => {
+            if word == "type" && import_type_modifier(after(1), can_start_binding) {
+                return true;
+            }
+            matches!(after(1), Some((TokenKind::Comma, _)))
+                && matches!(after(2), Some((TokenKind::Star, _)))
+        }
+        _ => false,
+    }
+}
+
 /// Whether a `type` word at the head of one **named** import/export element is
 /// that element's inline type-only modifier (`import { type X }`,
 /// `export { type X as Y }`) rather than the imported name `type`.

@@ -78,6 +78,18 @@ fn imports_are_spaced_but_never_sorted() {
 }
 
 #[test]
+fn the_lazy_import_modifier_keeps_its_spacing_and_forms() {
+    let source = "import lazy { z,a as b } from './z'\nimport lazy Foo,{ m } from './m'\nimport lazy, { d } from './d'\nimport lazy from './lazy'\nimport lazy type from './type'\n";
+    let expected = "import lazy { z, a as b } from './z'\nimport lazy Foo, { m } from './m'\nimport lazy, { d } from './d'\nimport lazy from './lazy'\nimport lazy type from './type'\n";
+    assert_eq!(arkts(source), expected);
+    assert_eq!(
+        arkts(expected),
+        expected,
+        "lazy import formatting is idempotent"
+    );
+}
+
+#[test]
 fn semicolons_are_preserved_and_never_invented() {
     let with_semicolons = "const a=1;\nlet b=2;\n";
     assert_eq!(arkts(with_semicolons), "const a = 1;\nlet b = 2;\n");

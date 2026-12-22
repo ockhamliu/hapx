@@ -419,7 +419,7 @@ const EXPECTED_LOCAL_DEFINITION_COUNT: usize = 57;
 /// change. The per-round history is not recorded here — the number moves with the
 /// tree, and the guard's observed count is the authority when this file is
 /// edited.
-const HARNESS_IMPORTER_COUNT: usize = 191;
+const HARNESS_IMPORTER_COUNT: usize = 192;
 
 fn tests_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests")

@@ -205,6 +205,19 @@ const LIB_TS_V0: &str = "export function helper(): string {\n  return 'a';\n}\n"
 const TEMP_V0: &str = "export const temp = 1;\n";
 const TEMP_V1: &str = "export const temp = 2;\n";
 
+/// The `import lazy` sequence: one page whose clause shape changes between
+/// named, aliased, default, default+named and malformed, against one dependency.
+const LAZY_PAGE: &str = "/project/entry/src/main/ets/lazy_page.ets";
+const LAZY_DEP: &str = "/project/entry/src/main/ets/lazy_dep.ets";
+const LAZY_PAGE_V0: &str = "import lazy { helper } from './lazy_dep';\n\nexport function use(): number {\n  return helper();\n}\n";
+const LAZY_PAGE_V1: &str = "import lazy { helper as lazyHelper } from './lazy_dep';\n\nexport function use(): number {\n  return lazyHelper();\n}\n";
+const LAZY_PAGE_V2: &str =
+    "import lazy make from './lazy_dep';\n\nexport function use(): number {\n  return make();\n}\n";
+const LAZY_PAGE_V3: &str = "import lazy make, { helper } from './lazy_dep';\n\nexport function use(): number {\n  return make() + helper();\n}\n";
+const LAZY_PAGE_V4: &str =
+    "import lazy { helper }\n\nexport function use(): number {\n  return helper();\n}\n";
+const LAZY_DEP_V0: &str = "export function helper(): number {\n  return 1;\n}\nexport default function make(): number {\n  return 2;\n}\n";
+
 fn base_files() -> Vec<(&'static str, &'static str)> {
     vec![
         (MAIN, MAIN_V0),
@@ -886,6 +899,46 @@ fn cases() -> Vec<Case> {
                 ),
             ],
             probes: probes_with(&[probe(LIB, "extra", 0), probe(MAIN, "extra", 1)]),
+            pin_at: None,
+            undo_at_end: true,
+            utf16: false,
+        },
+        Case {
+            id: "lazy-import-shapes-and-malformed-clause",
+            scenarios: &[
+                Scenario::DeclarationUse,
+                Scenario::ImportTarget,
+                Scenario::BrokenRecovery,
+                Scenario::Undo,
+            ],
+            files: files_with(&[(LAZY_PAGE, LAZY_PAGE_V0), (LAZY_DEP, LAZY_DEP_V0)]),
+            steps: vec![
+                step(
+                    "alias the lazy named import",
+                    vec![set(LAZY_PAGE, LAZY_PAGE_V1)],
+                ),
+                step(
+                    "use the lazy default import",
+                    vec![set(LAZY_PAGE, LAZY_PAGE_V2)],
+                ),
+                step(
+                    "use a lazy default and named import",
+                    vec![set(LAZY_PAGE, LAZY_PAGE_V3)],
+                ),
+                step("break the lazy clause", vec![set(LAZY_PAGE, LAZY_PAGE_V4)]),
+                step(
+                    "restore the named lazy import",
+                    vec![set(LAZY_PAGE, LAZY_PAGE_V0)],
+                ),
+            ],
+            probes: probes_with(&[
+                probe(LAZY_PAGE, "helper", 1),
+                probe(LAZY_PAGE, "lazyHelper", 1),
+                probe(LAZY_PAGE, "make", 1),
+                probe(LAZY_PAGE, "use", 0),
+                probe(LAZY_DEP, "helper", 0),
+                probe(LAZY_DEP, "make", 0),
+            ]),
             pin_at: None,
             undo_at_end: true,
             utf16: false,

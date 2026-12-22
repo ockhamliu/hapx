@@ -508,6 +508,22 @@ function broken(input: number): number {
 function fine(): void {}
 ";
 
+/// A lazy import clause and a following declaration: the item-local edits below
+/// change the modifier and an alias, and must splice to exactly the whole-file
+/// parse (including the parser-marked `lazy` token).
+const LAZY_IMPORT: &str = "\
+import lazy { Foo as Bar } from './dep';
+
+function tail(): void {}
+";
+
+/// The ordinary clause the modifier-insertion row edits into a lazy clause.
+const ORDINARY_IMPORT: &str = "\
+import { Foo } from './dep';
+
+function tail(): void {}
+";
+
 // ---------------------------------------------------------------- the corpus
 
 const CASES: &[Case] = &[
@@ -535,6 +551,22 @@ const CASES: &[Case] = &[
         ITEMS,
         Edit::slice("compute(input", 0, 0, 7, "compute2"),
         SyntaxKind::FunctionDeclaration,
+    ),
+    // Import items are not item-reparseable by this rule (`ItemKindNotReparsable`),
+    // with or without the lazy modifier. Both rows still go through the
+    // equivalence assertion against an independent whole-file parse, which is
+    // what pins the parser-marked lazy token and the following declaration.
+    Case::fall(
+        "lazy_import_alias_rename",
+        LAZY_IMPORT,
+        Edit::replace("Bar", 0, "Baz"),
+        FallbackReason::ItemKindNotReparsable,
+    ),
+    Case::fall(
+        "ordinary_import_gains_the_lazy_modifier",
+        ORDINARY_IMPORT,
+        Edit::insert_at("import ", 0, 7, "lazy "),
+        FallbackReason::ItemKindNotReparsable,
     ),
     // A signature edit is still one edit inside one item: the parameter list
     // sits between the introducer and the closer, neither of which it touches,

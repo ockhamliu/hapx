@@ -422,6 +422,10 @@ name = "layer_guard"
 path = "tests/architecture/layer_guard.rs"
 
 [[test]]
+name = "lazy_import"
+path = "tests/resolution/lazy_import.rs"
+
+[[test]]
 name = "live_surface_scale"
 path = "tests/performance/live_surface_scale.rs"
 

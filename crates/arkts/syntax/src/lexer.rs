@@ -12,6 +12,15 @@ use super::error::SyntaxError;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TokenKind {
     Ident,
+    /// The ArkTS `lazy` import modifier.
+    ///
+    /// The lexer never produces this kind: `lazy` is contextual, so it stays
+    /// an ordinary [`TokenKind::Ident`] in source and can name a default
+    /// binding (`import lazy from './mod'`). The parser reclassifies only the
+    /// token that it has decided is the clause's lazy modifier, which is what
+    /// lets every later CST reader tell the two spellings apart without
+    /// consulting the parse configuration again.
+    LazyKeyword,
     /// ECMAScript private identifier, including the leading `#`.
     PrivateIdent,
     /// Reserved words are kept as `Ident`; callers compare `source[range]`.

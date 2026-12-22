@@ -238,7 +238,14 @@
       "id": "ets-lazy-named",
       "language": "ets",
       "module": {
-        "imports": [],
+        "imports": [
+          [
+            "./model",
+            "box",
+            "box",
+            false
+          ]
+        ],
         "localExports": [
           "value"
         ],

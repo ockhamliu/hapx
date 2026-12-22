@@ -324,6 +324,17 @@ fn role_of_child(
     target: TextRange,
     namespaces: &NamespaceIndex,
 ) -> SyntaxRole {
+    if matches!(
+        node.children().get(index),
+        Some(GreenElement::Token(token))
+            if token.kind() == SyntaxKind::Token(TokenKind::LazyKeyword)
+    ) {
+        // The parser-marked ArkTS `lazy` modifier is the one identifier-shaped
+        // token in an import clause that binds nothing. It is not a declaration
+        // name and not a read; an ordinary `lazy` in the default-binding slot
+        // remains a plain Ident and reaches the import arm below.
+        return SyntaxRole::Undecidable;
+    }
     if namespaces.namespace_at(TextPosition::from(u32::from(target.start()))) == Namespace::Type {
         // A field's own name is a value-space declaration, but the parser's
         // flat FieldDeclaration node also owns its type annotation. The
@@ -1781,6 +1792,22 @@ mod tests {
                 }
             }
             assert!(identifiers > 0, "{source:?} covered no identifier token");
+        }
+    }
+
+    #[test]
+    fn the_marked_lazy_modifier_is_not_a_declaration() {
+        assert_eq!(
+            role_of("import lazy { X } from './m';", "lazy", 0),
+            SyntaxRole::Undecidable,
+            "the modifier is neither a declaration name nor a read"
+        );
+        for source in ["import lazy from './m';", "import lazy, { x } from './m';"] {
+            assert_eq!(
+                role_of(source, "lazy", 0),
+                SyntaxRole::Declaration,
+                "{source:?}: `lazy` is the default binding here"
+            );
         }
     }
 }

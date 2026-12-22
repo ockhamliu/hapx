@@ -1584,7 +1584,7 @@ fn space_between(previous: &Elem, next: &Elem) -> bool {
     if next_text == Some("(") && keyword_before_paren(previous_text, next_text) {
         return true;
     }
-    if next_text == Some("{") && matches!(previous_text, Some("import" | "export")) {
+    if next_text == Some("{") && matches!(previous_text, Some("import" | "export" | "lazy")) {
         return true;
     }
     if next_text == Some("@") {
@@ -1818,6 +1818,7 @@ fn wordish_start(elem: &Elem) -> bool {
             token.kind(),
             SyntaxKind::Token(
                 TokenKind::Ident
+                    | TokenKind::LazyKeyword
                     | TokenKind::PrivateIdent
                     | TokenKind::Number
                     | TokenKind::BigInt
@@ -1858,6 +1859,7 @@ fn wordish_end(elem: &Elem) -> bool {
                 token.kind(),
                 SyntaxKind::Token(
                     TokenKind::Ident
+                        | TokenKind::LazyKeyword
                         | TokenKind::PrivateIdent
                         | TokenKind::Number
                         | TokenKind::BigInt
