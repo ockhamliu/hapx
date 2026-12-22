@@ -73,6 +73,14 @@ pub fn code_for_kind(kind: Option<SyntaxErrorKind>) -> DiagnosticCode {
         Some(SyntaxErrorKind::InstantiationExpressionPropertyAccess) => {
             DiagnosticCode::SyntaxInstantiationExpressionPropertyAccess
         }
+        Some(SyntaxErrorKind::EtsCharLiteralLength) => DiagnosticCode::SyntaxEtsCharLiteralLength,
+        Some(SyntaxErrorKind::EtsPackageNotTopLevel) => DiagnosticCode::SyntaxEtsPackageNotTopLevel,
+        Some(SyntaxErrorKind::EtsPackagePrefixed) => DiagnosticCode::SyntaxEtsPackagePrefixed,
+        Some(SyntaxErrorKind::EtsEnumUnderlyingType) => DiagnosticCode::SyntaxEtsEnumUnderlyingType,
+        Some(SyntaxErrorKind::EtsEnumMemberInitializerRequired) => {
+            DiagnosticCode::SyntaxEtsEnumMemberInitializerRequired
+        }
+        Some(SyntaxErrorKind::EtsModifierNotAllowed) => DiagnosticCode::SyntaxEtsModifierNotAllowed,
         // `UnexpectedToken` and any unclassified error fall back to 2001.
         Some(SyntaxErrorKind::UnexpectedToken) | None => DiagnosticCode::SyntaxUnexpectedToken,
     }
@@ -285,5 +293,24 @@ mod tests {
         assert_eq!(diagnostics.len(), 1);
         assert_eq!(diagnostics[0].code, DiagnosticCode::SyntaxUnexpectedToken);
         assert_eq!(diagnostics[0].message, "no kind");
+    }
+
+    /// Static ETS syntax kinds keep their own stable numbers beside the other
+    /// Rust-specific syntax codes; the static forms have no standard
+    /// TypeScript code.
+    #[test]
+    fn static_ets_kinds_map_to_their_own_codes() {
+        for (kind, number) in [
+            (SyntaxErrorKind::EtsCharLiteralLength, 2009),
+            (SyntaxErrorKind::EtsPackageNotTopLevel, 2010),
+            (SyntaxErrorKind::EtsPackagePrefixed, 2014),
+            (SyntaxErrorKind::EtsEnumUnderlyingType, 2011),
+            (SyntaxErrorKind::EtsEnumMemberInitializerRequired, 2012),
+            (SyntaxErrorKind::EtsModifierNotAllowed, 2013),
+        ] {
+            let code = code_for_kind(Some(kind));
+            assert_eq!(code.number(), number, "kind {kind:?}");
+            assert_ne!(code, DiagnosticCode::SyntaxUnexpectedToken);
+        }
     }
 }

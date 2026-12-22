@@ -139,6 +139,18 @@ pub fn is_member_modifier_keyword(word: &str) -> bool {
     )
 }
 
+/// [`is_member_modifier_keyword`] plus the two words that are modifiers only
+/// in the explicit static ETS grammar.
+///
+/// `native` and `final` are ordinary identifiers in ArkTS 1.1, TypeScript and
+/// JavaScript (`let final = 1`, `class A { native: string }`); the static ETS
+/// grammar classifies them as modifier keywords only in that mode. The parser
+/// therefore asks this table only when [`crate::LanguageMode::EtsStatic`] is
+/// selected.
+pub fn is_ets_static_member_modifier_keyword(word: &str) -> bool {
+    is_member_modifier_keyword(word) || matches!(word, "native" | "final")
+}
+
 /// The subset of [`is_member_modifier_keyword`] that is a member start on its
 /// own (`isClassMemberModifier`).
 pub fn is_class_member_modifier_keyword(word: &str) -> bool {
@@ -146,6 +158,16 @@ pub fn is_class_member_modifier_keyword(word: &str) -> bool {
         word,
         "accessor" | "override" | "private" | "protected" | "public" | "readonly" | "static"
     )
+}
+
+/// [`is_class_member_modifier_keyword`] plus `native`/`final` under static ETS.
+///
+/// The static words are member starts on their own only so the parser keeps
+/// `class A { native = 1 }` / `class A { final: int }` reading the word as the
+/// member's own name instead of member-start junk; when a member head follows,
+/// [`crate::parser::State::current_is_modifier`] peels it as a modifier.
+pub fn is_ets_static_class_member_modifier_keyword(word: &str) -> bool {
+    is_class_member_modifier_keyword(word) || matches!(word, "native" | "final")
 }
 
 /// The words the parser records as a member node's leading modifier tokens —
@@ -176,6 +198,11 @@ pub fn is_class_member_modifier_keyword(word: &str) -> bool {
 /// module-level `out` into a modifier.
 pub fn is_member_modifier(word: &str) -> bool {
     is_member_modifier_keyword(word) && !matches!(word, "const" | "default")
+}
+
+/// [`is_member_modifier`] plus the two static-ETS-only modifier words.
+pub fn is_ets_static_member_modifier(word: &str) -> bool {
+    is_member_modifier(word) || matches!(word, "native" | "final")
 }
 
 /// Whether `word` still modifies a member head that a line break separates it
@@ -385,6 +412,54 @@ mod tests {
             .filter(|word| is_class_member_modifier_keyword(word))
             .collect();
         assert_eq!(member_starts, CLASS_MEMBER_STARTS);
+    }
+
+    /// The static-ETS tables add exactly `native` and `final` to each ordinary
+    /// table, so the static mode cannot change how an existing modifier or
+    /// member name reads.
+    #[test]
+    fn the_static_tables_add_only_native_and_final() {
+        for word in ["native", "final"] {
+            assert!(is_ets_static_member_modifier_keyword(word), "{word}");
+            assert!(is_ets_static_member_modifier(word), "{word}");
+            assert!(is_ets_static_class_member_modifier_keyword(word), "{word}");
+            assert!(!is_member_modifier_keyword(word), "{word}");
+            assert!(!is_member_modifier(word), "{word}");
+            assert!(!is_class_member_modifier_keyword(word), "{word}");
+        }
+        for word in [
+            "abstract",
+            "accessor",
+            "async",
+            "const",
+            "declare",
+            "default",
+            "export",
+            "in",
+            "out",
+            "override",
+            "private",
+            "protected",
+            "public",
+            "readonly",
+            "static",
+        ] {
+            assert_eq!(
+                is_ets_static_member_modifier_keyword(word),
+                is_member_modifier_keyword(word),
+                "{word}"
+            );
+            assert_eq!(
+                is_ets_static_member_modifier(word),
+                is_member_modifier(word),
+                "{word}"
+            );
+            assert_eq!(
+                is_ets_static_class_member_modifier_keyword(word),
+                is_class_member_modifier_keyword(word),
+                "{word}"
+            );
+        }
     }
 
     /// the declaration-head **walk** vocabulary used to be a third,

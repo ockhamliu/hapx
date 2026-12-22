@@ -27,8 +27,9 @@ use super::*;
 use crate::ast::AccessorKind;
 use crate::keyword::can_start_binding;
 use crate::member_head::{
-    is_class_member_modifier_keyword, is_member_modifier, is_member_modifier_keyword,
-    modifier_survives_line_break, starts_member_head,
+    is_class_member_modifier_keyword, is_ets_static_class_member_modifier_keyword,
+    is_ets_static_member_modifier, is_ets_static_member_modifier_keyword, is_member_modifier,
+    is_member_modifier_keyword, modifier_survives_line_break, starts_member_head,
 };
 use crate::tree::{import_type_modifier, inline_type_modifier};
 
@@ -56,6 +57,15 @@ enum BodyHeader {
     ///   the construct that contains the expression (`const C = class;` leaves
     ///   the `;` to the declarator).
     ClassExpression,
+}
+
+/// One parsed enum body plus the facts the static ETS underlying-type rule
+/// needs: whether the first member's initializer is a string literal, and
+/// which members carry no initializer.
+struct EnumBody {
+    members: Vec<Item>,
+    first_member_string_initializer: bool,
+    members_without_initializer: Vec<TextRange>,
 }
 
 /// Whether `word` is a TypeScript keyword. Keyword *names* need a member
@@ -441,6 +451,13 @@ impl State<'_> {
             }
             offset += 1;
         }
+        // A static ETS `package` inside a member body is a member name, not a
+        // package declaration. Without this arm the member-start junk path
+        // ends the body and the enclosing declaration list reads the keyword
+        // as a package declaration.
+        if self.is_ets_static() && self.nth_word(offset, "package") {
+            return true;
+        }
         if self.nth_at(offset, TokenKind::Star) || self.nth_at(offset, TokenKind::LBracket) {
             return true;
         }
@@ -498,6 +515,12 @@ impl State<'_> {
             consumed = true;
             offset += 1;
         }
+        // See `at_member_item_start`: inside an interface or type literal a
+        // static ETS `package` is a type-member name, never a package
+        // declaration.
+        if self.is_ets_static() && self.nth_word(offset, "package") {
+            return true;
+        }
         if self.nth_at(offset, TokenKind::LBracket) {
             return true;
         }
@@ -527,8 +550,13 @@ impl State<'_> {
     /// contextual `in` (`class A { in y = 1 }` is a property `y` with an `in`
     /// modifier, while `in x = 1;` at module level is an expression, probed).
     fn nth_is_member_modifier(&self, offset: usize) -> bool {
-        self.nth_text(offset)
-            .is_some_and(is_member_modifier_keyword)
+        self.nth_text(offset).is_some_and(|word| {
+            if self.is_ets_static() {
+                is_ets_static_member_modifier_keyword(word)
+            } else {
+                is_member_modifier_keyword(word)
+            }
+        })
     }
 
     /// Whether the token `offset` tokens ahead is a modifier that is a member
@@ -536,8 +564,13 @@ impl State<'_> {
     /// `static`/`public`/`private`/`protected`/`readonly`/`override`/
     /// `accessor`.
     fn nth_is_class_member_modifier(&self, offset: usize) -> bool {
-        self.nth_text(offset)
-            .is_some_and(is_class_member_modifier_keyword)
+        self.nth_text(offset).is_some_and(|word| {
+            if self.is_ets_static() {
+                is_ets_static_class_member_modifier_keyword(word)
+            } else {
+                is_class_member_modifier_keyword(word)
+            }
+        })
     }
 
     /// Whether the token at the cursor is a literal member name. DevEco
@@ -635,6 +668,14 @@ impl State<'_> {
 
     fn parse_item_inner(&mut self, context: ItemContext) -> Option<Item> {
         let start = self.start();
+        // A package declaration is accepted only as the first token of the
+        // declaration. Reading it before decorators, `export` and the modifier
+        // run is what keeps `export package x;`, `@A package y;` and
+        // `declare package z;` out of the accepted grammar; those forms are
+        // reported below when the keyword is reached with a prefix.
+        if !Self::member_position(context) && self.is_ets_static() && self.word("package") {
+            return Some(self.parse_package_declaration(start, context));
+        }
         if self.at(TokenKind::At) && self.nth_word(1, "interface") {
             self.require_feature(
                 SyntaxFeature::AnnotationDeclaration,
@@ -673,9 +714,11 @@ impl State<'_> {
                 return self.parse_export_assignment(decorated_start, decorators);
             }
         }
+        let modifier_start = self.cursor;
         while self.current_is_modifier(context) {
             self.bump();
         }
+        let modifier_end = self.cursor;
 
         // A class/struct/interface body holds **members**, not declarations:
         // the member-start lookahead that admitted this element
@@ -694,7 +737,21 @@ impl State<'_> {
         // with a shape of its own and keeps it (TS 1005 `'(' expected.`), which
         // the member chain below owns.
         let member_only = Self::member_position(context);
-        let item = if !member_only
+        // Reaching `package` here means decorators, `export` or a modifier
+        // preceded it: a bare package declaration returned above. Only the
+        // bare form is a declaration, so report the prefix; the declaration is
+        // still parsed for recovery and never becomes exported.
+        let prefixed_package = !member_only && self.is_ets_static() && self.word("package");
+        if prefixed_package {
+            self.errors.push(SyntaxError::with_kind(
+                self.current().range,
+                SyntaxErrorKind::EtsPackagePrefixed,
+                "A package declaration cannot have decorators, export or modifiers in static ETS",
+            ));
+        }
+        let item = if prefixed_package {
+            Some(self.parse_package_declaration(decorated_start, context))
+        } else if !member_only
             && self.word("import")
             && !matches!(self.nth_kind(1), Some(TokenKind::LParen | TokenKind::Dot))
         {
@@ -819,11 +876,117 @@ impl State<'_> {
             self.parse_statement(decorated_start, context != ItemContext::Module)
         };
 
+        // A class declaration in static ETS accepts `declare`, `abstract`,
+        // `final` and the export modifiers; every other modifier is reported.
+        if self.is_ets_static()
+            && item
+                .as_ref()
+                .is_some_and(|item| item.kind == ItemKind::Class)
+        {
+            self.report_disallowed_class_modifiers(modifier_start, modifier_end);
+        }
         item.map(|mut item| {
-            item.is_export = is_export;
-            item.decorators = decorators;
+            if item.kind == ItemKind::Package {
+                // A package declaration is never an exported declaration and
+                // carries no decorators, even when malformed input put those
+                // prefixes in front of it (reported as `EtsPackagePrefixed`).
+                item.is_export = false;
+            } else {
+                item.is_export = is_export;
+                item.decorators = decorators;
+            }
             item
         })
+    }
+
+    /// Parse a static ETS package declaration: `package a.b;`.
+    ///
+    /// The declaration is accepted at the top level and inside a namespace
+    /// and reports [`SyntaxErrorKind::EtsPackageNotTopLevel`] in any other
+    /// declaration list. A `package` keyword inside a class/struct/interface
+    /// or type-literal member body never reaches this production: the
+    /// member-start lookahead reads it as that body's member name, so it
+    /// cannot escape the body as a declaration. A package in a namespace is
+    /// accepted as a package-level declaration.
+    ///
+    /// The name is a dotted run of ordinary identifiers; a private name
+    /// (`package #x;`) is not one. Package identity and resolution belong to
+    /// the static binder, not this layer.
+    fn parse_package_declaration(&mut self, start: TextSize, context: ItemContext) -> Item {
+        let keyword = self.current().range;
+        if !matches!(context, ItemContext::Module | ItemContext::Namespace) {
+            self.errors.push(SyntaxError::with_kind(
+                keyword,
+                SyntaxErrorKind::EtsPackageNotTopLevel,
+                "Package declarations are only allowed at the top level or in a namespace in static ETS",
+            ));
+        }
+        self.bump();
+        let mut name = String::new();
+        let mut name_range = None;
+        if self.at(TokenKind::Ident) {
+            let first = self.current().range.start();
+            let mut end = self.current().range.end();
+            name.push_str(self.current_text());
+            self.bump();
+            while self.at(TokenKind::Dot) {
+                self.bump();
+                if !self.at(TokenKind::Ident) {
+                    self.error_current(SyntaxErrorKind::IdentifierExpected, "Identifier expected.");
+                    if self.at(TokenKind::PrivateIdent) {
+                        self.bump();
+                    }
+                    break;
+                }
+                name.push('.');
+                name.push_str(self.current_text());
+                end = self.current().range.end();
+                self.bump();
+            }
+            name_range = Some(TextRange::new(first, end));
+        } else {
+            self.error_current(SyntaxErrorKind::IdentifierExpected, "Identifier expected.");
+            if self.at(TokenKind::PrivateIdent) {
+                self.bump();
+            }
+        }
+        self.finish_simple_statement();
+        Item {
+            kind: ItemKind::Package,
+            name: (!name.is_empty()).then_some(name),
+            name_range,
+            range: TextRange::new(start, self.previous_end()),
+            body_range: None,
+            is_export: false,
+            decorators: Vec::new(),
+            members: Vec::new(),
+            import_names: Vec::new(),
+            export_names: Vec::new(),
+            module_specifier: None,
+            signature: None,
+        }
+    }
+
+    /// Report the modifiers a static ETS class declaration does not accept.
+    ///
+    /// The class rule allows `declare`, `abstract`, `final` and the export
+    /// modifiers (the latter are recorded separately, not in this token run);
+    /// every other modifier is `ets_modifier_not_allowed` on "a class".
+    fn report_disallowed_class_modifiers(&mut self, start: usize, end: usize) {
+        for index in start..end {
+            let Some(token) = self.tokens.get(index) else {
+                break;
+            };
+            let modifier = self.token_text(token);
+            if matches!(modifier, "declare" | "abstract" | "final") {
+                continue;
+            }
+            self.errors.push(SyntaxError::with_kind(
+                token.range,
+                SyntaxErrorKind::EtsModifierNotAllowed,
+                format!("The '{modifier}' modifier is not allowed on a class in static ETS"),
+            ));
+        }
     }
 
     /// `export = <expression>;` (the TypeScript `ExportAssignment` written
@@ -2457,7 +2620,12 @@ impl State<'_> {
     /// parameter with an `ExportKeyword` and no diagnostic. The 13-word peel
     /// set and the line-break exception are unchanged.
     fn parameter_modifier_peels(&self) -> bool {
-        if !is_member_modifier(self.current_text()) {
+        let is_modifier = if self.is_ets_static() {
+            is_ets_static_member_modifier(self.current_text())
+        } else {
+            is_member_modifier(self.current_text())
+        };
+        if !is_modifier {
             return false;
         }
         if self.current_text() == "export" && matches!(self.nth_text(1), Some("{" | "as")) {
@@ -3188,6 +3356,19 @@ impl State<'_> {
                 }
             }
         }
+        // A static ETS enum spells its underlying type as `: type` between the
+        // name and the body. The ordinary TypeScript grammar has no such slot,
+        // so it is read only in the explicit static mode and wrapped in its
+        // own node; the header scan below then runs from the type's end.
+        let mut enum_underlying = None;
+        let mut enum_body = None;
+        if kind == ItemKind::Enum && self.is_ets_static() && self.at(TokenKind::Colon) {
+            let marker = self.start_node();
+            let colon = self.current().range.start();
+            let annotation = self.parse_type_annotation();
+            self.complete_node(marker, super::SyntaxKind::EnumUnderlyingType);
+            enum_underlying = annotation.map(|annotation| TextRange::new(colon, annotation.end()));
+        }
         if header == BodyHeader::ClassExpression {
             // A class expression's header is not the declaration's: an
             // expression construct has no statement to finish over, and the
@@ -3349,7 +3530,12 @@ impl State<'_> {
             let open = self.start();
             self.bump();
             members = if kind == ItemKind::Enum {
-                self.parse_enum_members()
+                let mut body = self.parse_enum_members();
+                enum_body = Some((
+                    body.first_member_string_initializer,
+                    std::mem::take(&mut body.members_without_initializer),
+                ));
+                body.members
             } else if kind == ItemKind::Interface {
                 // An interface body holds type members: `(value: string):
                 // number` is a call signature there, and member-start junk is
@@ -3434,6 +3620,16 @@ impl State<'_> {
                 BodyHeader::ClassExpression => self.previous_end().max(start),
             }
         };
+        if kind == ItemKind::Enum
+            && self.is_ets_static()
+            && let Some((first_member_string_initializer, missing)) = enum_body
+        {
+            self.validate_enum_underlying(
+                enum_underlying,
+                first_member_string_initializer,
+                &missing,
+            );
+        }
         Item {
             kind,
             name,
@@ -3448,6 +3644,80 @@ impl State<'_> {
             module_specifier: None,
             signature: None,
         }
+    }
+
+    /// Validate a static ETS enum's underlying type and the initializers the
+    /// chosen type requires.
+    ///
+    /// The accepted underlying types and the integer/non-integer split are:
+    /// `byte`, `char`, `short`, `int` and `long` are integer types;
+    /// `float`, `double`, `string` and `number` are not. A non-integer enum
+    /// requires an initializer on every member. An enum with no annotation is
+    /// non-integer when its first member's initializer is a string literal.
+    fn validate_enum_underlying(
+        &mut self,
+        annotation: Option<TextRange>,
+        first_member_string_initializer: bool,
+        members_without_initializer: &[TextRange],
+    ) {
+        let non_integer = match annotation {
+            Some(range) => match self.enum_underlying_type(range) {
+                Some(written) => match written {
+                    "byte" | "char" | "short" | "int" | "long" => false,
+                    "float" | "double" | "string" | "number" => true,
+                    _ => {
+                        self.errors.push(SyntaxError::with_kind(
+                            range,
+                            SyntaxErrorKind::EtsEnumUnderlyingType,
+                            "This enum underlying type is not supported in static ETS",
+                        ));
+                        return;
+                    }
+                },
+                None => {
+                    self.errors.push(SyntaxError::with_kind(
+                        range,
+                        SyntaxErrorKind::EtsEnumUnderlyingType,
+                        "This enum underlying type is not supported in static ETS",
+                    ));
+                    return;
+                }
+            },
+            None => first_member_string_initializer,
+        };
+        if !non_integer {
+            return;
+        }
+        for range in members_without_initializer {
+            self.errors.push(SyntaxError::with_kind(
+                *range,
+                SyntaxErrorKind::EtsEnumMemberInitializerRequired,
+                "Uninitialized members of non-integer enums is not supported in static ETS",
+            ));
+        }
+    }
+
+    /// The type name a static ETS enum underlying-type annotation spells.
+    ///
+    /// The answer is read from the annotation's **significant tokens**, not
+    /// its raw text: comments and whitespace between `:` and the type are
+    /// trivia, so `enum E: /* c */ int` and a line comment before the type
+    /// name the same accepted type. A type that is more than one token
+    /// (`Array<int>`, `A.B`, `int[]`) has no single name and is unsupported,
+    /// exactly like an unknown one-word name.
+    fn enum_underlying_type(&self, annotation: TextRange) -> Option<&str> {
+        let mut tokens = self.tokens.iter().filter(|token| {
+            token.range.start() >= annotation.start() && token.range.end() <= annotation.end()
+        });
+        let colon = tokens.next()?;
+        if colon.kind != TokenKind::Colon {
+            return None;
+        }
+        let name = tokens.next()?;
+        if tokens.next().is_some() || name.kind != TokenKind::Ident {
+            return None;
+        }
+        Some(self.token_text(name))
     }
 
     /// How many tokens a class expression's flat header holds from the cursor
@@ -3597,12 +3867,24 @@ impl State<'_> {
         accepted
     }
 
-    fn parse_enum_members(&mut self) -> Vec<Item> {
+    fn parse_enum_members(&mut self) -> EnumBody {
         let mut members = Vec::new();
+        let mut first_member_string_initializer = false;
+        let mut members_without_initializer = Vec::new();
+        let mut index = 0usize;
         while !self.at(TokenKind::RBrace) && !self.at(TokenKind::Eof) {
             let marker = self.start_node();
             let start = self.start();
+            if self.at(TokenKind::Char) {
+                // A character literal is an expression, not an enum member
+                // name. Report it rather than dropping the member silently.
+                self.error_current(SyntaxErrorKind::IdentifierExpected, "Identifier expected.");
+            }
             let (name, name_range) = self.take_name(false);
+            let has_initializer = self.at(TokenKind::Eq);
+            if index == 0 && has_initializer && self.nth_at(1, TokenKind::String) {
+                first_member_string_initializer = true;
+            }
             while !matches!(
                 self.current().kind,
                 TokenKind::Comma | TokenKind::RBrace | TokenKind::Eof
@@ -3611,11 +3893,12 @@ impl State<'_> {
             }
             let end = self.previous_end().max(start);
             if let Some(name) = name {
+                let range = TextRange::new(start, end);
                 let item = Item {
                     kind: ItemKind::EnumMember,
                     name: Some(name),
                     name_range,
-                    range: TextRange::new(start, end),
+                    range,
                     body_range: None,
                     is_export: false,
                     decorators: Vec::new(),
@@ -3625,6 +3908,9 @@ impl State<'_> {
                     module_specifier: None,
                     signature: None,
                 };
+                if !has_initializer {
+                    members_without_initializer.push(range);
+                }
                 self.complete_node(marker, syntax_kind(item.kind));
                 members.push(item);
             } else {
@@ -3633,8 +3919,13 @@ impl State<'_> {
             if self.at(TokenKind::Comma) {
                 self.bump();
             }
+            index += 1;
         }
-        members
+        EnumBody {
+            members,
+            first_member_string_initializer,
+            members_without_initializer,
+        }
     }
 
     fn parse_type_alias(&mut self, start: TextSize) -> Option<Item> {
@@ -3893,6 +4184,13 @@ impl State<'_> {
         }
         if self.current_text() == "export" {
             return false;
+        }
+        // `native` and `final` are static-ETS-only modifiers. They keep their
+        // identifier reading whenever no member head follows (`final = 1`) or
+        // a line break separates them from it, following the same-line rule
+        // used for every modifier except `static`.
+        if self.is_ets_static() && matches!(self.current_text(), "native" | "final") {
+            return self.nth_starts_member(1) && !self.has_line_break_before(1);
         }
         if !is_member_modifier(self.current_text()) {
             return false;

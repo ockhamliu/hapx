@@ -176,6 +176,16 @@ pub enum DiagnosticCode {
     /// body, and the bodies that end at a module-only declaration); those sites
     /// are unchanged by this entry.
     SyntaxBraceOrSemicolonExpected,
+    // Static ETS (ArkTS 1.2) syntax. These have no standard TypeScript
+    // diagnostic code, so the block keeps Rust-specific 2xxx numbers beside
+    // [`DiagnosticCode::SyntaxNestingTooDeep`]; only the explicit static mode
+    // can produce them.
+    SyntaxEtsCharLiteralLength,
+    SyntaxEtsPackageNotTopLevel,
+    SyntaxEtsPackagePrefixed,
+    SyntaxEtsEnumUnderlyingType,
+    SyntaxEtsEnumMemberInitializerRequired,
+    SyntaxEtsModifierNotAllowed,
     // Declaration/binder (3xxx).
     ProjectMissingBuildProfile,
     ProjectMissingModule,
@@ -679,6 +689,12 @@ impl DiagnosticCode {
             DiagnosticCode::SyntaxPropertyOrSignatureExpected => 1131,
             DiagnosticCode::SyntaxInstantiationExpressionPropertyAccess => 1477,
             DiagnosticCode::SyntaxBraceOrSemicolonExpected => 1144,
+            DiagnosticCode::SyntaxEtsCharLiteralLength => 2009,
+            DiagnosticCode::SyntaxEtsPackageNotTopLevel => 2010,
+            DiagnosticCode::SyntaxEtsPackagePrefixed => 2014,
+            DiagnosticCode::SyntaxEtsEnumUnderlyingType => 2011,
+            DiagnosticCode::SyntaxEtsEnumMemberInitializerRequired => 2012,
+            DiagnosticCode::SyntaxEtsModifierNotAllowed => 2013,
             DiagnosticCode::ProjectMissingBuildProfile => 3001,
             DiagnosticCode::ProjectMissingModule => 3002,
             DiagnosticCode::ProjectMissingSourceRoot => 3003,

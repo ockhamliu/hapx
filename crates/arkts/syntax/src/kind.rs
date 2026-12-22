@@ -12,6 +12,12 @@ pub enum SyntaxKind {
     SourceFile,
     Error,
     ImportDeclaration,
+    /// A static ETS package declaration: `package a.b;`.
+    ///
+    /// Only the explicit [`crate::LanguageMode::EtsStatic`] grammar produces
+    /// this node; ordinary ArkTS 1.1/TypeScript/JavaScript keep reading
+    /// `package` as an identifier.
+    PackageDeclaration,
     ExportDeclaration,
     /// `export = <expression>;` (the TypeScript `ExportAssignment` written
     /// with `=` rather than `default`; ra-architecture §2.6 module syntax).
@@ -44,6 +50,9 @@ pub enum SyntaxKind {
     InterfaceDeclaration,
     AnnotationDeclaration,
     EnumDeclaration,
+    /// The `: type` annotation a static ETS enum declares its underlying type
+    /// with (`enum E: byte { … }`). Holds the colon and the type annotation.
+    EnumUnderlyingType,
     EnumMember,
     FieldDeclaration,
     /// `[expr]` member name (TypeScript `ComputedPropertyName`), used by
@@ -178,6 +187,7 @@ impl SyntaxKind {
         matches!(
             self,
             SyntaxKind::ImportDeclaration
+                | SyntaxKind::PackageDeclaration
                 | SyntaxKind::ExportDeclaration
                 | SyntaxKind::FunctionDeclaration
                 | SyntaxKind::VariableDeclaration

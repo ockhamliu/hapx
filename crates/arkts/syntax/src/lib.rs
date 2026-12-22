@@ -58,7 +58,7 @@ pub use error::SyntaxError;
 pub use green::{Children, ChildrenIter, GreenChild, GreenElement, GreenNode, GreenToken};
 pub use keyword::{can_start_binding, reserved_word};
 pub use kind::SyntaxKind;
-pub use lexer::{Lexed, Token, TokenKind, lex};
+pub use lexer::{Lexed, Token, TokenKind, lex, lex_with_mode};
 pub use member_head::starts_member_head;
 pub use parser::{
     ParseOutput, RecursiveDescentParser, parse_file, parse_file_with_config, parse_module,
