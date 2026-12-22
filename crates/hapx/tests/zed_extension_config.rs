@@ -545,3 +545,44 @@ fn hapx_serves_arkts_with_a_declaration_language_id() {
         "the server must read `{language_id}` as ArkTS for `.ets`"
     );
 }
+
+/// The extension has no bespoke grammar setting: static ETS is selected by the
+/// project's `arkTSVersion` declaration or by `--lang` in the complete
+/// `binary.arguments` list. The README has to say both, including the wire
+/// option other LSP clients can send; otherwise a user would look for a
+/// setting the extension never reads.
+#[test]
+fn static_ets_configuration_is_documented_without_an_extension_setting() {
+    let readme = std::fs::read_to_string(extension_dir().join("README.md"))
+        .expect("the Zed extension README is readable");
+    for claim in [
+        "arkTSVersion",
+        "--lang ets-static",
+        "--lang arkts",
+        "initializationOptions.hapx.languageMode",
+        "\"arguments\": [\"serve\", \"lsp\", \"--experimental\", \"--lang\", \"ets-static\"]",
+    ] {
+        assert!(
+            readme.contains(claim),
+            "editors/zed-arkts/README.md must document `{claim}`"
+        );
+    }
+    let prose = readme.split_whitespace().collect::<Vec<_>>().join(" ");
+    assert!(
+        prose.contains(
+            "A module uses static ETS only when it is selected: by its project declaration, or \
+             for the session by `--lang ets-static` in `binary.arguments`"
+        ),
+        "the extension README must not imply that only the project declaration selects static ETS"
+    );
+
+    let manifest = std::fs::read_to_string(extension_dir().join("extension.toml"))
+        .expect("the extension manifest is readable");
+    for absent in ["languageMode", "arkTSVersion", "ets-static"] {
+        assert!(
+            !manifest.contains(absent),
+            "extension.toml must not declare a grammar setting (`{absent}`); the extension \
+             chooses neither grammar"
+        );
+    }
+}

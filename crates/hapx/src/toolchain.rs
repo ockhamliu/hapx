@@ -823,6 +823,12 @@ fn segment_prefix(name: &str, prefix: &str) -> bool {
 }
 
 fn default_candidates() -> Vec<PathBuf> {
+    // A hermetic test session sets this to keep automatic discovery from
+    // scanning the host's applications directories. Explicit registrations
+    // remain selectable; only the fallback scan is disabled.
+    if env::var_os("HAPX_TEST_DISABLE_TOOLCHAIN_DISCOVERY").is_some() {
+        return Vec::new();
+    }
     let mut directories = Vec::new();
     if let Some(home) = crate::paths::home_dir() {
         directories.push(home.join("Applications"));

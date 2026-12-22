@@ -442,6 +442,50 @@ mod tests {
         assert_eq!(plan.args, ["serve", "lsp", "--verbose"]);
     }
 
+    /// The default session lets the project's `arkTSVersion` declaration pick
+    /// the `.ets` grammar. The extension must not pin either grammar, or the
+    /// editor would silently override the project.
+    #[test]
+    fn the_default_arguments_leave_the_grammar_to_the_project() {
+        let arguments = default_arguments();
+        assert!(
+            !arguments.iter().any(|argument| argument == "--lang"),
+            "the default argv must not pin an .ets grammar: {arguments:?}"
+        );
+    }
+
+    /// The README's static-ETS example is the editor's documented launch shape:
+    /// `binary.arguments` replaces the defaults, so the documented list must
+    /// already contain `serve`, `lsp` and `--experimental`. This test reads the
+    /// actual README and drives the same `plan_launch` path the extension uses.
+    #[test]
+    fn the_documented_static_ets_arguments_are_forwarded_verbatim() {
+        let readme = include_str!("../README.md");
+        let line = readme
+            .lines()
+            .find(|line| line.contains("\"arguments\":"))
+            .expect("the README documents lsp.hapx.binary.arguments");
+        let start = line.find('[').expect("the documented argument array");
+        let end = line.rfind(']').expect("the documented argument array ends");
+        let arguments: Vec<String> = zed::serde_json::from_str(&line[start..=end])
+            .expect("the documented arguments are JSON");
+        assert_eq!(
+            arguments,
+            ["serve", "lsp", "--experimental", "--lang", "ets-static"],
+            "the README example is a complete argument list"
+        );
+
+        let plan = plan_launch(
+            None,
+            Some(arguments.clone()),
+            None,
+            None,
+            Some("/usr/local/bin/hapx".to_owned()),
+        )
+        .expect("the documented arguments plan a launch");
+        assert_eq!(plan.args, arguments);
+    }
+
     #[test]
     fn empty_configured_arguments_fall_back_to_the_defaults() {
         let plan = plan_launch(

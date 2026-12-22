@@ -129,6 +129,11 @@ Project and toolchain:
   -C, --directory <DIR>
           Change to this directory before running the command
 
+      --lang <LANG>
+          The `.ets` grammar: `ets-static` selects the explicit static ETS mode and `arkts` keeps ordinary ArkTS 1.1. Omitted, each project's `arkTSVersion` declaration decides. Applies to `check`, `code`, `fmt` and the native LSP; other commands accept it but do not parse `.ets`
+          
+          [possible values: arkts, ets-static]
+
 Performance:
       --perf-record[=<KINDS>]
           Record a performance report for this run (bare: cpu,memory)
@@ -239,6 +244,11 @@ Project and toolchain:
   -C, --directory <DIR>
           Change to this directory before running the command
 
+      --lang <LANG>
+          The `.ets` grammar: `ets-static` selects the explicit static ETS mode and `arkts` keeps ordinary ArkTS 1.1. Omitted, each project's `arkTSVersion` declaration decides. Applies to `check`, `code`, `fmt` and the native LSP; other commands accept it but do not parse `.ets`
+          
+          [possible values: arkts, ets-static]
+
 Performance:
       --perf-record[=<KINDS>]
           Record a performance report for this run (bare: cpu,memory)
@@ -310,6 +320,11 @@ Project and toolchain:
 
   -C, --directory <DIR>
           Change to this directory before running the command
+
+      --lang <LANG>
+          The `.ets` grammar: `ets-static` selects the explicit static ETS mode and `arkts` keeps ordinary ArkTS 1.1. Omitted, each project's `arkTSVersion` declaration decides. Applies to `check`, `code`, `fmt` and the native LSP; other commands accept it but do not parse `.ets`
+          
+          [possible values: arkts, ets-static]
 
 Performance:
       --perf-record[=<KINDS>]
@@ -387,6 +402,11 @@ Project and toolchain:
 
   -C, --directory <DIR>
           Change to this directory before running the command
+
+      --lang <LANG>
+          The `.ets` grammar: `ets-static` selects the explicit static ETS mode and `arkts` keeps ordinary ArkTS 1.1. Omitted, each project's `arkTSVersion` declaration decides. Applies to `check`, `code`, `fmt` and the native LSP; other commands accept it but do not parse `.ets`
+          
+          [possible values: arkts, ets-static]
 
 Performance:
       --perf-record[=<KINDS>]
