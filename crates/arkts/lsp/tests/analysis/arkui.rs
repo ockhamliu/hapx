@@ -1203,3 +1203,53 @@ fn defs_follow_the_arkui_feature_gate() {
     assert_eq!(enabled.builder_defs().len(), 1);
     assert_eq!(enabled.extend_defs().len(), 1);
 }
+
+/// Component children stay separate whatever their statement separator is: a
+/// newline or a semicolon both keep two expression children, and a semicolon
+/// after a nested component keeps both `UiChildKind::Component` children.
+#[test]
+fn component_child_separators_keep_each_child_and_its_kind() {
+    for source in [
+        "struct Page { build() { Column() {\n  Text('a')\n  Text('b')\n} } }",
+        "struct Page { build() { Column() { Text('a'); Text('b') } } }",
+    ] {
+        let calls = component_calls(source);
+        assert_eq!(names(&calls), ["Column"], "{source:?}");
+        let body = calls[0].body.as_ref().expect("Column body");
+        assert_eq!(body.children.len(), 2, "{source:?}: {body:?}");
+        assert!(
+            body.children
+                .iter()
+                .all(|child| child.kind == UiChildKind::Expression),
+            "{source:?}: {body:?}"
+        );
+        for (child, expected) in body.children.iter().zip(["Text('a')", "Text('b')"]) {
+            assert_eq!(
+                child.text, expected,
+                "{source:?}: the separator is not part of the child expression"
+            );
+            assert_eq!(
+                text(source, child.range),
+                expected,
+                "{source:?}: the child range is the expression only"
+            );
+        }
+    }
+
+    let source =
+        "struct Page { build() { Column() { Row() { Text('a') }; Row() { Text('b') } } } }";
+    let calls = component_calls(source);
+    assert_eq!(names(&calls), ["Column", "Row", "Row"]);
+    let body = calls[0].body.as_ref().expect("Column body");
+    assert_eq!(body.children.len(), 2, "{body:?}");
+    assert!(
+        body.children.iter().all(|child| {
+            child.kind == UiChildKind::Component
+                && child
+                    .component
+                    .as_ref()
+                    .is_some_and(|call| call.name == "Row")
+        }),
+        "{body:?}"
+    );
+}

@@ -294,3 +294,160 @@ fn export_default_expression_is_a_declaration_for_spacing() {
     let source = "export default 42\nexport const z=1\n";
     assert_eq!(arkts(source), "export default 42\n\nexport const z = 1\n");
 }
+
+/// Format `source` through the public entry point and enforce every
+/// formatter safety contract the corpus test enforces: the candidate reparses
+/// cleanly with the same config, its significant-token fingerprint equals the
+/// input's (comments and spelling included), and a second format is a no-op.
+fn assert_token_safe_and_idempotent(source: &str) -> String {
+    let config = ParseConfig::arkts();
+    let original = ArktsDocument::parse(source, config).expect("source must parse");
+    let rendered =
+        arkts_format::format(source, config, &default_options(), FormatBudget::default())
+            .unwrap_or_else(|error| panic!("format failed: {error}\n--- source ---\n{source}"));
+    let reparsed = ArktsDocument::parse(&rendered.text, config).unwrap_or_else(|error| {
+        panic!(
+            "formatted output must reparse cleanly: {error}\n--- output ---\n{}",
+            rendered.text
+        )
+    });
+    assert_eq!(
+        original.fingerprint(),
+        reparsed.fingerprint(),
+        "formatting must preserve every significant token, its spelling and order, and every comment"
+    );
+    let second = arkts_format::format(
+        &rendered.text,
+        config,
+        &default_options(),
+        FormatBudget::default(),
+    )
+    .unwrap_or_else(|error| panic!("second format failed: {error}"));
+    assert_eq!(
+        rendered.text, second.text,
+        "formatting must be idempotent: {source:?}"
+    );
+    assert!(!second.changed, "a formatted candidate must be stable");
+    rendered.text
+}
+
+#[test]
+fn annotation_declarations_keep_their_keyword_and_empty_or_comment_only_bodies() {
+    // An empty annotation body prints on one line. Comment-only bodies follow
+    // the lossless contract: the comment stays inside the annotation body.
+    for source in [
+        "@interface Empty {}\n",
+        "@interface Comment {\n  // kept\n  /* kept too */\n}\n",
+        "export @interface Exported {}\n",
+        "export declare @interface Ambient {}\n",
+    ] {
+        assert_eq!(assert_token_safe_and_idempotent(source), source);
+    }
+
+    let source =
+        "@interface Route {\n  name: string = ''\n}\n@Route({ name: 'home' })\nclass Home {}\n";
+    let expected =
+        "@interface Route {\n  name: string = ''\n}\n\n@Route({ name: 'home' })\nclass Home {\n}\n";
+    assert_eq!(assert_token_safe_and_idempotent(source), expected);
+
+    let source = "@interface Base { id: string }\n@interface Ann extends Base { value?: number }\n";
+    let expected = "@interface Base {\n  id: string\n}\n\n@interface Ann extends Base {\n  value?: number\n}\n";
+    assert_eq!(assert_token_safe_and_idempotent(source), expected);
+}
+
+#[test]
+fn generic_struct_heritage_keeps_the_body_and_the_header_separate() {
+    for (source, expected) in [
+        (
+            "struct S<T> extends Base<T> {}\n",
+            "struct S<T> extends Base<T> {\n}\n",
+        ),
+        (
+            "struct S<T> extends Base<T> implements First<T>, Second<T> { value: T }\n",
+            "struct S<T> extends Base<T> implements First<T>, Second<T> {\n  value: T\n}\n",
+        ),
+        (
+            "struct S<T extends { x: number }> extends Base<Array<T>> implements First<T> { value: T }\n",
+            "struct S<T extends { x: number }> extends Base<Array<T>> implements First<T> {\n  value: T\n}\n",
+        ),
+        (
+            "interface I<T extends { x: number }> extends J<T> {}\n",
+            "interface I<T extends { x: number }> extends J<T> {}\n",
+        ),
+        (
+            "class C<T extends { x: number }> extends B<T> {}\n",
+            "class C<T extends { x: number }> extends B<T> {\n}\n",
+        ),
+        (
+            "struct S extends { x: number } {}\n",
+            "struct S extends { x: number } {\n}\n",
+        ),
+        (
+            "@Dec({ a: 1 })\nstruct S<T> extends Base<T> { value: T }\n",
+            "@Dec({ a: 1 })\nstruct S<T> extends Base<T> {\n  value: T\n}\n",
+        ),
+    ] {
+        assert_eq!(
+            assert_token_safe_and_idempotent(source),
+            expected,
+            "source: {source:?}"
+        );
+    }
+}
+
+#[test]
+fn comparison_and_shift_operators_in_header_expressions_keep_their_operator_spacing() {
+    // A `<` in a decorator argument or a heritage expression is comparison/
+    // shift syntax, not a generic opener: the `>>` must keep the ordinary
+    // operator space before it.
+    for (source, expected) in [
+        (
+            "@Dec(a < b >> c)\nclass C {}\n",
+            "@Dec(a<b >> c)\nclass C {\n}\n",
+        ),
+        (
+            "class C extends mixin(a < b >> c) {}\n",
+            "class C extends mixin(a<b >> c) {\n}\n",
+        ),
+        (
+            "class C extends (a < b >> c) {}\n",
+            "class C extends (a<b >> c) {\n}\n",
+        ),
+    ] {
+        assert_eq!(
+            assert_token_safe_and_idempotent(source),
+            expected,
+            "source: {source:?}"
+        );
+    }
+}
+
+#[test]
+fn component_child_separators_and_asi_sensitive_breaks_stay_token_safe() {
+    for source in [
+        "struct Counter {\n  build() {\n    Column() {\n      Text('a')\n      Text('b')\n    }\n  }\n}\n",
+        "struct Counter {\n  build() {\n    Column() {\n      Text('a');\n      Text('b')\n    }\n  }\n}\n",
+        "struct Counter {\n  build() {\n    Column() {\n      Text('a')\n      // between children\n      Text('b')\n    }\n  }\n}\n",
+    ] {
+        assert_eq!(assert_token_safe_and_idempotent(source), source);
+    }
+
+    let source = "struct Counter {\n  build() {\n    Column() { Row() { Text('a') }; Row() { Text('b') } }\n  }\n}\n";
+    let expected = "struct Counter {\n  build() {\n    Column() {\n      Row() {\n        Text('a')\n      };\n      Row() {\n        Text('b')\n      }\n    }\n  }\n}\n";
+    assert_eq!(assert_token_safe_and_idempotent(source), expected);
+
+    let asi = "struct Counter {\n  build() {\n    Column() {\n      return\n      Text('a')\n    }\n  }\n}\n";
+    assert_eq!(assert_token_safe_and_idempotent(asi), asi);
+
+    let asi_return = "function make(count: number) {\n  return\n  count\n}\n";
+    assert_eq!(assert_token_safe_and_idempotent(asi_return), asi_return);
+
+    // The line break before `++` makes ASI end the first `value` statement;
+    // `++value` is a prefix update, not a postfix update on the previous line.
+    let prefix_after_asi = "function bump(value: number) {\n  value\n  ++\n  value\n}\n";
+    let output = assert_token_safe_and_idempotent(prefix_after_asi);
+    assert!(
+        output.contains("value\n  ++value"),
+        "the ASI-sensitive break before the prefix update must stay: {output:?}"
+    );
+}
