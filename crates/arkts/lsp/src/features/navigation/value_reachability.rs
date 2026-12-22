@@ -93,6 +93,23 @@ impl<'a> Navigation<'a> {
         let Some(declaring) = self.graph.load(path) else {
             return true;
         };
+        // A **top-level** package member is visible to every other module of
+        // its package without an export row; the table may hold a sibling this
+        // snapshot never loaded, so a cross-file rename must fail closed on an
+        // incomplete table exactly like an exported declaration. A function-
+        // or block-local binding in a package module has no such visibility
+        // (and an object-literal property has no module-scope item at all), so
+        // the exemption is keyed to the file's own top-level item table rather
+        // than the mere presence of a header.
+        if declaring.tree.package.is_some()
+            && declaring
+                .tree
+                .items
+                .iter()
+                .any(|item| item.name_range == name_range)
+        {
+            return true;
+        }
         if declaring.tree.exports.iter().any(|entry| {
             // A declaration row and a `export default <identifier>` reference
             // both name this file's declaration. The latter publishes the fixed

@@ -96,7 +96,9 @@ impl Navigation<'_> {
             return ModuleSpecifierTarget::NotASpecifier;
         };
         self.graph()
-            .resolve_specifier(&file, specifier, at)
+            .static_package_folder(&file, specifier)
+            .and_then(|children| children.first().cloned())
+            .or_else(|| self.graph().resolve_specifier(&file, specifier, at))
             .and_then(|path| self.graph().load(&path))
             .map_or(ModuleSpecifierTarget::Unresolved, |module| {
                 ModuleSpecifierTarget::Resolved {

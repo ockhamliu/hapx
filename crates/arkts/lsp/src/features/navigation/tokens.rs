@@ -44,6 +44,19 @@ pub(super) fn caret_offset(document: &Document, position: lsp_types::Position) -
     u32::from(document.line_index().offset(document.text(), position)).into()
 }
 
+/// Whether `range` is inside the file's static ETS package header.
+///
+/// The header is module identity, not a declaration or a reference: `package`
+/// and every dotted segment spell no symbol, even when a member of the same
+/// package has the same name. Every bare-name scan consults this before it
+/// classifies a token.
+pub(super) fn in_package_header(file: &LoadedModule, range: TextRange) -> bool {
+    file.tree
+        .package_headers
+        .iter()
+        .any(|header| header.contains_range(range))
+}
+
 /// Whether the identifier token at `index` is the name side of a property
 /// access: the token before it is `.` or `?.`.
 pub(super) fn is_property_access(tokens: &[Token], index: usize) -> bool {

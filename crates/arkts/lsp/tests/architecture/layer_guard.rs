@@ -135,7 +135,7 @@ const LOWER_LAYERS: &[&str] = &[
 /// The module count moves one module at a time: a file that would pass the
 /// ceiling is split rather than the limit raised. The guard's observed count is
 /// the authority when this file is edited.
-const NAVIGATION_MODULES: usize = 47;
+const NAVIGATION_MODULES: usize = 48;
 const NAVIGATION_FILE_CEILING: usize = 1_100;
 
 /// The navigation family's `lsp_types::Position` **sites**, per file, with the
@@ -159,6 +159,12 @@ const NAVIGATION_POSITION: &[(&str, usize, &str)] = &[
         "anchor.rs",
         1,
         "the caret entry's input, which must read the position before it resolves",
+    ),
+    (
+        "anchor/path.rs",
+        1,
+        "the package-header gate's position input, read before the feature \
+         fallbacks can reinterpret the header as a same-named member",
     ),
     (
         "qualified.rs",

@@ -147,6 +147,9 @@ pub fn definitions(
         return navigation.occurrence_locations(&occurrences);
     }
     let Some(anchor) = navigation.anchor(uri, position) else {
+        if navigation.package_header_at(uri, position) {
+            return Vec::new();
+        }
         if let Some(file) = context.graph().load_uri(uri)
             && let Some((path, range)) =
                 navigation.watcher_method_target(&file, offset(&file.document, position))
@@ -216,7 +219,9 @@ pub(super) fn static_specifier_target(
     let file = graph.load_uri(uri)?;
     let (specifier, range) = module_specifier(&file, offset(&file.document, position))?;
     let target = graph
-        .resolve_specifier(&file, specifier, range)
+        .static_package_folder(&file, specifier)
+        .and_then(|children| children.first().cloned())
+        .or_else(|| graph.resolve_specifier(&file, specifier, range))
         .and_then(|path| graph.load(&path));
     Some((range, target))
 }

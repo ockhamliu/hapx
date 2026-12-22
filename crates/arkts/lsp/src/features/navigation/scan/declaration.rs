@@ -21,6 +21,7 @@ impl<'a> Navigation<'a> {
     ) -> bool {
         let identity_name = token_text(declaring.document.text(), name_range).to_string();
         !self.is_sdk_declaration(&declaring.path)
+            && declaring.tree.package.is_none()
             && member_declaration(declaring, name_range).is_none()
             && container_member(declaring, name_range).is_none()
             && self
@@ -154,6 +155,12 @@ impl<'a> Navigation<'a> {
         if let Some(name) = declaring_name {
             if declaring_admitted {
                 raw.extend(self.scan_file(&declaring, &name, identity));
+            }
+            // A package sibling spells the declaration without an import or an
+            // export clause: the module-scope enumeration below cannot reach
+            // those bare uses, so the package scan adds them.
+            if member.is_none() && container.is_none() && property.is_none() {
+                raw.extend(self.package_uses_in_other_files(&declaring, identity, scope));
             }
             // A type-body member's set has a second half the declaring file's
             // token approximation cannot reach: the same member's uses in the

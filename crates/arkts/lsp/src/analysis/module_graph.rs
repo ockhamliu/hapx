@@ -614,6 +614,11 @@ pub struct ModuleGraph<'a> {
     /// no site (no SDK, an unknown name, a declaration the snapshot never
     /// published), so the empty answer is computed once too.
     ambient: RefCell<HashMap<String, Arc<AmbientSites>>>,
+    /// The static ETS package index, built from the snapshot's published table
+    /// the first time a package-scope question is asked. One graph is one
+    /// request, and the snapshot is immutable for its revision, so the index
+    /// never needs invalidating inside a graph.
+    static_packages: RefCell<Option<Arc<super::static_ets::StaticPackageIndex>>>,
 }
 
 #[derive(Default)]
@@ -903,6 +908,7 @@ impl<'a> ModuleGraph<'a> {
             export_roots: None,
             specifier_entries: RefCell::default(),
             ambient: RefCell::default(),
+            static_packages: RefCell::default(),
         }
     }
 
@@ -1389,6 +1395,18 @@ impl<'a> ModuleGraph<'a> {
 
     /// Test the selected entry against an already normalized target path.
     pub(crate) fn specifier_targets(&self, from: &Path, specifier: &str, target: &Path) -> bool {
+        let static_source = self
+            .snapshot
+            .parse_config_for_path(from)
+            .is_some_and(|config| config.language_mode == crate::syntax::LanguageMode::EtsStatic);
+        if static_source
+            && let Some(file) = self.load(from)
+            && let Some(children) = self.static_package_folder(&file, specifier)
+        {
+            return children
+                .iter()
+                .any(|child| child == target || crate::base_db::path_key(child) == target);
+        }
         self.shared_specifier_entries(from, specifier, TextRange::empty(0u32.into()))
             .first()
             .is_some_and(|entry| entry == target || crate::base_db::path_key(entry) == target)
@@ -1412,6 +1430,74 @@ impl<'a> ModuleGraph<'a> {
         at: TextRange,
     ) -> Vec<PathBuf> {
         self.shared_specifier_entries(from, specifier, at).to_vec()
+    }
+
+    /// The static ETS package index for this graph's snapshot.
+    ///
+    /// Built on the first package-scope question. The build reads only the
+    /// snapshot's published table through its lowering memo, so it performs no
+    /// provider read; a file the table does not hold is simply not a package
+    /// module of this revision.
+    pub(crate) fn static_packages(&self) -> Arc<super::static_ets::StaticPackageIndex> {
+        if let Some(index) = self.static_packages.borrow().as_ref() {
+            return Arc::clone(index);
+        }
+        let built = Arc::new(super::static_ets::StaticPackageIndex::build(
+            self.snapshot,
+            |path| {
+                let module = self.load(path)?;
+                Some(super::static_ets::PackageModuleFacts::new(
+                    Arc::clone(&module.tree),
+                    Arc::clone(&module.def_map),
+                    Arc::clone(&module.scope),
+                ))
+            },
+        ));
+        *self.static_packages.borrow_mut() = Some(Arc::clone(&built));
+        built
+    }
+
+    /// The package modules a static ETS **folder import** names.
+    ///
+    /// Only a relative specifier from a static ETS source can name a package
+    /// folder. The folder is preferred over a same-stem file; an index/barrel
+    /// entry still keeps the ordinary ladder. The caller uses this for binding
+    /// resolution: a package folder publishes the union of its validated
+    /// direct children's exports.
+    pub(crate) fn static_package_folder(
+        &self,
+        from: &LoadedModule,
+        specifier: &str,
+    ) -> Option<Vec<PathBuf>> {
+        let static_source = self
+            .snapshot
+            .parse_config_for_path(&from.path)
+            .is_some_and(|config| config.language_mode == crate::syntax::LanguageMode::EtsStatic);
+        if !static_source || !crate::resolution::imports::is_relative(specifier) {
+            return None;
+        }
+        let base = from.path.parent()?;
+        let dir = crate::base_db::normalize_lexically(&base.join(specifier));
+        let module = self
+            .snapshot
+            .project
+            .module_for_file(&from.path)
+            .map(|module| module.source_root.clone());
+        self.static_packages().folder_files(&dir, module.as_deref())
+    }
+
+    /// The module targets a specifier names for binding/export resolution.
+    ///
+    /// A static ETS package folder wins over the ordinary relative ladder: the
+    /// import names the package folder's modules, not a same-stem file beside
+    /// it. Every other specifier keeps the ordinary selected entry.
+    fn resolved_module_targets(&self, from: &LoadedModule, specifier: &str) -> Vec<PathBuf> {
+        if let Some(children) = self.static_package_folder(from, specifier) {
+            return children;
+        }
+        self.resolve_specifier(from, specifier, TextRange::empty(0u32.into()))
+            .into_iter()
+            .collect()
     }
 
     fn shared_specifier_entries(
@@ -1731,23 +1817,57 @@ impl<'a> ModuleGraph<'a> {
         binding: &ImportBinding,
         mut chain: Option<&mut ExportChain>,
     ) -> Option<ResolvedDeclaration> {
-        let target =
-            self.resolve_specifier(from, &binding.specifier, TextRange::empty(0u32.into()))?;
-        let mut resolve = |name: &str| match chain.as_deref_mut() {
-            Some(chain) => self.resolve_export_visited(&target, name, chain, false),
-            None => self.resolve_export(&target, name),
+        // A static ETS folder import names a **package**, whose exported
+        // surface is the union of its modules'. The ordinary ladder only
+        // resolves one entry file, so a package folder is answered by its
+        // module list instead; every other specifier keeps the single selected
+        // target unchanged.
+        let targets = self.resolved_module_targets(from, &binding.specifier);
+        if targets.is_empty() {
+            return None;
+        }
+        let mut resolve = |name: &str, target: &PathBuf| match chain.as_deref_mut() {
+            Some(chain) => self.resolve_export_visited(target, name, chain, false),
+            None => self.resolve_export(target, name),
         };
         match &binding.imported {
-            ImportedName::Named { name, .. } => resolve(name),
+            ImportedName::Named { name, .. } => {
+                // A name published by two modules of one package is a
+                // compile-time duplicate export. HAPX does not diagnose it
+                // yet, so the binding refuses to choose one module.
+                let mut answer = None;
+                for target in &targets {
+                    let resolved = resolve(name, target);
+                    if let Some(resolved) = resolved {
+                        if answer.is_some() {
+                            return None;
+                        }
+                        answer = Some(resolved);
+                    }
+                }
+                answer
+            }
             ImportedName::Default => {
-                if let Some(default) = resolve("default") {
+                let mut answer = None;
+                for target in &targets {
+                    if let Some(default) = resolve("default", target) {
+                        if answer.is_some() {
+                            return None;
+                        }
+                        answer = Some(default);
+                    }
+                }
+                if let Some(default) = answer {
                     return Some(default);
+                }
+                if targets.len() != 1 {
+                    return None;
                 }
                 // The CommonJS `export = <identifier>` shape (the dayjs
                 // declaration is `export = dayjs`): no `default` export row
                 // exists, so the default binding is that identifier's
                 // declaration.
-                let module_target = self.load(&target)?;
+                let module_target = self.load(&targets[0])?;
                 let (name, name_range) = module_target.tree.export_assignment.clone()?;
                 Some(ResolvedDeclaration {
                     path: module_target.path.clone(),
@@ -1759,7 +1879,11 @@ impl<'a> ModuleGraph<'a> {
                 })
             }
             ImportedName::Namespace => {
-                let file = self.load(&target)?;
+                // A whole-module answer is one declaration shell. A package
+                // folder has no single shell, so its first module is the
+                // target the namespace spelling is projected through; every
+                // named binding still resolves per module above.
+                let file = self.load(targets.first()?)?;
                 Some(ResolvedDeclaration {
                     path: file.path.clone(),
                     uri: file.uri.clone(),
@@ -2117,9 +2241,19 @@ impl<'a> ModuleGraph<'a> {
                 imported,
                 ..
             } => {
-                let target =
-                    self.resolve_specifier(file, specifier, TextRange::empty(0u32.into()))?;
-                self.resolve_export_visited(&target, imported, chain, true)
+                let targets = self.resolved_module_targets(file, specifier);
+                let mut answer = None;
+                for target in targets {
+                    if let Some(candidate) =
+                        self.resolve_export_visited(&target, imported, chain, true)
+                    {
+                        if answer.is_some() {
+                            return None;
+                        }
+                        answer = Some(candidate);
+                    }
+                }
+                answer
             }
             ExportSource::Star { specifier, .. } => {
                 let target =
@@ -2170,12 +2304,24 @@ impl<'a> ModuleGraph<'a> {
             | ExportSource::DefaultReference(_)
             | ExportSource::Star { .. } => return None,
         };
-        let target = self.resolve_specifier(from, specifier, TextRange::empty(0u32.into()))?;
-        if LanguageKind::from_path(&target).is_some_and(|language| language.is_declaration()) {
-            self.resolve_export_visited(&target, imported, &mut ExportChain::default(), true)
-        } else {
-            self.resolve_export(&target, imported)
+        let targets = self.resolved_module_targets(from, specifier);
+        let mut answer = None;
+        for target in targets {
+            let candidate = if LanguageKind::from_path(&target)
+                .is_some_and(|language| language.is_declaration())
+            {
+                self.resolve_export_visited(&target, imported, &mut ExportChain::default(), true)
+            } else {
+                self.resolve_export(&target, imported)
+            };
+            if let Some(candidate) = candidate {
+                if answer.is_some() {
+                    return None;
+                }
+                answer = Some(candidate);
+            }
         }
+        answer
     }
 
     /// Reverse references: every file the VFS knows about — the snapshot's

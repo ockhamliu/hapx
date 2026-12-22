@@ -29,7 +29,7 @@ use super::{
     declaration_lookup::{declaring_name, member_at_token, member_declaration},
     record_ambient_candidate_file, record_ambient_candidate_paths,
     spelling::object_literal_property_name,
-    tokens::{member_side, token_text},
+    tokens::{in_package_header, member_side, token_text},
 };
 use crate::analysis::item_tree::ExportSource;
 use crate::analysis::module_graph::LoadedModule;
@@ -104,7 +104,10 @@ impl<'a> Navigation<'a> {
             record_ambient_candidate_file(text.len());
             let tokens = self.tokens(&file);
             for (index, token) in tokens.iter().enumerate() {
-                if token.kind != TokenKind::Ident || token_text(&text, token.range) != name {
+                if token.kind != TokenKind::Ident
+                    || token_text(&text, token.range) != name
+                    || in_package_header(&file, token.range)
+                {
                     continue;
                 }
                 // The **request path's own classification** decides whether
@@ -271,6 +274,9 @@ impl<'a> Navigation<'a> {
         });
         let mut out = Vec::new();
         for (index, token) in tokens.iter().enumerate() {
+            if in_package_header(file, token.range) {
+                continue;
+            }
             let spelling = match &proof {
                 Some(proof) => {
                     self.member_spelling(&tokens, index, name, proof, Undecided::Lexical)
@@ -689,7 +695,10 @@ impl<'a> Navigation<'a> {
         let tokens = self.tokens(file);
         let mut out = Vec::new();
         for (index, token) in tokens.iter().enumerate() {
-            if token.kind != TokenKind::Ident || token_text(text, token.range) != binding {
+            if token.kind != TokenKind::Ident
+                || token_text(text, token.range) != binding
+                || in_package_header(file, token.range)
+            {
                 continue;
             }
             if self.lexical_token_is_property(&tokens, index, file, binding) {

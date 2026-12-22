@@ -72,6 +72,10 @@ pub mod scope;
 mod sdk_exceptions;
 pub mod sdk_surface;
 pub mod sdk_types;
+// Static ETS package identity and package scope: the cross-file visibility
+// rule the explicit `ets-static` grammar adds. Built lazily over the snapshot's
+// published table; never consulted for an ordinary mode.
+pub mod static_ets;
 pub mod type_hierarchy;
 // The host-owned derived cache of per-parse lowerings and binder bundles. It is
 // named `semantic_cache` rather than `semantic` so it is not one letter away

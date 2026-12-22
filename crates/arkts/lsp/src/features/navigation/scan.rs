@@ -425,6 +425,16 @@ impl<'a> Navigation<'a> {
         {
             return None;
         }
+        // A package-folder import publishes a module union, so there is no
+        // single local barrel hop to stop at; the resolved declaration is the
+        // answer.
+        if self
+            .graph
+            .static_package_folder(&anchor.file, &binding.specifier)
+            .is_some()
+        {
+            return None;
+        }
         let immediate = self.graph.resolve_specifier(
             &anchor.file,
             &binding.specifier,
