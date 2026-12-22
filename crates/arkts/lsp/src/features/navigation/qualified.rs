@@ -35,7 +35,8 @@ use super::{
     containers::{container_child, container_member, is_scope_container, scope_container},
     declaration_lookup::{declaring_name, import_binding_is_hidden},
     tokens::{
-        identifier_chain_at, is_property_access, rendered_location, token_index_at, token_text,
+        identifier_chain_at, in_package_header, is_property_access, rendered_location,
+        token_index_at, token_text,
     },
 };
 use crate::analysis::module_graph::LoadedModule;
@@ -747,6 +748,7 @@ impl<'a> Navigation<'a> {
         for (index, token) in tokens.iter().enumerate() {
             if token.kind != TokenKind::Ident
                 || token_text(text, token.range) != name
+                || in_package_header(file, token.range)
                 || !is_property_access(&tokens, index)
             {
                 continue;
@@ -830,6 +832,7 @@ impl<'a> Navigation<'a> {
             for (index, token) in tokens.iter().enumerate() {
                 if token.kind != TokenKind::Ident
                     || token_text(&text, token.range) != name
+                    || in_package_header(&file, token.range)
                     || !is_property_access(&tokens, index)
                 {
                     continue;

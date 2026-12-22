@@ -22,7 +22,7 @@ use super::{
     UnprovableMemberUse, ValueExportRoute,
     declaration_lookup::declaring_name,
     spelling::{destructured_key, object_literal_property_name, string_key_range},
-    tokens::{is_property_access, rendered_location, token_text},
+    tokens::{in_package_header, is_property_access, rendered_location, token_text},
 };
 use crate::analysis::module_graph::LoadedModule;
 use crate::analysis::symbol::Namespace;
@@ -50,6 +50,9 @@ impl<'a> Navigation<'a> {
         let tokens = self.tokens(declaring);
         let mut out = Vec::new();
         for (index, _) in tokens.iter().enumerate() {
+            if in_package_header(declaring, tokens[index].range) {
+                continue;
+            }
             let Some(spelling) = self.object_property_spelling(declaring, &tokens, index, name)
             else {
                 continue;
@@ -91,6 +94,9 @@ impl<'a> Navigation<'a> {
         let tokens = self.tokens(declaring);
         for (index, token) in tokens.iter().enumerate() {
             if token.range == name_range {
+                continue;
+            }
+            if in_package_header(declaring, token.range) {
                 continue;
             }
             // A proven spelling of some property — this one or another
@@ -137,6 +143,12 @@ impl<'a> Navigation<'a> {
         name: &str,
     ) -> bool {
         let text = declaring.document.text();
+        if tokens
+            .get(index)
+            .is_some_and(|token| in_package_header(declaring, token.range))
+        {
+            return false;
+        }
         if tokens.get(index).map(|token| token.kind) == Some(TokenKind::String) {
             return string_key_range(text, tokens, index, name).is_some();
         }

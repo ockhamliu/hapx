@@ -25,8 +25,8 @@ use super::{
     declaration_lookup::member_at_token,
     model::spelling_of_side,
     tokens::{
-        enclosing_group, is_property_access, matching_group_end, member_side, receiver_end,
-        receiver_is_value_flow, rendered_location, token_text,
+        enclosing_group, in_package_header, is_property_access, matching_group_end, member_side,
+        receiver_end, receiver_is_value_flow, rendered_location, token_text,
     },
     type_annotation::annotation_chain,
     type_annotation::declarator_source,
@@ -633,6 +633,9 @@ impl<'a> Navigation<'a> {
         let text = proof.file.document.text();
         let tokens = self.tokens(proof.file);
         for (index, _) in tokens.iter().enumerate() {
+            if in_package_header(proof.file, tokens[index].range) {
+                continue;
+            }
             let Some(spelling) = self.member_spelling(&tokens, index, name, proof, fallback) else {
                 continue;
             };

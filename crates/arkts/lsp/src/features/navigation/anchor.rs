@@ -44,8 +44,8 @@ use super::{
     syntax_regions::type_body_body_brace,
     tokens::{
         caret_offset, class_element_head, element_head_side, identifier_chain_at,
-        is_property_access, matching_group_end, member_fallback_places, member_side,
-        member_side_is, receiver_end, token_index_at, token_text,
+        in_package_header, is_property_access, matching_group_end, member_fallback_places,
+        member_side, member_side_is, receiver_end, token_index_at, token_text,
     },
 };
 use crate::analysis::module_graph::LoadedModule;
@@ -68,12 +68,9 @@ impl<'a> Navigation<'a> {
     /// The anchor at an LSP position: the resolved symbol under the caret.
     /// `None` when the position is not on a resolvable identifier.
     ///
-    /// A **property spelling** — `receiver.name`, or an object literal's
-    /// property name — is decided by the property rules first
-    /// ([`Self::property_anchor`]): a property this layer can name answers its
-    /// member, a property it provably cannot name answers nothing (never a
-    /// same-named lexical binding), and a receiver it cannot decide keeps the
-    /// historical lexical resolution.
+    /// A property spelling is decided by [`Self::property_anchor`] first: a
+    /// nameable property answers its member, an unnameable one answers nothing,
+    /// and an undecidable receiver keeps the historical lexical resolution.
     ///
     /// A **`type`-only import binding** the caret reads as a value answers
     /// nothing: the clause binds the name in the type space alone, so a
@@ -82,20 +79,17 @@ impl<'a> Navigation<'a> {
     /// scan still counts the same token as a spelling of the symbol, which is
     /// what keeps a declaration rename from leaving it stale.
     ///
-    /// The caret's text, language and coordinates come from the **published
-    /// module** ([`ModuleGraph::load_uri`]), not from the open-document
-    /// overlay: a closed project file or a closed SDK declaration reads the
-    /// frozen input a budget-bounded load published through the same parse
-    /// entry the open buffer would use, so definition, hover, references and
-    /// rename answer identically whether the client has the file open. The
-    /// load reads published inputs only and never the provider: an unpublished
-    /// path answers `None` here (fail closed) instead of turning a caret query
-    /// into an unbudgeted read, and the caller's `seam_reads` accounting stays
-    /// at zero.
+    /// The caret reads the **published module** ([`ModuleGraph::load_uri`]),
+    /// never the provider: a closed file answers from its frozen input, and an
+    /// unpublished path answers `None` (fail closed) rather than turning a
+    /// caret query into an unbudgeted read.
     pub(crate) fn anchor(&self, uri: &str, position: lsp_types::Position) -> Option<Anchor> {
         let file = self.graph.load_uri(uri)?;
         let document = &file.document;
         let offset = caret_offset(document, position);
+        if in_package_header(&file, TextRange::empty(offset)) {
+            return None;
+        }
         let text = document.text();
         let tokens = self.tokens(&file);
         let at = tokens
@@ -266,6 +260,9 @@ impl<'a> Navigation<'a> {
         name: &str,
         offset: TextPosition,
     ) -> Option<CaretTarget> {
+        if in_package_header(file, TextRange::empty(offset)) {
+            return None;
+        }
         if name == "this"
             && let Some((body, _)) = self.this_type_body(file, tokens, index)
         {
@@ -350,6 +347,9 @@ impl<'a> Navigation<'a> {
         name: &str,
         offset: TextPosition,
     ) -> Option<AnchorTarget> {
+        if in_package_header(file, TextRange::empty(offset)) {
+            return None;
+        }
         if let Some((path, name_range)) = self.construction_identity(file, tokens, index, name) {
             return Some(AnchorTarget::Local { path, name_range });
         }
@@ -408,6 +408,9 @@ impl<'a> Navigation<'a> {
         name: &str,
         offset: TextPosition,
     ) -> Option<AnchorTarget> {
+        if in_package_header(file, TextRange::empty(offset)) {
+            return None;
+        }
         let namespace = file.namespaces.namespace_at(offset);
         match self.qualified_namespace(file, offset, namespace) {
             Qualified::No => match self.imported_qualified_member(file, offset, namespace) {
@@ -453,6 +456,9 @@ impl<'a> Navigation<'a> {
         name: &str,
         offset: TextPosition,
     ) -> Option<AnchorTarget> {
+        if in_package_header(file, TextRange::empty(offset)) {
+            return None;
+        }
         let semantics = Semantics::with_graph(self.snapshot, &self.graph);
         // A **named re-export clause's** own token (`X` or `ns` of
         // `export { X as ns } from './lib'`) is a spelling of the declaration
@@ -620,6 +626,13 @@ impl<'a> Navigation<'a> {
                 resolved,
                 on_imported_name: false,
             });
+        }
+        // A declaration of a sibling module of the same static ETS package is
+        // a module-scope binding, visible by bare name without an import.
+        match self.package_caret(file, name, namespace) {
+            super::packages::PackageCaret::Target(target) => return Some(target),
+            super::packages::PackageCaret::Ambiguous => return None,
+            super::packages::PackageCaret::None => {}
         }
         // Document-symbol fallback: class/struct/interface members and
         // nested symbols are not lexical bindings, but they navigate. The
@@ -837,6 +850,9 @@ impl<'a> Navigation<'a> {
         offset: TextPosition,
         namespace: Namespace,
     ) -> Qualified {
+        if in_package_header(file, TextRange::empty(offset)) {
+            return Qualified::No;
+        }
         let tokens = self.tokens(file);
         let Some(index) = token_index_at(&tokens, offset) else {
             return Qualified::No;

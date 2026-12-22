@@ -447,6 +447,9 @@ pub fn references_with_posting(
     if let Some(locations) = intrinsic_references(&context, uri, position) {
         return locations;
     }
+    if context.navigation().package_header_at(uri, position) {
+        return Vec::new();
+    }
     let navigation = context.navigation();
     let Some(anchor) = navigation.anchor(uri, position) else {
         return statement_keyword_references(snapshot, posting, uri, position, include_declaration)
@@ -803,7 +806,11 @@ fn specifier_references(
     let file = graph.load_uri(uri)?;
     let offset = offset(&file.document, position);
     if let Some((specifier, range)) = module_specifier(&file, offset) {
-        let Some(target) = graph.resolve_specifier(&file, specifier, range) else {
+        let target = graph
+            .static_package_folder(&file, specifier)
+            .and_then(|children| children.first().cloned())
+            .or_else(|| graph.resolve_specifier(&file, specifier, range));
+        let Some(target) = target else {
             return Some(Vec::new());
         };
         return Some(specifier_occurrences(context, &target));
@@ -1061,6 +1068,27 @@ fn specifier_occurrences(context: &RequestContext<'_>, target: &Path) -> Vec<lsp
     locations
 }
 
+/// Whether `specifier` names `target`, including a package folder whose
+/// selected children contain it.
+fn specifier_resolves_to(
+    graph: &ModuleGraph<'_>,
+    file: &LoadedModule,
+    specifier: &str,
+    range: TextRange,
+    target: &Path,
+) -> bool {
+    graph
+        .static_package_folder(file, specifier)
+        .is_some_and(|children| {
+            children
+                .iter()
+                .any(|child| path_key(child) == path_key(target))
+        })
+        || graph
+            .resolve_specifier(file, specifier, range)
+            .is_some_and(|resolved| path_key(&resolved) == path_key(target))
+}
+
 /// Whether `path` names any module specifier that resolves to `target`.
 ///
 /// Read the same frozen parse as a graph load. The parsed module already
@@ -1114,10 +1142,7 @@ fn collect_specifier_spans(
         let Some(range) = clause.specifier_range else {
             continue;
         };
-        if graph
-            .resolve_specifier(file, &clause.specifier, range)
-            .is_some_and(|resolved| path_key(&resolved) == path_key(target))
-        {
+        if specifier_resolves_to(graph, file, &clause.specifier, range, target) {
             push(range);
         }
     }
@@ -1125,10 +1150,7 @@ fn collect_specifier_spans(
         let Some(range) = clause.specifier_range else {
             continue;
         };
-        if graph
-            .resolve_specifier(file, &clause.specifier, range)
-            .is_some_and(|resolved| path_key(&resolved) == path_key(target))
-        {
+        if specifier_resolves_to(graph, file, &clause.specifier, range, target) {
             push(range);
         }
     }

@@ -164,6 +164,11 @@ impl SymbolSpaces {
         self.0 & other.0 == other.0
     }
 
+    /// Whether the two sets share at least one meaning.
+    pub const fn intersects(self, other: SymbolSpaces) -> bool {
+        self.0 & other.0 != 0
+    }
+
     pub const fn is_empty(self) -> bool {
         self.0 == 0
     }
@@ -620,6 +625,19 @@ impl ImportBinding {
 /// table, star re-exports, and import bindings.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct ItemTree {
+    /// Every static ETS package declaration's span, including a duplicate or
+    /// namespace-nested header that supplies no package identity. Header
+    /// tokens spell no symbol, so the resolution and occurrence layers consult
+    /// this list (not only [`Self::package`]'s first header).
+    pub package_headers: Vec<TextRange>,
+    /// The file's top-level static ETS package header, when it wrote one.
+    ///
+    /// A package declaration is module identity rather than a binding: it
+    /// takes no [`ItemEntry`] and no export-table row. It is recorded here
+    /// because package scope is a cross-file visibility rule
+    /// ([`crate::analysis::static_ets`]): every module of one package sees
+    /// every top-level declaration of the others, exported or not.
+    pub package: Option<PackageIdentity>,
     pub items: Vec<ItemEntry>,
     pub exports: Vec<ExportEntry>,
     pub stars: Vec<StarEntry>,
@@ -648,6 +666,15 @@ pub struct ItemTree {
     /// group has no bodyless signature — a duplicate implementation pair — has
     /// no entry: that is the historical "no overload group" answer.
     pub function_overload_groups: Vec<FunctionOverloadGroup>,
+}
+
+/// The package a static ETS module declares (`package a.b;`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PackageIdentity {
+    /// The dotted name exactly as written (`a.b`).
+    pub name: String,
+    /// The dotted run's span, from the first identifier through the last.
+    pub name_range: TextRange,
 }
 
 /// One same-name module-level `function` overload group.
@@ -687,6 +714,7 @@ impl ItemTree {
             counters.record_execution(QueryKind::ItemTree);
         }
         let mut lowering = Lowering::default();
+        lowering.tree.package_headers = package_header_ranges(&parsed.module.items);
         lowering.root(&parsed.green);
         lowering.clauses(&parsed.green);
         lowering.finish();
@@ -770,6 +798,7 @@ impl ItemTree {
     /// key for the N4 incremental ItemTree query.
     pub fn summary(&self) -> ItemTreeSummary {
         ItemTreeSummary {
+            package: self.package.as_ref().map(|package| package.name.clone()),
             items: self
                 .items
                 .iter()
@@ -872,6 +901,9 @@ impl ItemTreeSummary {
     pub fn content_digest(&self) -> u64 {
         use std::hash::{Hash, Hasher};
         let mut hasher = std::collections::hash_map::DefaultHasher::new();
+        // Package identity changes which declarations another module sees, so
+        // it is surface, not a span: moving a header moves the digest.
+        self.package.hash(&mut hasher);
         for item in &self.items {
             // `ItemKind` is a fieldless enum, so its discriminant is a faithful
             // one-word encoding of the kind.
@@ -933,6 +965,8 @@ impl ItemTreeSummary {
 /// The span-free content summary ([`ItemTree::summary`]).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ItemTreeSummary {
+    /// The static ETS package header's dotted name, when the file has one.
+    package: Option<String>,
     items: Vec<ItemSummary>,
     exports: Vec<SummaryExport>,
     stars: Vec<String>,
@@ -1069,6 +1103,15 @@ impl Lowering {
                     let range = TextRange::new(start, offset);
                     match node.kind() {
                         SyntaxKind::ImportDeclaration | SyntaxKind::ExportDeclaration => {}
+                        // A package header is module identity, not a
+                        // declaration: no item and no export-table row. The
+                        // first top-level header wins; a duplicate is not a
+                        // second identity here.
+                        SyntaxKind::PackageDeclaration => {
+                            if self.tree.package.is_none() {
+                                self.tree.package = package_identity(&node, range);
+                            }
+                        }
                         // `export = <expression>` declares no name and is not
                         // an anonymous default export either: it is the
                         // CommonJS `export =` shape (the reference's
@@ -1491,6 +1534,59 @@ fn export_assignment_identifier(node: &GreenNode, range: TextRange) -> Option<(S
     let assignment = TypedExportAssignment::cast(NodeRef::new(node, range.start()))?;
     let identifier = assignment.identifier()?;
     Some((identifier.text().to_string(), identifier.range()))
+}
+
+/// The dotted name of a `package a.b;` header, read off its token run.
+///
+/// The parser has already validated the shape (one identifier, then
+/// `. identifier` repeats). Reading the tokens instead of a typed view keeps
+/// this module's rule the same one the outline's package item uses: the
+/// spelling is the source's, dots included, and the name span is the dotted
+/// run rather than the whole declaration.
+fn package_header_ranges(items: &[crate::syntax::ast::Item]) -> Vec<TextRange> {
+    let mut out = Vec::new();
+    let mut stack: Vec<&crate::syntax::ast::Item> = items.iter().collect();
+    while let Some(item) = stack.pop() {
+        if item.kind == ItemKind::Package {
+            out.push(item.range);
+        }
+        stack.extend(item.members.iter());
+    }
+    out.sort_by_key(|range| range.start());
+    out.dedup();
+    out
+}
+
+fn package_identity(node: &GreenNode, range: TextRange) -> Option<PackageIdentity> {
+    let mut parts: Vec<&str> = Vec::new();
+    let mut name_range: Option<TextRange> = None;
+    let mut saw_keyword = false;
+    let mut offset = range.start();
+    for child in node.children() {
+        let start = offset;
+        offset += child.text_len();
+        let GreenElement::Token(token) = child else {
+            continue;
+        };
+        if token.kind() != SyntaxKind::Token(TokenKind::Ident) {
+            continue;
+        }
+        if !saw_keyword {
+            saw_keyword = true;
+            if token.text() == "package" {
+                continue;
+            }
+        }
+        parts.push(token.text());
+        name_range = Some(match name_range {
+            Some(existing) => TextRange::new(existing.start(), offset),
+            None => TextRange::new(start, offset),
+        });
+    }
+    Some(PackageIdentity {
+        name: parts.join("."),
+        name_range: name_range?,
+    })
 }
 
 fn token_text(token: &GreenToken) -> &str {

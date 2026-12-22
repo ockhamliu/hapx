@@ -1378,6 +1378,7 @@ pub fn bind_module(parsed: &ParseOutput, imports: &[ImportBinding]) -> Scope {
     };
     hoist_vars(&mut scope);
     merge_function_identities(&mut scope);
+    merge_interface_identities(&mut scope);
     scope
 }
 
@@ -1476,6 +1477,50 @@ fn merge_function_identities(scope: &mut Scope) {
     }
     for child in &mut scope.child_scopes {
         merge_function_identities(child);
+    }
+}
+
+/// Merge a same-scope `interface` into the identity of the declaration it
+/// legally merges with (`class C {} interface C {}`,
+/// `class C {} interface C {}`).
+///
+/// `merges_legally` already accepts the pair, but without this pass the
+/// interface keeps its own identity: definition answers one declaration and
+/// rename silently leaves the other token stale. The leader is the first
+/// class declaration of the name, falling back to the first interface when the
+/// name is interface-only, so a merged class/interface answers the class token
+/// exactly as the binder's declaration order does. A `const`/`let`/`var`,
+/// `function` or `namespace` of the same name occupies no type space and keeps
+/// its own identity; interface-only names keep their identity unchanged.
+fn merge_interface_identities(scope: &mut Scope) {
+    let mut leaders: HashMap<String, TextRange> = HashMap::new();
+    for symbol in &scope.symbols {
+        if symbol.kind == SymbolKind::Class {
+            leaders
+                .entry(symbol.name.clone())
+                .or_insert(symbol.identity);
+        }
+    }
+    for symbol in &scope.symbols {
+        if symbol.kind == SymbolKind::Interface {
+            leaders
+                .entry(symbol.name.clone())
+                .or_insert(symbol.identity);
+        }
+    }
+    for symbol in &mut scope.symbols {
+        if symbol.kind != SymbolKind::Interface {
+            continue;
+        }
+        match leaders.get(&symbol.name) {
+            Some(identity) => symbol.identity = *identity,
+            None => {
+                leaders.insert(symbol.name.clone(), symbol.identity);
+            }
+        }
+    }
+    for child in &mut scope.child_scopes {
+        merge_interface_identities(child);
     }
 }
 

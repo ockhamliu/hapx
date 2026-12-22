@@ -572,6 +572,9 @@ pub fn prepare_rename(
         return None;
     }
     let navigation = Navigation::new(snapshot);
+    if navigation.package_header_at(uri, position) {
+        return None;
+    }
     // The **use-site** half of the shape-level refusal: a caret on a
     // deeper chain this layer owns but cannot resolve must not advertise a
     // rename the request would then reject. Because that chain may resolve to
@@ -737,6 +740,9 @@ pub fn rename_with_posting(
 ) -> Result<Option<lsp_types::WorkspaceEdit>, RenameError> {
     InvalidRename::validate(new_name)?;
     let navigation = Navigation::with_posting(snapshot, posting);
+    if navigation.package_header_at(uri, position) {
+        return Ok(None);
+    }
     // The caret's text is the open overlay when the client has the buffer open,
     // else the published input a load froze: rename answers for a closed
     // project file exactly as it does for the open one (the occurrence set

@@ -231,6 +231,7 @@ mod keyword;
 mod member_read;
 mod model;
 mod object_literal;
+mod packages;
 mod proof;
 mod property;
 mod publications;
