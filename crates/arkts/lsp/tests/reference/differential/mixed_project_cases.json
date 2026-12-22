@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "caseKind": "mixed-project",
+  "fixture": {
+    "root": "tests/fixtures/differential/mixed-project",
+    "files": [
+      "entry/src/main/ets/model.d.ts",
+      "entry/src/main/ets/barrel.ts",
+      "entry/src/main/ets/pages/Index.ets",
+      "entry/src/main/ets/pages/Negative.ets"
+    ],
+    "editedDependency": {
+      "path": "entry/src/main/ets/model.d.ts",
+      "contentFrom": "tests/fixtures/differential/mixed-project-edited/entry/src/main/ets/model.d.ts"
+    }
+  },
+  "queries": [
+    {"id": "def-primary-value", "kind": "definition", "file": "entry/src/main/ets/pages/Index.ets", "needle": "primary.value", "occurrence": 0, "delta": 8},
+    {"id": "def-container-alias", "kind": "definition", "file": "entry/src/main/ets/pages/Index.ets", "needle": "Container<number>", "occurrence": 0, "delta": 0},
+    {"id": "def-box-call", "kind": "definition", "file": "entry/src/main/ets/pages/Index.ets", "needle": "box(1)", "occurrence": 0, "delta": 0},
+    {"id": "def-sample-label", "kind": "definition", "file": "entry/src/main/ets/pages/Index.ets", "needle": "sample.label", "occurrence": 0, "delta": 7},
+    {"id": "def-missing-negative", "kind": "definition", "file": "entry/src/main/ets/pages/Negative.ets", "needle": "missingValue", "occurrence": 0, "delta": 0},
+    {"id": "completion-sample-member", "kind": "completion", "file": "entry/src/main/ets/pages/Index.ets", "needle": "sample.value", "occurrence": 0, "delta": 7},
+    {"id": "completion-inferred-member", "kind": "completion", "file": "entry/src/main/ets/pages/Index.ets", "needle": "inferred.value", "occurrence": 0, "delta": 9},
+    {"id": "type-primary", "kind": "type", "file": "entry/src/main/ets/pages/Index.ets", "expression": "primary"},
+    {"id": "type-inferred", "kind": "type", "file": "entry/src/main/ets/pages/Index.ets", "expression": "inferred"},
+    {"id": "type-sample-label", "kind": "type", "file": "entry/src/main/ets/pages/Index.ets", "expression": "sampleLabel"}
+  ]
+}

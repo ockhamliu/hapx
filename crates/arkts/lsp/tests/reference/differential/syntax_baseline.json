@@ -1,0 +1,386 @@
+{
+  "caseManifestSha256": "60874b569089b2c1be2a0169c172f83e14cb7966dbf4e8bc1ea4080946a82350",
+  "results": [
+    {
+      "diagnostics": [],
+      "id": "ts-type-only-reexports",
+      "language": "ts",
+      "module": {
+        "imports": [
+          [
+            "./model",
+            "Maybe",
+            "Maybe",
+            true
+          ],
+          [
+            "./model",
+            "page",
+            "page",
+            false
+          ]
+        ],
+        "localExports": [
+          "value"
+        ],
+        "reexports": [
+          [
+            "./model",
+            "Box",
+            "Box",
+            true
+          ],
+          [
+            "./model",
+            "Page",
+            "View",
+            true
+          ],
+          [
+            "./model",
+            "Settings",
+            "RuntimeSettings",
+            true
+          ],
+          [
+            "./model",
+            "box",
+            "box",
+            false
+          ]
+        ],
+        "requested": [
+          [
+            "./model",
+            false,
+            false
+          ],
+          [
+            "./model",
+            false,
+            true
+          ],
+          [
+            "./model",
+            true,
+            false
+          ],
+          [
+            "./model",
+            true,
+            false
+          ],
+          [
+            "./model",
+            true,
+            true
+          ]
+        ],
+        "stars": []
+      }
+    },
+    {
+      "diagnostics": [],
+      "id": "ts-star-reexport",
+      "language": "ts",
+      "module": {
+        "imports": [],
+        "localExports": [],
+        "reexports": [],
+        "requested": [
+          [
+            "./model",
+            false,
+            false
+          ]
+        ],
+        "stars": [
+          [
+            "./model",
+            false
+          ]
+        ]
+      }
+    },
+    {
+      "diagnostics": [
+        {
+          "end": 30,
+          "kind": "MalformedExport",
+          "message": "malformed export declaration",
+          "start": 0
+        }
+      ],
+      "id": "ts-export-star-as-namespace",
+      "language": "ts",
+      "module": {
+        "imports": [],
+        "localExports": [],
+        "reexports": [
+          [
+            "./other",
+            "*",
+            "ns",
+            false
+          ]
+        ],
+        "requested": [
+          [
+            "./other",
+            false,
+            false
+          ]
+        ],
+        "stars": []
+      }
+    },
+    {
+      "diagnostics": [],
+      "id": "ts-generic-indexed-conditional",
+      "language": "ts",
+      "module": {
+        "imports": [],
+        "localExports": [
+          "Box",
+          "BoxValue",
+          "Element",
+          "Value",
+          "box"
+        ],
+        "reexports": [],
+        "requested": [],
+        "stars": []
+      }
+    },
+    {
+      "diagnostics": [],
+      "id": "ts-mapped-type",
+      "language": "ts",
+      "module": {
+        "imports": [],
+        "localExports": [
+          "Copy",
+          "Optional"
+        ],
+        "reexports": [],
+        "requested": [],
+        "stars": []
+      }
+    },
+    {
+      "diagnostics": [],
+      "id": "ts-dts-declaration",
+      "language": "d.ts",
+      "module": {
+        "imports": [],
+        "localExports": [
+          "Box",
+          "box"
+        ],
+        "reexports": [],
+        "requested": [],
+        "stars": []
+      }
+    },
+    {
+      "diagnostics": [
+        {
+          "end": 45,
+          "kind": "MalformedImport",
+          "message": "malformed import declaration",
+          "start": 0
+        }
+      ],
+      "id": "ts-invalid-malformed-import",
+      "language": "ts",
+      "module": {
+        "imports": [
+          [
+            "./model",
+            "box",
+            "box",
+            false
+          ]
+        ],
+        "localExports": [],
+        "reexports": [],
+        "requested": [
+          [
+            "./model",
+            false,
+            true
+          ]
+        ],
+        "stars": []
+      }
+    },
+    {
+      "diagnostics": [
+        {
+          "end": 39,
+          "kind": "MissingBrace",
+          "message": "expected '}' after mapped type",
+          "start": 15
+        }
+      ],
+      "id": "ts-invalid-unclosed-type",
+      "language": "ts",
+      "module": {
+        "imports": [],
+        "localExports": [],
+        "reexports": [],
+        "requested": [],
+        "stars": []
+      }
+    },
+    {
+      "diagnostics": [],
+      "id": "ets-lazy-named",
+      "language": "ets",
+      "module": {
+        "imports": [],
+        "localExports": [
+          "value"
+        ],
+        "reexports": [],
+        "requested": [
+          [
+            "./model",
+            false,
+            true
+          ]
+        ],
+        "stars": []
+      }
+    },
+    {
+      "diagnostics": [],
+      "id": "ets-lazy-default-binding",
+      "language": "ets",
+      "module": {
+        "imports": [
+          [
+            "./model",
+            "default",
+            "lazy",
+            false
+          ]
+        ],
+        "localExports": [
+          "value"
+        ],
+        "reexports": [],
+        "requested": [
+          [
+            "./model",
+            false,
+            true
+          ]
+        ],
+        "stars": []
+      }
+    },
+    {
+      "diagnostics": [],
+      "id": "ets-struct-declaration",
+      "language": "ets",
+      "module": {
+        "imports": [],
+        "localExports": [],
+        "reexports": [],
+        "requested": [],
+        "stars": []
+      }
+    },
+    {
+      "diagnostics": [],
+      "id": "ets-annotation-empty",
+      "language": "ets",
+      "module": {
+        "imports": [],
+        "localExports": [],
+        "reexports": [],
+        "requested": [],
+        "stars": []
+      }
+    },
+    {
+      "diagnostics": [],
+      "id": "ets-type-only-import",
+      "language": "ets",
+      "module": {
+        "imports": [
+          [
+            "./model",
+            "Box",
+            "Box",
+            true
+          ]
+        ],
+        "localExports": [
+          "Alias"
+        ],
+        "reexports": [],
+        "requested": [
+          [
+            "./model",
+            true,
+            true
+          ]
+        ],
+        "stars": []
+      }
+    },
+    {
+      "diagnostics": [
+        {
+          "end": 10,
+          "kind": "LexTokenExpected",
+          "message": "';' expected.",
+          "start": 8
+        }
+      ],
+      "id": "ets-package-form",
+      "language": "ets-package",
+      "module": {
+        "imports": [],
+        "localExports": [],
+        "reexports": [],
+        "requested": [],
+        "stars": []
+      }
+    },
+    {
+      "diagnostics": [
+        {
+          "end": 10,
+          "kind": "LexTokenExpected",
+          "message": "';' expected.",
+          "start": 8
+        }
+      ],
+      "id": "ets-package-ordinary",
+      "language": "ets",
+      "module": {
+        "imports": [],
+        "localExports": [],
+        "reexports": [],
+        "requested": [],
+        "stars": []
+      }
+    },
+    {
+      "diagnostics": [],
+      "id": "ets-invalid-missing-struct-name",
+      "language": "ets",
+      "module": {
+        "imports": [],
+        "localExports": [],
+        "reexports": [],
+        "requested": [],
+        "stars": []
+      }
+    }
+  ],
+  "schemaVersion": 1
+}

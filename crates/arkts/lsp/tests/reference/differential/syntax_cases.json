@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "caseKind": "syntax-module-facts",
+  "cases": [
+    {
+      "id": "ts-type-only-reexports",
+      "language": "ts",
+      "category": "module-facts",
+      "intent": "positive",
+      "source": "export type { Box, Page as View } from './model';\nexport { box } from './model';\nexport type { Settings as RuntimeSettings } from './model';\nimport type { Maybe } from './model';\nimport { page } from './model';\nexport const value: Maybe<number> = 1;\n"
+    },
+    {
+      "id": "ts-star-reexport",
+      "language": "ts",
+      "category": "module-facts",
+      "intent": "positive",
+      "source": "export * from './model';\n"
+    },
+    {
+      "id": "ts-export-star-as-namespace",
+      "language": "ts",
+      "category": "module-facts",
+      "intent": "positive",
+      "source": "export * as ns from './other';\n"
+    },
+    {
+      "id": "ts-generic-indexed-conditional",
+      "language": "ts",
+      "category": "type-syntax",
+      "intent": "positive",
+      "source": "export interface Box<T> { value: T; }\nexport declare function box<T>(value: T): Box<T>;\nexport type Element<T> = T extends ReadonlyArray<infer U> ? U : T;\nexport type Value<T, K extends keyof T> = T[K];\nexport type BoxValue = Value<Box<number>, 'value'>;\n"
+    },
+    {
+      "id": "ts-mapped-type",
+      "language": "ts",
+      "category": "type-syntax",
+      "intent": "positive",
+      "source": "export type Copy<T> = { [K in keyof T]: T[K] };\nexport type Optional<T> = { [K in keyof T]?: T[K] };\n"
+    },
+    {
+      "id": "ts-dts-declaration",
+      "language": "d.ts",
+      "category": "declaration",
+      "intent": "positive",
+      "source": "export interface Box<T> { value: T; }\nexport declare function box<T>(value: T): Box<T>;\n"
+    },
+    {
+      "id": "ts-invalid-malformed-import",
+      "language": "ts",
+      "category": "recovery",
+      "intent": "negative",
+      "source": "import { box from './model';\nconst after = 1;\n"
+    },
+    {
+      "id": "ts-invalid-unclosed-type",
+      "language": "ts",
+      "category": "recovery",
+      "intent": "negative",
+      "source": "type Copy<T> = { [K in keyof T]: T[K];\nconst after = 1;\n"
+    },
+    {
+      "id": "ets-lazy-named",
+      "language": "ets",
+      "category": "ets-import",
+      "intent": "positive",
+      "source": "import lazy { box } from './model';\nexport const value = box(1);\n"
+    },
+    {
+      "id": "ets-lazy-default-binding",
+      "language": "ets",
+      "category": "ets-import",
+      "intent": "positive",
+      "source": "import lazy from './model';\nexport const value = lazy;\n"
+    },
+    {
+      "id": "ets-struct-declaration",
+      "language": "ets",
+      "category": "ets-declaration",
+      "intent": "positive",
+      "source": "struct Model { id: number = 0; }\n"
+    },
+    {
+      "id": "ets-annotation-empty",
+      "language": "ets",
+      "category": "ets-declaration",
+      "intent": "positive",
+      "source": "@interface Empty {}\n"
+    },
+    {
+      "id": "ets-type-only-import",
+      "language": "ets",
+      "category": "ets-import",
+      "intent": "positive",
+      "source": "import type { Box } from './model';\nexport type Alias = Box<number>;\n"
+    },
+    {
+      "id": "ets-package-form",
+      "language": "ets-package",
+      "category": "package-form",
+      "intent": "positive",
+      "source": "package my.pkg;\nstruct Model { id: number = 0; }\n"
+    },
+    {
+      "id": "ets-package-ordinary",
+      "language": "ets",
+      "category": "package-form-isolation",
+      "intent": "negative",
+      "source": "package my.pkg;\nstruct Model { id: number = 0; }\n"
+    },
+    {
+      "id": "ets-invalid-missing-struct-name",
+      "language": "ets",
+      "category": "ets-recovery",
+      "intent": "negative",
+      "source": "struct { id: number = 0; }\nstruct After { build() {} }\n"
+    }
+  ]
+}

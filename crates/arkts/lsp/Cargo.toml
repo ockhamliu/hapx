@@ -554,6 +554,10 @@ name = "oracle_types"
 path = "tests/oracles/types.rs"
 
 [[test]]
+name = "differential_baseline"
+path = "tests/baselines/differential.rs"
+
+[[test]]
 name = "outline_cache"
 path = "tests/features/outline_cache.rs"
 

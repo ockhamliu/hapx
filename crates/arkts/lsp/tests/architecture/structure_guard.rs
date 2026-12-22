@@ -419,7 +419,7 @@ const EXPECTED_LOCAL_DEFINITION_COUNT: usize = 57;
 /// change. The per-round history is not recorded here — the number moves with the
 /// tree, and the guard's observed count is the authority when this file is
 /// edited.
-const HARNESS_IMPORTER_COUNT: usize = 190;
+const HARNESS_IMPORTER_COUNT: usize = 191;
 
 fn tests_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests")
@@ -1109,6 +1109,11 @@ fn the_oracle_directory_holds_exactly_the_committed_protocol() {
         "config_rules/config_rules_cases.json",
         "config_rules/config_rules_differential.json",
         "config_rules/config_rules_oracle.js",
+        "differential/README.md",
+        "differential/mixed_project_baseline.json",
+        "differential/mixed_project_cases.json",
+        "differential/syntax_baseline.json",
+        "differential/syntax_cases.json",
         "lsp/definition_oracle.js",
         "lsp/definition_oracle_baseline.json",
         "lsp/standard_lsp_baseline.json",
