@@ -17,6 +17,17 @@ use super::*;
 /// group and is unaffected, because the group re-enters at power `0`.
 const CONDITIONAL_BRANCH_BP: u8 = 2;
 
+/// Which arguments of a call are direct UI callbacks in the current
+/// ArkUI rendering context.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum ArkUiArgumentContext {
+    None,
+    /// `ForEach`/`LazyForEach`: every argument after the data source.
+    SkipFirst,
+    /// `Repeat(...).each(...)` / `.template(...)`: every argument.
+    All,
+}
+
 impl State<'_> {
     /// Parse one expression, one budget unit deeper.
     ///
@@ -901,14 +912,22 @@ impl State<'_> {
     /// Parse an arrow body: a braced block (answered as the block item the
     /// binder binds the body declarations from) or an expression. `None` for
     /// the expression body — the arrow's own span is then its scope span.
+    ///
+    /// The next-function flag selects whether this arrow's body is a UI
+    /// callback: UI callbacks (`ForEach`/`LazyForEach` after the data source,
+    /// `Repeat.each`/`Repeat.template`) enter the ArkUI rendering context,
+    /// while every other arrow resets it so callback context never leaks.
     fn parse_arrow_body(&mut self) -> Option<Item> {
-        if self.at(TokenKind::LBrace) {
-            return Some(self.parse_braced_body("expected '}' after arrow function body"));
-        }
-        if self.at_expression_terminator() || self.parse_expression_bp(2).is_none() {
-            self.expected_expression();
-        }
-        None
+        let is_ui_callback = self.take_next_arkui_dsl_function();
+        self.with_arkui_dsl_function_context(is_ui_callback, |state| {
+            if state.at(TokenKind::LBrace) {
+                return Some(state.parse_braced_body("expected '}' after arrow function body"));
+            }
+            if state.at_expression_terminator() || state.parse_expression_bp(2).is_none() {
+                state.expected_expression();
+            }
+            None
+        })
     }
 
     /// The parameter of an unparenthesized single-parameter arrow (`item =>
@@ -978,8 +997,13 @@ impl State<'_> {
             self.parse_return_type_annotation();
         }
         let body_start = self.start();
+        let is_ui_callback = self.take_next_arkui_dsl_function();
         let block = if self.at(TokenKind::LBrace) {
-            Some(self.parse_braced_body("expected '}' after function body"))
+            Some(
+                self.with_arkui_dsl_function_context(is_ui_callback, |state| {
+                    state.parse_braced_body("expected '}' after function body")
+                }),
+            )
         } else {
             // A bodyless function expression is a recovered shape: the
             // reference reports "';' expected." through the statement
@@ -1120,7 +1144,9 @@ impl State<'_> {
             }
             TokenKind::QuestionDot if optional_call => {
                 self.bump();
-                self.parse_call_arguments();
+                let callback_context =
+                    self.arkui_argument_context_at_lparen(self.cursor.saturating_sub(1));
+                self.parse_call_arguments(callback_context);
             }
             TokenKind::QuestionDot => {
                 if self.at(TokenKind::LBracket) {
@@ -1166,7 +1192,11 @@ impl State<'_> {
                     super::SyntaxKind::TemplateExpression,
                 );
             }
-            TokenKind::LParen => self.parse_call_arguments(),
+            TokenKind::LParen => {
+                let callback_context =
+                    self.arkui_argument_context_at_lparen(self.cursor.saturating_sub(1));
+                self.parse_call_arguments(callback_context);
+            }
             _ => debug_assert!(!bracketed),
         }
         Some(self.complete_node(marker, kind))
@@ -1218,7 +1248,9 @@ impl State<'_> {
         match form {
             Form::Call => {
                 self.bump();
-                self.parse_call_arguments();
+                let callback_context =
+                    self.arkui_argument_context_at_lparen(self.cursor.saturating_sub(1));
+                self.parse_call_arguments(callback_context);
                 Some(self.complete_node(marker, super::SyntaxKind::CallExpression))
             }
             Form::TaggedTemplate => {
@@ -1299,7 +1331,9 @@ impl State<'_> {
         match form {
             Form::Call => {
                 self.bump();
-                self.parse_call_arguments();
+                let callback_context =
+                    self.arkui_argument_context_at_lparen(self.cursor.saturating_sub(1));
+                self.parse_call_arguments(callback_context);
                 Some(self.complete_node(marker, super::SyntaxKind::CallExpression))
             }
             Form::TaggedTemplate => {
@@ -1421,13 +1455,30 @@ impl State<'_> {
     /// "Expression expected." report, while a token that cannot start a
     /// plain argument stays silent until the missing `)` is reported
     /// (oracle probe `model?.( ;`, baseline `expr-unclosed-call`).
-    pub(super) fn parse_call_arguments(&mut self) {
+    ///
+    /// `callback_context` is the UI-callback shape of the call being parsed
+    /// (`ForEach`/`LazyForEach` after the first argument, or
+    /// `Repeat.each`/`Repeat.template`). The pending function flag is set for
+    /// only that argument's direct function/arrow so a nested ordinary
+    /// callback does not inherit the ArkUI rendering context.
+    pub(super) fn parse_call_arguments(&mut self, callback_context: ArkUiArgumentContext) {
+        let mut argument_index = 0usize;
         while !self.at(TokenKind::RParen) && !self.at(TokenKind::Eof) {
             let spread = self.at(TokenKind::Ellipsis).then(|| self.start_node());
             if spread.is_some() {
                 self.bump();
             }
-            if self.parse_expression_bp(2).is_none() {
+            let is_ui_callback = match callback_context {
+                ArkUiArgumentContext::None => false,
+                ArkUiArgumentContext::SkipFirst => argument_index > 0,
+                ArkUiArgumentContext::All => true,
+            };
+            let previous = self.arkui_dsl_next_function;
+            self.arkui_dsl_next_function = is_ui_callback;
+            let argument = self.parse_expression_bp(2);
+            self.arkui_dsl_next_function = previous;
+            argument_index += 1;
+            if argument.is_none() {
                 if let Some(spread) = spread {
                     self.expected_expression();
                     self.complete_node(spread, super::SyntaxKind::SpreadElement);
@@ -1455,6 +1506,192 @@ impl State<'_> {
             // TS 1005 anchored on the current token (baseline
             // `expr-unclosed-call`).
             self.error_current(SyntaxErrorKind::LexTokenExpected, "')' expected.");
+        }
+    }
+
+    fn token_source_text(&self, index: usize) -> Option<&str> {
+        let range = self.tokens.get(index)?.range;
+        self.source
+            .get(usize::from(range.start())..usize::from(range.end()))
+    }
+
+    /// Matching opening delimiter for a closer at `close_index`, scanning
+    /// backwards over tokens.
+    fn matching_open_token_back(
+        &self,
+        close_index: usize,
+        open: TokenKind,
+        close: TokenKind,
+    ) -> Option<usize> {
+        let mut depth = 0usize;
+        for index in (0..=close_index).rev() {
+            let kind = self.tokens.get(index)?.kind;
+            if kind == close {
+                depth += 1;
+            } else if kind == open {
+                depth = depth.checked_sub(1)?;
+                if depth == 0 {
+                    return Some(index);
+                }
+            } else if kind == TokenKind::Eof {
+                return None;
+            }
+        }
+        None
+    }
+
+    /// Start index of a balanced `<...>` type-argument group ending just
+    /// before `end_exclusive`, when one is present.
+    fn type_arguments_start(&self, end_exclusive: usize) -> Option<usize> {
+        let last = end_exclusive.checked_sub(1)?;
+        let mut depth = match self.tokens.get(last)?.kind {
+            TokenKind::Gt => 1usize,
+            TokenKind::GtGt => 2,
+            TokenKind::GtGtGt => 3,
+            _ => return None,
+        };
+        let mut index = last;
+        while depth > 0 {
+            index = index.checked_sub(1)?;
+            let kind = self.tokens.get(index)?.kind;
+            depth = match kind {
+                TokenKind::Lt => depth.checked_sub(1)?,
+                TokenKind::Gt => depth + 1,
+                TokenKind::GtGt => depth + 2,
+                TokenKind::GtGtGt => depth + 3,
+                TokenKind::Eof | TokenKind::Semi | TokenKind::RBrace => return None,
+                _ => depth,
+            };
+            if depth == 0 {
+                return Some(index);
+            }
+        }
+        None
+    }
+
+    /// Identifier just before the expression ending at `end_exclusive`,
+    /// skipping balanced `<...>` type-argument groups when present.
+    fn identifier_before_type_arguments(&self, mut end_exclusive: usize) -> Option<usize> {
+        while let Some(start) = self.type_arguments_start(end_exclusive) {
+            end_exclusive = start;
+        }
+        let identifier = end_exclusive.checked_sub(1)?;
+        (self.tokens.get(identifier)?.kind == TokenKind::Ident).then_some(identifier)
+    }
+
+    /// The attribute identifier and its receiver dot for a member call whose
+    /// opening `(` is at `lparen_index`, skipping an optional-call `?.` and/or
+    /// a balanced `<...>` type-argument group written between the name and
+    /// the `(`.
+    fn attribute_before_call_arguments(&self, lparen_index: usize) -> Option<(usize, usize)> {
+        let mut end = lparen_index;
+        loop {
+            if end > 0 && self.tokens.get(end - 1)?.kind == TokenKind::QuestionDot {
+                end -= 1;
+                continue;
+            }
+            if let Some(start) = self.type_arguments_start(end) {
+                end = start;
+                continue;
+            }
+            break;
+        }
+        let attribute = end.checked_sub(1)?;
+        if self.tokens.get(attribute)?.kind != TokenKind::Ident {
+            return None;
+        }
+        let dot = attribute.checked_sub(1)?;
+        matches!(
+            self.tokens.get(dot)?.kind,
+            TokenKind::Dot | TokenKind::QuestionDot
+        )
+        .then_some((attribute, dot))
+    }
+
+    /// Root identifier of the call/member chain ending at `end_exclusive`:
+    /// callee identifiers traversed through calls, static member accesses and
+    /// parenthesised argument lists.
+    fn chain_root_identifier(&self, mut end_exclusive: usize) -> Option<usize> {
+        loop {
+            let last = end_exclusive.checked_sub(1)?;
+            match self.tokens.get(last)?.kind {
+                TokenKind::RParen => {
+                    let open =
+                        self.matching_open_token_back(last, TokenKind::LParen, TokenKind::RParen)?;
+                    let identifier = self.identifier_before_type_arguments(open)?;
+                    if let Some(dot) = identifier.checked_sub(1)
+                        && matches!(
+                            self.tokens[dot].kind,
+                            TokenKind::Dot | TokenKind::QuestionDot
+                        )
+                    {
+                        end_exclusive = dot;
+                        continue;
+                    }
+                    return Some(identifier);
+                }
+                TokenKind::Gt | TokenKind::GtGt | TokenKind::GtGtGt => {
+                    let identifier = self.identifier_before_type_arguments(end_exclusive)?;
+                    if let Some(dot) = identifier.checked_sub(1)
+                        && matches!(
+                            self.tokens[dot].kind,
+                            TokenKind::Dot | TokenKind::QuestionDot
+                        )
+                    {
+                        end_exclusive = dot;
+                        continue;
+                    }
+                    return Some(identifier);
+                }
+                TokenKind::Ident => {
+                    if let Some(dot) = last.checked_sub(1)
+                        && matches!(
+                            self.tokens[dot].kind,
+                            TokenKind::Dot | TokenKind::QuestionDot
+                        )
+                    {
+                        end_exclusive = dot;
+                        continue;
+                    }
+                    return Some(last);
+                }
+                TokenKind::QuestionDot => {
+                    end_exclusive = last;
+                }
+                _ => return None,
+            }
+        }
+    }
+
+    /// Classify the call whose opening `(` is at `lparen_index` as a UI
+    /// callback call in the current ArkUI rendering context.
+    fn arkui_argument_context_at_lparen(&self, lparen_index: usize) -> ArkUiArgumentContext {
+        let Some(lparen) = self.tokens.get(lparen_index) else {
+            return ArkUiArgumentContext::None;
+        };
+        if !self.in_arkui_dsl_context() || lparen.kind != TokenKind::LParen {
+            return ArkUiArgumentContext::None;
+        }
+        if let Some((attribute_index, dot)) = self.attribute_before_call_arguments(lparen_index) {
+            let attribute = self.token_source_text(attribute_index).unwrap_or_default();
+            let root = self
+                .chain_root_identifier(dot)
+                .and_then(|index| self.token_source_text(index))
+                .unwrap_or_default();
+            return if root == "Repeat" && matches!(attribute, "each" | "template") {
+                ArkUiArgumentContext::All
+            } else {
+                ArkUiArgumentContext::None
+            };
+        }
+        let root = self
+            .chain_root_identifier(lparen_index)
+            .and_then(|index| self.token_source_text(index))
+            .unwrap_or_default();
+        if matches!(root, "ForEach" | "LazyForEach") {
+            ArkUiArgumentContext::SkipFirst
+        } else {
+            ArkUiArgumentContext::None
         }
     }
 
@@ -1622,8 +1859,9 @@ impl State<'_> {
     /// reads its own members:
     ///
     /// * `...expr` — a [`SyntaxKind::SpreadElement`];
-    /// * ArkUI's leading-dot attribute element (`{ .width(100) }`) — the shared
-    ///   attribute chain, which carries no member node;
+    /// * ArkUI's leading-dot attribute element (`{ .width(100) }`) in a verified
+    ///   rendering context — the shared attribute chain, which carries no member
+    ///   node; outside one the dot is an unexpected token;
     /// * a method head (`name`/computed name followed by `(`/`<` whose balanced
     ///   parameter list is followed by `{` or a return-type `:`) — a
     ///   `FunctionDeclaration`;
@@ -1645,8 +1883,19 @@ impl State<'_> {
         if self.at(TokenKind::Dot) {
             // ArkUI's leading-dot attribute element (`{ .width(100) }`): the
             // same chain the statement parser reads, with no member node of its
-            // own and no diagnostic.
-            self.parse_arkui_attribute_chain();
+            // own and no diagnostic. It is only syntax in a verified ArkUI
+            // rendering context; an ordinary object literal reports the
+            // unexpected dot and recovers at the following token.
+            if self.in_arkui_dsl_context() {
+                self.require_feature(
+                    SyntaxFeature::ArkUiDsl,
+                    "leading component attributes require the ArkUI DSL syntax feature",
+                );
+                self.parse_arkui_attribute_chain();
+                return;
+            }
+            self.error_current(SyntaxErrorKind::UnexpectedToken, "Unexpected token.");
+            self.bump();
             return;
         }
         if self.starts_object_literal_method() {
@@ -1943,7 +2192,10 @@ impl State<'_> {
         let marker = self.start_node();
         let open = self.start();
         self.bump();
-        let members = self.parse_items(ItemContext::Block);
+        let is_ui_callback = self.take_next_arkui_dsl_function();
+        let members = self.with_arkui_dsl_function_context(is_ui_callback, |state| {
+            state.parse_items(ItemContext::Block)
+        });
         let end = if self.at(TokenKind::RBrace) {
             self.bump();
             self.previous_end()

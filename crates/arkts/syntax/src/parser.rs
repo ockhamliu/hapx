@@ -312,6 +312,8 @@ impl RecursiveDescentParser {
             member_body_bailout: false,
             nested_bodies: vec![Vec::new()],
             depth: 0,
+            arkui_dsl_depth: 0,
+            arkui_dsl_next_function: false,
             dynamic_imports: Vec::new(),
             conditional_true_branch_annotated: HashMap::new(),
         };
@@ -403,6 +405,20 @@ struct State<'a> {
     /// it exactly once via [`State::with_recursion_budget`], so a failed
     /// speculative parse restores it by unwinding like any other frame.
     depth: usize,
+    /// Nesting depth of verified ArkUI rendering contexts: `struct` render
+    /// methods (`build`, `pageTransition`), `@Builder`/`@LocalBuilder`/
+    /// `@Styles`/`@Extend`/`@AnimatableExtend` functions and methods, and the
+    /// UI callbacks of `ForEach`/`LazyForEach`/`Repeat`. Zero outside a
+    /// rendering context; ordinary functions and callbacks explicitly reset
+    /// it so a trailing block there stays an ordinary block statement and a
+    /// leading-dot attribute is not accepted.
+    arkui_dsl_depth: usize,
+    /// The next function/arrow parsed consumes this flag and enters the
+    /// ArkUI rendering context. Set only around a UI-callback argument of a
+    /// recognised `ForEach`/`LazyForEach`/`Repeat` call; ordinary call
+    /// arguments pass `false`, keeping rendering syntax out of ordinary
+    /// callbacks.
+    arkui_dsl_next_function: bool,
     /// Every expression-position `import('…')` the parse has seen, in source
     /// order. The CST keeps the call's ordinary `CallExpression` shape — this
     /// is the *record* the import resolver's consumers read
@@ -440,6 +456,8 @@ pub struct Snapshot {
     type_closers: usize,
     type_literal_abandoned: bool,
     member_body_bailout: bool,
+    arkui_dsl_depth: usize,
+    arkui_dsl_next_function: bool,
     /// How many [`DynamicImport`] records the outline held when the snapshot
     /// was taken. A speculative branch that parsed an `import(…)` expression
     /// and was then rolled back must not leave its record behind, so the
@@ -457,6 +475,9 @@ enum ItemContext {
     /// A class/struct/annotation body: every name declares a member, and
     /// member-start junk is TS 1068.
     Member,
+    /// A `struct` body: members like [`ItemContext::Member`], and a method
+    /// named `build` or `pageTransition` opens an ArkUI rendering context.
+    StructMember,
     /// An interface body: type members only (the reference parses call and
     /// construct signatures here), and member-start junk is TS 1131
     /// "Property or signature expected.".
@@ -978,6 +999,8 @@ impl State<'_> {
             type_closers: self.type_closers,
             type_literal_abandoned: self.type_literal_abandoned,
             member_body_bailout: self.member_body_bailout,
+            arkui_dsl_depth: self.arkui_dsl_depth,
+            arkui_dsl_next_function: self.arkui_dsl_next_function,
             dynamic_imports: self.dynamic_imports.len(),
         }
     }
@@ -990,7 +1013,53 @@ impl State<'_> {
         self.type_closers = snapshot.type_closers;
         self.type_literal_abandoned = snapshot.type_literal_abandoned;
         self.member_body_bailout = snapshot.member_body_bailout;
+        self.arkui_dsl_depth = snapshot.arkui_dsl_depth;
+        self.arkui_dsl_next_function = snapshot.arkui_dsl_next_function;
         self.dynamic_imports.truncate(snapshot.dynamic_imports);
+    }
+
+    /// Whether the parser is inside a verified ArkUI rendering context.
+    pub(super) fn in_arkui_dsl_context(&self) -> bool {
+        self.arkui_dsl_depth > 0
+    }
+
+    /// Run `parse` one ArkUI rendering-context level deeper.
+    pub(super) fn with_arkui_dsl_context<T>(&mut self, parse: impl FnOnce(&mut Self) -> T) -> T {
+        self.arkui_dsl_depth += 1;
+        let result = parse(self);
+        self.arkui_dsl_depth -= 1;
+        result
+    }
+
+    /// Run `parse` with ArkUI rendering contexts disabled, restoring the
+    /// enclosing context afterwards. Ordinary functions, methods, arrows and
+    /// object-literal methods use this so callback context does not leak into
+    /// their bodies.
+    pub(super) fn without_arkui_dsl_context<T>(&mut self, parse: impl FnOnce(&mut Self) -> T) -> T {
+        let depth = self.arkui_dsl_depth;
+        self.arkui_dsl_depth = 0;
+        let result = parse(self);
+        self.arkui_dsl_depth = depth;
+        result
+    }
+
+    /// Run `parse` in a rendering context when `enabled`, and outside every
+    /// rendering context otherwise, restoring the caller's context either way.
+    pub(super) fn with_arkui_dsl_function_context<T>(
+        &mut self,
+        enabled: bool,
+        parse: impl FnOnce(&mut Self) -> T,
+    ) -> T {
+        if enabled {
+            self.with_arkui_dsl_context(parse)
+        } else {
+            self.without_arkui_dsl_context(parse)
+        }
+    }
+
+    /// Consume the pending UI-callback flag for the next function or arrow.
+    pub(super) fn take_next_arkui_dsl_function(&mut self) -> bool {
+        std::mem::take(&mut self.arkui_dsl_next_function)
     }
 
     /// Run `parse` speculatively: its events and diagnostics survive only

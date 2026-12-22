@@ -362,6 +362,10 @@ name = "expression_syntax"
 path = "tests/syntax/expressions.rs"
 
 [[test]]
+name = "arkui_contexts"
+path = "tests/syntax/arkui_contexts.rs"
+
+[[test]]
 name = "file_backed_host"
 path = "tests/project/file_backed_host.rs"
 

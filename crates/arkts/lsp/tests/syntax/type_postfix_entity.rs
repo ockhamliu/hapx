@@ -554,17 +554,15 @@ fn the_dot_refusal_is_reported_in_every_type_position() {
         "reference: 1005[26,27) '>' expected. + 1005[30,31) ',' expected."
     );
 
-    // The return-type cell: the reference reports TS 1144 "'{' or ';'
-    // expected." on the `.` and TS 1005 "';' expected." on the `{` the body
-    // should have opened at; this stage reports the same two ranges (its first
-    // report is the type-level `',' expected.` rather than 1144 — the 1144
-    // entry belongs to the body-open site, the `.` refusal is a different
-    // production's report — and the second is `';' expected.` already).
+    // The return-type cell reports the type-level `',' expected.` on the
+    // dot, then — because a leading dot outside an ArkUI rendering context is
+    // no longer consumed as an attribute chain — the reclaimed statement's
+    // stray `}` reports TS 1128 one token later.
     assert_eq!(
         errors_of("function f(): { v: number }.foo {}"),
         vec![
             comma_expected(27, 28),
-            "LexTokenExpected 32..33 ';' expected.".to_string(),
+            "DeclarationExpected 33..34 Declaration or statement expected.".to_string(),
         ],
         "reference: 1144[27,28) + 1005[32,33)"
     );

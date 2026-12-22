@@ -1246,19 +1246,18 @@ fn the_statement_level_recovery_controls_match_the_reference() {
     assert_recovery_is_sound("x ] y;");
 }
 
-/// A statement that *starts* with `.` is a different production and keeps its known divergence: the
-/// reference reports TS 1128 `Declaration or statement expected.` on the dot (plus the shapes' own
-/// reports), while this stage's statement list consumes it with the codes below. Pinning the
-/// divergence with the reference value beside it keeps it visible instead of being mistaken for
-/// coverage; the declarator-context controls live in the sections above.
+/// A statement that *starts* with `.` outside an ArkUI rendering context is
+/// not an attribute chain: the statement list reports TS 1109
+/// `Expression expected.` on the dot and absorbs the rest of the statement.
+/// The declarator-context controls live in the sections above.
 #[test]
-fn a_bare_dot_statement_keeps_its_documented_divergence() {
+fn a_bare_dot_statement_outside_a_rendering_context_is_rejected() {
     let cases: &[BareDotRow] = &[
-        (".foo;", &[], &[(0, 5)]),
-        (". | number;", &["2001[2,3)"], &[(0, 1), (2, 11)]),
-        (".foo )", &["1005[5,6)"], &[(0, 4)]),
-        (".;", &["2001[1,2)"], &[(0, 2)]),
-        (".}", &["2001[1,2)"], &[(0, 1)]),
+        (".foo;", &["1109[0,1)"], &[(0, 5)]),
+        (". | number;", &["1109[0,1)"], &[(0, 11)]),
+        (".foo )", &["1109[0,1)"], &[(0, 6)]),
+        (".;", &["1109[0,1)"], &[(0, 2)]),
+        (".}", &["1109[0,1)", "1128[1,2)"], &[(0, 1)]),
     ];
     for (source, codes, split) in cases {
         assert_eq!(
@@ -1267,8 +1266,7 @@ fn a_bare_dot_statement_keeps_its_documented_divergence() {
                 .iter()
                 .map(|code| (*code).to_string())
                 .collect::<Vec<_>>(),
-            "{source}: the bare-dot statement's measured codes \
-             (reference: TS 1128 on the dot plus the shape's own reports)"
+            "{source}: the bare-dot statement's reported codes"
         );
         assert_eq!(
             items(source),
@@ -1440,7 +1438,7 @@ fn the_documented_residuals_keep_their_measured_reports() {
         errors_of("function f(): { v: number }.foo {}"),
         vec![
             comma(27, 28),
-            "LexTokenExpected 32..33 ';' expected.".to_string()
+            "DeclarationExpected 33..34 Declaration or statement expected.".to_string()
         ],
         "reference: 1144[27,28) + 1005[32,33)"
     );
