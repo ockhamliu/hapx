@@ -52,7 +52,8 @@ use arkts_lsp::project::model::ProjectModel;
 use arkts_lsp::resolution::sdk::SdkModel;
 use arkts_lsp::syntax::error::SyntaxErrorKind;
 use arkts_lsp::syntax::{
-    GreenNode, Item, ItemKind, ParseOutput, SyntaxError, SyntaxKind, parse_module,
+    GreenNode, Item, ItemKind, ParseConfig, ParseOutput, SyntaxError, SyntaxKind, parse_module,
+    parse_with_config,
 };
 use arkts_lsp::text::{Document, path_to_uri};
 use lsp_types::Position;
@@ -225,6 +226,16 @@ fn parse_on_stack(source: &str, stack_bytes: usize) -> ParseOutput {
     thread::Builder::new()
         .stack_size(stack_bytes)
         .spawn(move || parse_module(&source))
+        .expect("spawn parser thread")
+        .join()
+        .expect("parser thread must return, not abort")
+}
+
+fn parse_static_on_stack(source: &str, stack_bytes: usize) -> ParseOutput {
+    let source = source.to_string();
+    thread::Builder::new()
+        .stack_size(stack_bytes)
+        .spawn(move || parse_with_config(&source, ParseConfig::ets_static()))
         .expect("spawn parser thread")
         .join()
         .expect("parser thread must return, not abort")
@@ -831,6 +842,25 @@ fn deep_chains_survive_an_explicit_two_mib_thread() {
         let source = deep(shape, 20_000);
         let output = parse_on_stack(&source, WORKER_STACK_BYTES);
         assert!(output.errors.is_empty(), "{shape} must stay silent");
+        assert_eq!(output.green.text(), source);
+        assert!(output.green.tokens().len() > 20_000);
+    }
+}
+
+#[test]
+fn static_annotation_validation_walks_deep_chains_without_recursion() {
+    // The static post-parse annotation walk runs on every parse, including a
+    // file with no annotation at all. A recursive walk aborted here after a
+    // successful 20k-term chain parse; the iterative walk must return on the
+    // server's 2 MiB worker stack.
+    for shape in ["member", "binary"] {
+        let source = deep(shape, 20_000);
+        let output = parse_static_on_stack(&source, WORKER_STACK_BYTES);
+        assert!(
+            output.errors.is_empty(),
+            "{shape} chains are legal static ETS and must stay silent: {:?}",
+            output.errors
+        );
         assert_eq!(output.green.text(), source);
         assert!(output.green.tokens().len() > 20_000);
     }

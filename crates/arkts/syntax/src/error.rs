@@ -169,6 +169,24 @@ pub enum SyntaxErrorKind {
     /// A modifier is not allowed on this declaration in static ETS. Anchored
     /// on the modifier token.
     EtsModifierNotAllowed,
+    /// Whitespace separates `@` from `interface` in a static ETS annotation
+    /// declaration. Anchored on the gap between the two tokens.
+    EtsAnnotationWhitespace,
+    /// A static ETS annotation declaration is not at the top level. Anchored
+    /// on `@interface`.
+    EtsAnnotationNotTopLevel,
+    /// A static ETS annotation argument is not a constant literal shape.
+    /// Anchored on the offending value.
+    EtsInvalidAnnotationValue,
+    /// An object argument to a static ETS annotation uses a shorthand or
+    /// method member instead of `name: value`. Anchored on the member.
+    EtsAnnotationArgumentInitializer,
+    /// A static ETS annotation receives more than one argument. Anchored on
+    /// the second argument.
+    EtsAnnotationSingleArgument,
+    /// A static ETS array creation dimension is empty (`new int[]`). Anchored
+    /// on the closing `]`.
+    EtsArrayDimensionRequired,
     MissingSemicolon,
     MissingBrace,
     /// "'{' or ';' expected." (TS 1144): a function or method body that does

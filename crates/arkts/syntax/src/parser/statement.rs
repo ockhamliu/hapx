@@ -276,6 +276,19 @@ impl State<'_> {
     fn parse_expression_statement(&mut self) -> Marker {
         let marker = self.start_node();
         if self.at(TokenKind::Dot) {
+            if self.is_ets_static() {
+                let leading = self.start_node();
+                if !self.in_ets_static_arkui_context() {
+                    self.error_current(
+                        SyntaxErrorKind::UnexpectedToken,
+                        "leading component attributes require the static ETS ArkUI component context",
+                    );
+                }
+                self.parse_arkui_attribute_chain();
+                self.complete_node(leading, super::SyntaxKind::EtsLeadingDotExpression);
+                self.finish_simple_statement();
+                return marker;
+            }
             self.require_feature(
                 SyntaxFeature::ArkUiDsl,
                 "leading component attributes require the ArkUI DSL syntax feature",
@@ -306,6 +319,23 @@ impl State<'_> {
             return marker;
         }
         if self.at(TokenKind::LBrace) {
+            if self.is_ets_static() {
+                // Static ETS consumes a call's trailing block in the
+                // expression grammar; a block left here follows the ordinary
+                // statement boundary (a lone identifier keeps the ASI
+                // report, every other recovered shape stays silent).
+                if !self.has_line_break_before_current()
+                    && expression.is_some_and(|expression| {
+                        self.completed_kind(expression) == super::SyntaxKind::IdentifierExpression
+                    })
+                {
+                    self.error_current(SyntaxErrorKind::LexCommaExpected, "';' expected.");
+                    return marker;
+                }
+                self.parse_item(ItemContext::Block);
+                self.finish_simple_statement();
+                return marker;
+            }
             let mut component_call = None;
             if let Some(call) = expression
                 && self.config.supports(SyntaxFeature::ArkUiDsl)

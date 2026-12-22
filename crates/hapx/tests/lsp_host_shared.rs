@@ -515,8 +515,8 @@ fn command_line_discovery_is_merged_over_the_client_initialize_options() {
 }
 
 /// The bridge's CLI `--lang` is written into the client's initialize options
-/// and the shared host reads it. The document's static-only `struct` form is
-/// therefore a syntax error, even though the client sent a conflicting `arkts`
+/// and the shared host reads it. The static-only empty array dimension is
+/// therefore diagnosed, even though the client sent a conflicting `arkts`
 /// option: the host command line wins.
 #[test]
 fn a_static_ets_bridge_mode_reaches_the_shared_host_parser() {
@@ -524,15 +524,18 @@ fn a_static_ets_bridge_mode_reaches_the_shared_host_parser() {
     let (home, runtime) = directories(directory.path());
     fs::create_dir_all(&home).unwrap();
     let project = directory.path().join("static-project");
+    fs::create_dir_all(project.join("entry/src/main/ets")).unwrap();
+    // `/tmp` is a symlink on macOS; use the canonical root for both the
+    // workspace and the opened file so the source root matches the document.
+    let project = project.canonicalize().unwrap();
     let source = project.join("entry/src/main/ets");
-    fs::create_dir_all(&source).unwrap();
     fs::write(
         project.join("build-profile.json5"),
         "{ modules: [{ name: 'entry', srcPath: './entry', targets: [{ name: 'default' }] }] }\n",
     )
     .unwrap();
     let page = source.join("Page.ets");
-    let text = "struct Page {\n  build() { }\n}\n";
+    let text = "let values: int[] = new int[];\n";
     fs::write(&page, text).unwrap();
 
     let host = Running::start(&runtime);
@@ -576,11 +579,12 @@ fn a_static_ets_bridge_mode_reaches_the_shared_host_parser() {
         .and_then(Value::as_array)
         .expect("a full diagnostic report has items");
     assert!(
-        items.iter().any(|item| item
-            .get("message")
-            .and_then(Value::as_str)
-            .is_some_and(|message| message.contains("struct"))),
-        "the static grammar must parse the document: {result}"
+        items.iter().any(
+            |item| item.get("message").and_then(Value::as_str).is_some_and(
+                |message| message.contains("Expression to initialize array element is missing")
+            )
+        ),
+        "the static grammar must report the empty array dimension: {result}"
     );
 
     bridge.send(&shutdown());

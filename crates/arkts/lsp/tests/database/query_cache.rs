@@ -61,7 +61,7 @@ use arkts_lsp::project::model::{ModuleModel, ProjectModel};
 use arkts_lsp::resolution::sdk::SdkModel;
 use arkts_lsp::syntax::{
     IncrementalCounters, LanguageMode, ParseConfig, ParseOutput, ReparseDecision, SyntaxFeatureSet,
-    parse_file_with_config, parse_with_config, reparse_after_edit,
+    SyntaxKind, parse_file_with_config, parse_with_config, reparse_after_edit,
 };
 use arkts_lsp::text::{
     ByteEdit, Document, FileText, LanguageKind, TextPosition, TextRange, path_to_uri, uri_to_path,
@@ -114,9 +114,10 @@ export function main(): number {
 export const extra = 2;
 ";
 
-/// An ArkUI page. Its `struct` declaration only parses under the ArkTS default
-/// feature set, which is what makes a moved source-root configuration
-/// observable in the lowered module and not only in a diagnostic.
+/// An ArkUI page. Its component trailing block is read as a component under
+/// ArkTS 1.1 and as a static trailing block under the explicit static mode,
+/// which is what makes a moved source-root configuration observable in the
+/// lowered module and not only in a diagnostic.
 const PAGE_TEXT: &str = r"struct Page {
   build() {
     Column() {
@@ -3447,8 +3448,8 @@ fn a_check_session_leaves_one_entry_per_target_and_replays_as_hits() {
 /// The same path and the same bytes parsed under ArkTS 1.1 and under the
 /// explicit static ETS grammar are two parse identities. A source-root config
 /// move selects the static mode; the parse cache must not serve the ArkTS
-/// parse for it, and the answer itself changes (the page's `struct` is an
-/// ArkTS 1.1 capability that static ETS does not enable).
+/// parse for it, and the answer itself changes (the page's component trailing
+/// block becomes an ordinary static trailing block).
 #[test]
 fn identical_text_in_arkts_and_static_ets_has_distinct_parse_identities() {
     let io = Arc::new(MemLoaderIo::new());
@@ -3506,7 +3507,21 @@ fn identical_text_in_arkts_and_static_ets_has_distinct_parse_identities() {
         "the moved configuration parses again instead of hitting the ArkTS entry"
     );
     assert!(
-        !static_ets.output.errors.is_empty(),
+        arkts
+            .output
+            .green
+            .contains_node(SyntaxKind::EtsComponentExpression),
+        "fixture sanity: ArkTS 1.1 reads the trailing block as a component"
+    );
+    assert!(
+        !static_ets
+            .output
+            .green
+            .contains_node(SyntaxKind::EtsComponentExpression)
+            && static_ets
+                .output
+                .green
+                .contains_node(SyntaxKind::EtsTrailingBlockExpression),
         "the static mode's parser is the one that answered, not the ArkTS one"
     );
     let repeated = after

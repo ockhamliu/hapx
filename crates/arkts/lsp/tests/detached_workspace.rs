@@ -1044,8 +1044,8 @@ fn a_client_configuration_supplies_an_unset_discovery_mode() {
 }
 
 /// A client can select the explicit static grammar on an ordinary project
-/// `.ets` source. The static-only `struct` form is a syntax error, so its
-/// diagnostic proves the initialize option reached the parse configuration.
+/// `.ets` source. A static-only array-creation diagnostic proves the
+/// initialize option reached the parse configuration.
 #[test]
 fn a_client_language_mode_selects_static_ets_for_an_ets_document() {
     let temp = tempfile::tempdir().expect("tempdir");
@@ -1060,13 +1060,13 @@ fn a_client_language_mode_selects_static_ets_for_an_ets_document() {
         Some(&[&root]),
         Some(json!({ "hapx": { "languageMode": "ets-static" } })),
     );
-    open(&client, &page, "struct Page {\n  build() { }\n}\n");
+    open(&client, &page, "let values: int[] = new int[];\n");
     let diagnostics = diagnostics(&client, 2, &page);
     assert!(
         messages(&diagnostics)
             .iter()
-            .any(|message| message.contains("struct")),
-        "static ETS must reject the ArkTS 1.1 struct: {diagnostics:?}"
+            .any(|message| message.contains("Expression to initialize array element is missing")),
+        "static ETS must report the empty array dimension: {diagnostics:?}"
     );
 
     shutdown_session(&client);

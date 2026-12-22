@@ -623,29 +623,54 @@ fn help_registers_the_contract_and_conflicts_are_usage_errors() {
 }
 
 /// `--lang ets-static` is an explicit grammar selection, not an extension
-/// change: the same `.ets` source is validated by the static parser (where an
-/// ArkTS 1.1 `struct` declaration is not enabled) while the default path
-/// still formats it under ArkTS 1.1. `arkts` restores the default explicitly.
+/// change: the same `.ets` source is validated by the static parser (which
+/// accepts a character literal) while the default path still formats it under
+/// ArkTS 1.1 (which does not). `arkts` restores the default explicitly.
 #[test]
 fn explicit_lang_ets_static_selects_the_static_grammar_for_ets_sources() {
     let fixture = Fixture::new();
     fixture.write(
         "entry/src/main/ets/Index.ets",
-        "struct Page {\n  build() { }\n}\n",
+        "const initial: char = c'a'\n",
     );
 
     let default = fixture.run(&["fmt", "entry/src/main/ets/Index.ets"]);
     assert!(
-        default.status.success(),
-        "the ordinary `.ets` path keeps ArkTS 1.1: {}",
+        !default.status.success(),
+        "the ordinary `.ets` path keeps ArkTS 1.1, which has no character literal: {}",
         stderr(&default)
     );
-    let formatted = fixture.read("entry/src/main/ets/Index.ets");
-    let default_check = fixture.run(&["fmt", "--check", "entry/src/main/ets/Index.ets"]);
     assert!(
-        default_check.status.success(),
-        "the written ArkTS 1.1 source is clean for the default grammar: {}",
-        stderr(&default_check)
+        stderr(&default).contains("Index.ets"),
+        "the refusal names the document: {}",
+        stderr(&default)
+    );
+
+    let forced_static = fixture.run(&[
+        "--lang",
+        "ets-static",
+        "fmt",
+        "entry/src/main/ets/Index.ets",
+    ]);
+    assert!(
+        forced_static.status.success(),
+        "the explicit static selection formats the character literal: {}",
+        stderr(&forced_static)
+    );
+    let formatted = fixture.read("entry/src/main/ets/Index.ets");
+    assert!(formatted.contains("c'a'"));
+
+    let static_check = fixture.run(&[
+        "--lang",
+        "ets-static",
+        "fmt",
+        "--check",
+        "entry/src/main/ets/Index.ets",
+    ]);
+    assert!(
+        static_check.status.success(),
+        "the written static source is clean for the explicit static grammar: {}",
+        stderr(&static_check)
     );
 
     let forced_arkts = fixture.run(&[
@@ -656,31 +681,18 @@ fn explicit_lang_ets_static_selects_the_static_grammar_for_ets_sources() {
         "entry/src/main/ets/Index.ets",
     ]);
     assert!(
-        forced_arkts.status.success(),
-        "an explicit arkts selection is the same ArkTS 1.1 path: {}",
+        !forced_arkts.status.success(),
+        "an explicit arkts selection restores the ArkTS 1.1 path"
+    );
+    assert!(
+        stderr(&forced_arkts).contains("Index.ets"),
+        "the refusal names the document it could not format: {}",
         stderr(&forced_arkts)
     );
-
-    let static_ets = fixture.run(&[
-        "--lang",
-        "ets-static",
-        "fmt",
-        "--check",
-        "entry/src/main/ets/Index.ets",
-    ]);
     assert!(
-        !static_ets.status.success(),
-        "the static grammar does not inherit ArkTS 1.1's struct capability"
-    );
-    assert!(
-        stderr(&static_ets).contains("Index.ets"),
-        "the refusal names the document it could not format: {}",
-        stderr(&static_ets)
-    );
-    assert!(
-        stdout(&static_ets).is_empty(),
+        stdout(&forced_arkts).is_empty(),
         "a failed check prints no changed-path listing: {}",
-        stdout(&static_ets)
+        stdout(&forced_arkts)
     );
     assert_eq!(
         fixture.read("entry/src/main/ets/Index.ets"),
@@ -702,36 +714,32 @@ fn a_static_ets_product_selects_the_static_grammar_without_a_cli_flag() {
     );
     fixture.write(
         "entry/src/main/ets/Index.ets",
-        "struct Page {\n  build() { }\n}\n",
+        "const initial: char = c'a'\n",
     );
 
     let project_default = fixture.run(&["fmt", "--check", "entry/src/main/ets/Index.ets"]);
     assert!(
-        !project_default.status.success(),
-        "the project declaration selects static ETS, where the ArkTS 1.1 struct is not valid"
-    );
-    assert!(
-        stderr(&project_default).contains("Index.ets"),
-        "the refusal names the document: {}",
+        project_default.status.success(),
+        "the project declaration selects static ETS, which accepts the character literal: {}",
         stderr(&project_default)
     );
 
     let forced_arkts = fixture.run(&["--lang", "arkts", "fmt", "entry/src/main/ets/Index.ets"]);
     assert!(
-        forced_arkts.status.success(),
-        "the explicit CLI mode overrides the project declaration: {}",
+        !forced_arkts.status.success(),
+        "the explicit CLI mode overrides the project declaration with ArkTS 1.1: {}",
         stderr(&forced_arkts)
     );
     assert!(
-        fixture
-            .read("entry/src/main/ets/Index.ets")
-            .contains("struct Page"),
-        "the ArkTS override wrote the formatted document"
+        stderr(&forced_arkts).contains("Index.ets"),
+        "the refusal names the document: {}",
+        stderr(&forced_arkts)
     );
 
     let after_override = fixture.run(&["fmt", "--check", "entry/src/main/ets/Index.ets"]);
     assert!(
-        !after_override.status.success(),
-        "without the override the project declaration still selects static ETS"
+        after_override.status.success(),
+        "without the override the project declaration still selects static ETS: {}",
+        stderr(&after_override)
     );
 }

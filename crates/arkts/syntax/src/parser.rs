@@ -153,6 +153,7 @@ use super::lexer::{Token, TokenKind, lex_with_mode};
 use super::{LanguageMode, SyntaxKind};
 use crate::text::FileText;
 
+mod ets_static;
 mod expression;
 mod item;
 mod statement;
@@ -314,10 +315,11 @@ impl RecursiveDescentParser {
             depth: 0,
             dynamic_imports: Vec::new(),
             conditional_true_branch_annotated: HashMap::new(),
+            ets_static: EtsStaticState::default(),
         };
         let items = state.parse_items(ItemContext::Module);
         state.finish_events();
-        let errors = state.errors;
+        let mut errors = state.errors;
         let dynamic_imports = state.dynamic_imports;
         let module = Module {
             items,
@@ -326,6 +328,9 @@ impl RecursiveDescentParser {
         };
         let events = state.events;
         let green = sink_file(text, &events);
+        if config.language_mode == LanguageMode::EtsStatic {
+            ets_static::validate_annotations(&green, &mut errors);
+        }
         ParseOutput::new(green, module, errors)
     }
 
@@ -363,6 +368,34 @@ pub fn parse_file_with_config(text: &FileText, config: ParseConfig) -> ParseOutp
 pub fn parse_file(text: &FileText) -> ParseOutput {
     let mut parser = RecursiveDescentParser;
     parser.parse_file(text)
+}
+
+/// Nested static ETS (ArkTS 1.2) ArkUI and annotation context.
+///
+/// The flags are counters so nested components, builders and callbacks can
+/// restore their enclosing context exactly. `Copy` keeps them inside the
+/// parser's speculative snapshot.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+struct EtsStaticState {
+    /// `@Component`/`@Entry`/`@ComponentV2`/`@CustomDialog` struct bodies.
+    component: usize,
+    /// Function or method bodies that use the ArkUI component DSL: `build`,
+    /// `pageTransition`, `@Builder`, `@LocalBuilder` and UI callback arrows.
+    ui_function: usize,
+    /// ArkUI component children blocks.
+    children: usize,
+    /// `@Extend`/`@AnimatableExtend`/`@Styles` bodies, where a leading-dot
+    /// attribute chain is the function body.
+    extend: usize,
+    /// The next function or arrow body is a UI callback argument
+    /// (`ForEach`/`LazyForEach` arguments after the data source).
+    next_callback: bool,
+}
+
+impl EtsStaticState {
+    fn in_arkui_context(self) -> bool {
+        self.ui_function > 0 || self.children > 0 || self.extend > 0
+    }
 }
 
 struct State<'a> {
@@ -420,6 +453,12 @@ struct State<'a> {
     /// would make a chain of nested annotated-arrow branches exponential in
     /// the chain's depth.
     conditional_true_branch_annotated: HashMap<(usize, usize), bool>,
+    /// The explicit static ETS (ArkTS 1.2) context flags.
+    ///
+    /// Every field stays at its default outside [`LanguageMode::EtsStatic`]:
+    /// the ordinary ArkTS 1.1, TypeScript and JavaScript grammar never reads
+    /// or changes them.
+    ets_static: EtsStaticState,
 }
 
 /// The complete mutable parser state a speculative parse can disturb. Used by
@@ -446,6 +485,7 @@ pub struct Snapshot {
     /// record list is part of the restorable state exactly like the event
     /// stream and the diagnostics.
     dynamic_imports: usize,
+    ets_static: EtsStaticState,
     // `conditional_true_branch_annotated` is deliberately absent: its entries
     // record a pure function of the token stream, so a rolled-back parse leaves
     // them correct and reusable rather than stale.
@@ -795,6 +835,75 @@ impl State<'_> {
         self.config.language_mode == LanguageMode::EtsStatic
     }
 
+    /// Whether the cursor sits inside a static ETS ArkUI 1.2 context.
+    fn in_ets_static_arkui_context(&self) -> bool {
+        self.is_ets_static() && self.ets_static.in_arkui_context()
+    }
+
+    /// Run `parse` with the given static ETS context increments applied.
+    ///
+    /// The increments are visible only inside the closure, so a nested body
+    /// always restores its enclosing context even when the body is malformed.
+    fn with_ets_static_context<T>(
+        &mut self,
+        component: bool,
+        ui_function: bool,
+        children: bool,
+        extend: bool,
+        parse: impl FnOnce(&mut Self) -> T,
+    ) -> T {
+        let saved = self.ets_static;
+        if component {
+            self.ets_static.component += 1;
+        }
+        if ui_function {
+            self.ets_static.ui_function += 1;
+        }
+        if children {
+            self.ets_static.children += 1;
+        }
+        if extend {
+            self.ets_static.extend += 1;
+        }
+        let result = parse(self);
+        self.ets_static = saved;
+        result
+    }
+
+    /// Run a function/arrow body with the UI context reset, then optionally
+    /// activate its own UI flag. The component counter is kept: it selects a
+    /// struct's `build`/`pageTransition` render method, not a nested body's
+    /// component context. This prevents an ordinary nested function or arrow
+    /// from inheriting `ui_function`/`children`/`extend` from its caller.
+    fn with_ets_static_body_context<T>(
+        &mut self,
+        ui_function: bool,
+        extend: bool,
+        parse: impl FnOnce(&mut Self) -> T,
+    ) -> T {
+        let saved = self.ets_static;
+        self.ets_static.ui_function = 0;
+        self.ets_static.children = 0;
+        self.ets_static.extend = 0;
+        self.ets_static.next_callback = false;
+        if ui_function {
+            self.ets_static.ui_function += 1;
+        }
+        if extend {
+            self.ets_static.extend += 1;
+        }
+        let result = parse(self);
+        self.ets_static = saved;
+        result
+    }
+
+    /// Take the pending UI-callback marker for the next function body.
+    fn take_ets_static_ui_callback(&mut self) -> bool {
+        let pending = self.ets_static.next_callback;
+        self.ets_static.next_callback = false;
+        pending
+    }
+
     fn nth_word(&self, offset: usize, word: &str) -> bool {
         let Some(token) = self.tokens.get(self.cursor + offset) else {
             return false;
@@ -981,6 +1090,30 @@ impl State<'_> {
         }
     }
 
+    /// The spelling of a completed expression that is exactly one bare
+    /// identifier, if it is one. A member, optional chain, call, parenthesized
+    /// group or non-null expression is not a bare callee and answers `None`.
+    fn completed_identifier_text(&self, marker: CompletedMarker) -> Option<String> {
+        if self.completed_kind(marker) != super::SyntaxKind::IdentifierExpression {
+            return None;
+        }
+        let mut index = marker.0;
+        while let Some(event) = self.events.get(index) {
+            match event {
+                Event::Token(_, range) => {
+                    return self
+                        .source
+                        .get(usize::from(range.start())..usize::from(range.end()))
+                        .map(str::to_owned);
+                }
+                Event::FinishNode => return None,
+                Event::StartNode { .. } | Event::Tombstone => {}
+            }
+            index += 1;
+        }
+        None
+    }
+
     /// Save every piece of mutable parse state a speculative parse can
     /// touch, so the attempt can be rolled back exactly through
     /// [`Self::restore`]: [`Self::try_parse`] on failure, and the arrow-header
@@ -995,6 +1128,7 @@ impl State<'_> {
             type_literal_abandoned: self.type_literal_abandoned,
             member_body_bailout: self.member_body_bailout,
             dynamic_imports: self.dynamic_imports.len(),
+            ets_static: self.ets_static,
         }
     }
 
@@ -1007,6 +1141,7 @@ impl State<'_> {
         self.type_literal_abandoned = snapshot.type_literal_abandoned;
         self.member_body_bailout = snapshot.member_body_bailout;
         self.dynamic_imports.truncate(snapshot.dynamic_imports);
+        self.ets_static = snapshot.ets_static;
     }
 
     /// Run `parse` speculatively: its events and diagnostics survive only
