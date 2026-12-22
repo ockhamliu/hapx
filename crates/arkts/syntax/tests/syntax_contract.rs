@@ -257,6 +257,54 @@ fn parse_config(source: &str, config: ParseConfig) -> arkts_syntax::ParseOutput 
     arkts_syntax::parse_with_config(source, config)
 }
 
+/// Static ETS is its own explicit grammar input. The default constructor and
+/// the ordinary `.ets` path stay on ArkTS 1.1, and the mode is never a spelling
+/// parsed out of a path.
+#[test]
+fn static_ets_is_an_explicit_language_mode() {
+    use arkts_syntax::LanguageMode;
+
+    let static_ets = ParseConfig::ets_static();
+    assert_eq!(static_ets.language_mode, LanguageMode::EtsStatic);
+    assert_eq!(
+        static_ets.features,
+        arkts_syntax::SyntaxFeatureSet::NONE,
+        "static ETS does not inherit the ArkTS 1.1 capability set"
+    );
+    assert_eq!(static_ets.api_level, None);
+    assert_ne!(static_ets, ParseConfig::arkts());
+    assert_ne!(static_ets, ParseConfig::typescript());
+    assert_ne!(static_ets, ParseConfig::javascript());
+    assert_eq!(ParseConfig::default(), ParseConfig::arkts());
+    assert_eq!("arkts".parse::<LanguageMode>(), Ok(LanguageMode::ArkTs));
+    assert_eq!(
+        "ets-static".parse::<LanguageMode>(),
+        Ok(LanguageMode::EtsStatic)
+    );
+    assert!("ets".parse::<LanguageMode>().is_err());
+    assert!("static".parse::<LanguageMode>().is_err());
+    assert_eq!(LanguageMode::EtsStatic.name(), "ets-static");
+    assert_eq!(LanguageMode::ArkTs.name(), "arkts");
+
+    // The selected mode reaches the parser. A struct is an ArkTS 1.1
+    // capability (`SyntaxFeature::StructDeclaration`); the static mode asks for
+    // no ArkTS 1.1 capability, so the same bytes do not silently parse as 1.1.
+    let source = "struct S { field: number }\n";
+    let arkts = parse_config(source, ParseConfig::arkts());
+    assert!(arkts.errors.is_empty(), "{:?}", arkts.errors);
+    let static_ets = parse_config(source, ParseConfig::ets_static());
+    assert!(
+        !static_ets.errors.is_empty(),
+        "static ETS must not inherit ArkTS 1.1's struct capability"
+    );
+    assert_lossless(source, &static_ets);
+    assert_eq!(
+        parse_config(source, ParseConfig::ets_static()).green,
+        static_ets.green,
+        "the same explicit mode parses deterministically"
+    );
+}
+
 #[test]
 fn a_parse_module_entry_answers_the_same_as_parse() {
     let direct = parse(ENTRY);

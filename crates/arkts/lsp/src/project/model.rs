@@ -10,6 +10,7 @@ use hapx_project::dependencies::{self as project_dependencies, ModuleDirectory};
 use hapx_project::facts::{self as project_facts, SourceLanguage};
 use hapx_project::paths;
 
+use crate::syntax::LanguageMode;
 use crate::text::{LanguageKind, path_to_uri};
 
 use super::discover::WalkBudget;
@@ -56,6 +57,13 @@ pub struct EffectiveProjectContext {
     /// one of these names; the list is the declared vocabulary, never a
     /// default the model picks for the caller.
     pub build_modes: Vec<String>,
+    /// An explicit session selection for the `.ets` grammar, overriding the
+    /// project's own `arkTSVersion` opt-in.
+    ///
+    /// `None` lets the project declaration decide; `Some(EtsStatic)` forces
+    /// static ETS for the session and `Some(ArkTs)` forces ordinary ArkTS 1.1.
+    /// Only an explicit CLI/initialize choice sets this; no `.ets` path does.
+    pub language_mode_override: Option<LanguageMode>,
 }
 
 /// The project-wide app facts applicability reads.
@@ -98,6 +106,8 @@ pub struct ProductEffectiveContext {
     /// `products[].compatibleSdkVersionStage`, kept verbatim for the version
     /// identity; no stage is invented when absent.
     pub compatible_stage: Option<String>,
+    /// `products[].arkTSVersion`, kept verbatim (`"1.0"`, `"1.1"`, `"1.2"`).
+    pub ark_ts_version: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -189,6 +199,19 @@ fn issue_names_module(message: &str, relative_path: &str, name: &str) -> bool {
 }
 
 impl ProjectModel {
+    /// Record an explicit session-wide `.ets` grammar selection.
+    ///
+    /// The override is the explicit CLI / initialization choice. It is kept
+    /// with the project's effective inputs so every consumer that builds source
+    /// roots from the project (the host, the loader and the checker) reads the
+    /// same derivation. `None` clears it and returns the decision to the
+    /// project's `arkTSVersion` declarations.
+    #[must_use]
+    pub fn with_language_mode_override(mut self, mode: Option<LanguageMode>) -> Self {
+        self.effective.language_mode_override = mode;
+        self
+    }
+
     /// Keep only the named modules.
     ///
     /// The checker's target-set scope: source roots, resource roots and
@@ -533,6 +556,7 @@ impl ProjectModel {
                         bundle_type: product.bundle_type.clone(),
                         runtime_os: product.runtime_os.clone(),
                         compatible_stage: product.compatible_sdk_version_stage.clone(),
+                        ark_ts_version: product.ark_ts_version.clone(),
                     },
                 );
                 ProductModel {

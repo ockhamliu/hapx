@@ -1043,6 +1043,36 @@ fn a_client_configuration_supplies_an_unset_discovery_mode() {
     handle.join().expect("server thread").expect("clean exit");
 }
 
+/// A client can select the explicit static grammar on an ordinary project
+/// `.ets` source. The static-only `struct` form is a syntax error, so its
+/// diagnostic proves the initialize option reached the parse configuration.
+#[test]
+fn a_client_language_mode_selects_static_ets_for_an_ets_document() {
+    let temp = tempfile::tempdir().expect("tempdir");
+    let root = temp.path().to_path_buf();
+    let project = root.join("app");
+    write_project(&project);
+    let page = project.join("entry/src/main/ets/Page.ets");
+
+    let (client, handle) = session_with_preferences(&root, DiscoveryPreferences::default());
+    handshake_with_options(
+        &client,
+        Some(&[&root]),
+        Some(json!({ "hapx": { "languageMode": "ets-static" } })),
+    );
+    open(&client, &page, "struct Page {\n  build() { }\n}\n");
+    let diagnostics = diagnostics(&client, 2, &page);
+    assert!(
+        messages(&diagnostics)
+            .iter()
+            .any(|message| message.contains("struct")),
+        "static ETS must reject the ArkTS 1.1 struct: {diagnostics:?}"
+    );
+
+    shutdown_session(&client);
+    handle.join().expect("server thread").expect("clean exit");
+}
+
 /// A command-line value is never overridden by a client configuration.
 #[test]
 fn the_command_line_wins_over_a_client_discovery_configuration() {

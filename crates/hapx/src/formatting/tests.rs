@@ -612,8 +612,10 @@ fn document_kinds_cover_declarations_and_a_fixed_ascii_case_policy() {
         assert_eq!(
             document.kind().backend(),
             match document.kind() {
-                DocumentKind::ArkTs | DocumentKind::TypeScript | DocumentKind::JavaScript =>
-                    FormatBackend::Source,
+                DocumentKind::ArkTs
+                | DocumentKind::EtsStatic
+                | DocumentKind::TypeScript
+                | DocumentKind::JavaScript => FormatBackend::Source,
                 DocumentKind::Json | DocumentKind::Json5 | DocumentKind::Jsonc =>
                     FormatBackend::Configuration,
                 DocumentKind::Xml => FormatBackend::Xml,
@@ -1447,4 +1449,96 @@ fn snapshot(root: &Path) -> BTreeMap<PathBuf, Option<Vec<u8>>> {
     let mut snapshot = BTreeMap::new();
     visit(root, root, &mut snapshot);
     snapshot
+}
+
+/// `hapx --lang ets-static` changes exactly the `.ets` documents' plan kind;
+/// `.ts` and `.js` keep their own grammar, and the default selection keeps the
+/// ordinary ArkTS 1.1 kind. The explicit `arkts` value restores the default.
+#[test]
+fn explicit_language_mode_moves_only_ets_documents_to_the_static_grammar() {
+    use arkts_lsp::syntax::LanguageMode;
+
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    default_project(root);
+    let project = real_project(root);
+
+    let default = plan_real(
+        &project,
+        &FormatSelection {
+            all: true,
+            ..FormatSelection::default()
+        },
+        root,
+    )
+    .unwrap();
+    let forced_static = plan_real(
+        &project,
+        &FormatSelection {
+            all: true,
+            language_mode: Some(LanguageMode::EtsStatic),
+            ..FormatSelection::default()
+        },
+        root,
+    )
+    .unwrap();
+    let forced_arkts = plan_real(
+        &project,
+        &FormatSelection {
+            all: true,
+            language_mode: Some(LanguageMode::ArkTs),
+            ..FormatSelection::default()
+        },
+        root,
+    )
+    .unwrap();
+
+    assert_eq!(planned_paths(&default), planned_paths(&forced_static));
+    for (plain, static_ets, arkts) in default
+        .documents()
+        .iter()
+        .zip(forced_static.documents())
+        .zip(forced_arkts.documents())
+        .map(|((plain, static_ets), arkts)| (plain, static_ets, arkts))
+    {
+        let name = plain.relative_path();
+        let is_ets = name.extension().is_some_and(|ext| ext == "ets");
+        assert_eq!(
+            static_ets.kind(),
+            if is_ets {
+                DocumentKind::EtsStatic
+            } else {
+                plain.kind()
+            },
+            "{} follows the explicit `.ets` grammar only when it is an `.ets` document",
+            name.display()
+        );
+        assert_eq!(arkts.kind(), plain.kind(), "{}", name.display());
+        assert_eq!(
+            static_ets.options(),
+            {
+                let mut options = plain.options();
+                if is_ets {
+                    options = default_format_options(DocumentKind::EtsStatic);
+                }
+                options
+            },
+            "{} keeps the ArkTS corpus options",
+            name.display()
+        );
+    }
+    assert!(
+        forced_static
+            .documents()
+            .iter()
+            .any(|document| document.kind() == DocumentKind::EtsStatic),
+        "the fixture contains `.ets` documents"
+    );
+    assert!(
+        forced_static
+            .documents()
+            .iter()
+            .any(|document| document.kind() == DocumentKind::TypeScript),
+        "the fixture also contains a TypeScript document that stayed TypeScript"
+    );
 }

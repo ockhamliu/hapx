@@ -621,7 +621,8 @@ impl BaseStore {
             .for_project(&root)
             .map_err(BaseError::Configuration)?;
         let project = ProjectModel::discover_with_error(&root)
-            .map_err(|error| BaseError::Discovery(format!("{error:#}")))?;
+            .map_err(|error| BaseError::Discovery(format!("{error:#}")))?
+            .with_language_mode_override(scoped.language_mode());
         let probe = ProjectProbeKey::of(&scoped, &project);
         let mut stale_previous = None;
         if let Some(identity) = self.by_probe.get(&probe).cloned()
@@ -767,8 +768,11 @@ impl BaseStore {
         let loaded = ProjectModel::discover_with_error(&root)
             .map_err(|error| format!("{error:#}"))
             .and_then(|project| {
-                self.load((*scoped).clone(), project)
-                    .map_err(|error| error.message())
+                self.load(
+                    (*scoped).clone(),
+                    project.with_language_mode_override(scoped.language_mode()),
+                )
+                .map_err(|error| error.message())
             });
         self.reloads += 1;
         match loaded {

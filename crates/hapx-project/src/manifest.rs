@@ -231,6 +231,50 @@ pub struct ProductRef {
     /// selector). Kept verbatim; the version comparison does not invent a stage
     /// when it is absent.
     pub compatible_sdk_version_stage: Option<String>,
+    /// `arkTSVersion` as this product declares it (`"1.0"`, `"1.1"`, `"1.2"`).
+    ///
+    /// Kept verbatim: it is the product's own syntax-toolchain declaration.
+    /// `"1.2"` is the static ETS opt-in the language layer reads; an absent
+    /// value is not read as any version, and no other product's value fills it.
+    pub ark_ts_version: Option<String>,
+}
+
+/// The `arkTSVersion` product declaration that selects the static ETS
+/// (ArkTS 1.2) syntax toolchain.
+pub const STATIC_ETS_ARK_TS_VERSION: &str = "1.2";
+
+impl ProductRef {
+    /// Whether this product declares the static ETS syntax toolchain (`1.2`).
+    pub fn opts_into_static_ets(&self) -> bool {
+        self.ark_ts_version.as_deref() == Some(STATIC_ETS_ARK_TS_VERSION)
+    }
+}
+
+/// Whether `module` is unambiguously opted in to static ETS by the products
+/// that cover it.
+///
+/// A product covers a module when its `modules` list names it, or when the
+/// list is empty (an omitted list covers every module). Static mode is
+/// deliberately conservative: **every** covering product must declare
+/// `arkTSVersion: "1.2"`; a module covered by no product, or by any product
+/// that does not opt in, stays ordinary ArkTS 1.1. Passing the pairs
+/// `(product.modules, product.ark_ts_version)` lets the strict and lenient
+/// project models share this one rule.
+pub fn module_opts_into_static_ets<'a>(
+    products: impl IntoIterator<Item = (&'a [String], Option<&'a str>)>,
+    module: &str,
+) -> bool {
+    let mut covered = false;
+    for (modules, version) in products {
+        if !modules.is_empty() && !modules.iter().any(|name| name == module) {
+            continue;
+        }
+        if version != Some(STATIC_ETS_ARK_TS_VERSION) {
+            return false;
+        }
+        covered = true;
+    }
+    covered
 }
 
 /// `oh-package.json5` of a module.
@@ -600,6 +644,9 @@ struct ProductPayload {
     target_sdk_version: Option<String>,
     #[serde(default)]
     compatible_sdk_version_stage: Option<String>,
+    /// Product-level ArkTS syntax-toolchain version (`arkTSVersion`).
+    #[serde(default, rename = "arkTSVersion")]
+    ark_ts_version: Option<String>,
     #[serde(default)]
     bundle_type: Option<String>,
     #[serde(default, rename = "runtimeOS")]
@@ -877,6 +924,7 @@ pub fn parse_build_profile(
             compatible_sdk_version_stage: product
                 .compatible_sdk_version_stage
                 .filter(|value| !value.is_empty()),
+            ark_ts_version: product.ark_ts_version.filter(|value| !value.is_empty()),
         });
     }
 
@@ -2187,5 +2235,74 @@ mod tests {
                     .unwrap_or_else(|error| panic!("{text}: {error}"));
             assert!(evidence.project().is_none(), "{text}");
         }
+    }
+
+    #[test]
+    fn a_product_keeps_its_declared_ark_ts_version_and_static_opt_in_is_per_module() {
+        let profile = parse_build_profile(
+            r#"{
+                modules: [],
+                app: {
+                    products: [
+                        { name: 'default', modules: ['entry'], arkTSVersion: '1.2' },
+                        { name: 'tablet', modules: ['entry', 'shared'], arkTSVersion: '1.0' },
+                        { name: 'static', modules: ['shared'], arkTSVersion: '1.2' },
+                    ],
+                },
+            }"#,
+            &path(),
+        )
+        .unwrap();
+        assert_eq!(profile.products[0].ark_ts_version.as_deref(), Some("1.2"));
+        assert!(profile.products[0].opts_into_static_ets());
+        assert_eq!(profile.products[1].ark_ts_version.as_deref(), Some("1.0"));
+        assert!(!profile.products[1].opts_into_static_ets());
+        assert_eq!(profile.products[2].ark_ts_version.as_deref(), Some("1.2"));
+
+        let products = || {
+            profile
+                .products
+                .iter()
+                .map(|product| (&product.modules[..], product.ark_ts_version.as_deref()))
+        };
+        // `entry` is covered by two products and only one opts in: ordinary
+        // ArkTS 1.1. `shared` is covered by `tablet` (1.0) and `static` (1.2)
+        // as well, so it too stays ordinary. No module here is unambiguous.
+        assert!(!module_opts_into_static_ets(products(), "entry"));
+        assert!(!module_opts_into_static_ets(products(), "shared"));
+        assert!(
+            !module_opts_into_static_ets(products(), "absent"),
+            "a module no product covers is not opted in"
+        );
+
+        // An empty `modules` list covers every module, and a single product
+        // that covers a module makes the opt-in unambiguous.
+        let single = parse_build_profile(
+            r#"{ modules: [], products: [{ name: 'default', arkTSVersion: '1.2' }] }"#,
+            &path(),
+        )
+        .unwrap();
+        let one = || {
+            single
+                .products
+                .iter()
+                .map(|product| (&product.modules[..], product.ark_ts_version.as_deref()))
+        };
+        assert!(module_opts_into_static_ets(one(), "entry"));
+        assert!(module_opts_into_static_ets(one(), "anything"));
+
+        // A missing or non-canonical declaration is not an opt-in.
+        let ordinary = parse_build_profile(
+            r#"{ modules: [], products: [{ name: 'default', arkTSVersion: '1.1' }] }"#,
+            &path(),
+        )
+        .unwrap();
+        let other = || {
+            ordinary
+                .products
+                .iter()
+                .map(|product| (&product.modules[..], product.ark_ts_version.as_deref()))
+        };
+        assert!(!module_opts_into_static_ets(other(), "entry"));
     }
 }

@@ -128,6 +128,7 @@ mod tests {
             cwd: root.to_path_buf(),
             proxy: Default::default(),
             http: Default::default(),
+            language_mode: None,
         }
     }
 

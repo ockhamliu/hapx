@@ -79,6 +79,15 @@ pub(crate) fn discover(
         ))
         .into());
     }
+    if request.language_mode.is_some() && !request.experimental {
+        return Err(UsageError(
+            "--lang selects the native ArkTS grammar, but this query would run against the \
+             DevEco language server, which cannot apply it; pass --experimental to use the \
+             native backend"
+                .to_owned(),
+        )
+        .into());
+    }
     let text = read_target_text(&file, request.content_stdin)?;
     let content = Content {
         source: if request.content_stdin {

@@ -17,6 +17,7 @@
 #[path = "support/shared_host.rs"]
 mod fixtures;
 
+use std::path::Path;
 use std::sync::Arc;
 
 use arkts_lsp::features::definition::definitions;
@@ -25,6 +26,7 @@ use fixtures::{CountingIo, INDEX, Project, UTIL, capabilities, helper_position};
 
 use arkts_lsp::WorkspaceSource;
 use arkts_lsp::config::DiscoveryConfig;
+use arkts_lsp::syntax::LanguageMode;
 
 /// A host, plus the counting provider it reads through.
 fn host() -> (SharedWorkspaceHost, Arc<CountingIo>) {
@@ -36,8 +38,16 @@ fn host() -> (SharedWorkspaceHost, Arc<CountingIo>) {
 }
 
 fn open_workspace(host: &mut SharedWorkspaceHost, project: &Project) -> (u64, WorkspaceOutcome) {
+    open_workspace_with(host, project, project.config())
+}
+
+fn open_workspace_with(
+    host: &mut SharedWorkspaceHost,
+    project: &Project,
+    config: arkts_lsp::ServerConfig,
+) -> (u64, WorkspaceOutcome) {
     let id = host
-        .open_session(project.config(), DiscoveryConfig::default(), capabilities())
+        .open_session(config, DiscoveryConfig::default(), capabilities())
         .expect("session");
     let outcome = host
         .set_workspace(
@@ -126,6 +136,48 @@ fn two_connections_share_one_base_and_one_load() {
         vec![project.uri(UTIL)]
     );
     assert_eq!(host.status().bases.len(), 1);
+}
+
+/// Two connections that differ only in the explicit `.ets` grammar must not
+/// share one base: the base's source-root configuration, parse cache and
+/// diagnostics are all mode-specific.
+#[test]
+fn two_language_modes_do_not_share_a_base() {
+    let (mut host, _io) = host();
+    let project = Project::new();
+    let (ordinary, ordinary_outcome) = open_workspace(&mut host, &project);
+    let static_config = project
+        .config()
+        .with_language_mode(Some(LanguageMode::EtsStatic));
+    let (static_session, static_outcome) = open_workspace_with(&mut host, &project, static_config);
+
+    let ordinary_identity = only_identity(&ordinary_outcome);
+    let static_identity = only_identity(&static_outcome);
+    assert_ne!(ordinary_identity, static_identity);
+    assert_eq!(host.store().loads(), 2, "each mode loads its own base");
+    assert_eq!(host.status().bases.len(), 2);
+
+    let ordinary_snapshot = host
+        .snapshot_for(ordinary, &ordinary_identity)
+        .expect("ordinary snapshot");
+    let static_snapshot = host
+        .snapshot_for(static_session, &static_identity)
+        .expect("static snapshot");
+    let page = project.path(INDEX);
+    assert_eq!(
+        ordinary_snapshot
+            .parse_config_for_path(Path::new(&page))
+            .expect("ordinary parse config")
+            .language_mode,
+        LanguageMode::ArkTs
+    );
+    assert_eq!(
+        static_snapshot
+            .parse_config_for_path(Path::new(&page))
+            .expect("static parse config")
+            .language_mode,
+        LanguageMode::EtsStatic
+    );
 }
 
 #[test]

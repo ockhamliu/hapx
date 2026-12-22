@@ -3582,6 +3582,7 @@ fn module_load_path_identity(
             crate::syntax::LanguageMode::ArkTs => [0],
             crate::syntax::LanguageMode::TypeScript => [1],
             crate::syntax::LanguageMode::JavaScript => [2],
+            crate::syntax::LanguageMode::EtsStatic => [3],
         });
         hash.update([u8::from(parse_config.api_level.is_some())]);
         hash.update(parse_config.api_level.unwrap_or(0).to_le_bytes());

@@ -16,6 +16,9 @@ pub struct Context {
     pub verbose: bool,
     pub quiet: bool,
     pub requested_toolchain: Option<String>,
+    /// The explicit `.ets` grammar from `hapx --lang`, when the operator named
+    /// one. It overrides project `arkTSVersion` inference for this invocation.
+    pub language_mode: Option<arkts_lsp::syntax::LanguageMode>,
     pub cwd: PathBuf,
     /// The one activated proxy plan every external tool plan consumes.
     ///
@@ -46,6 +49,9 @@ impl Context {
             verbose: global.verbose,
             quiet: global.quiet,
             requested_toolchain: global.toolchain,
+            language_mode: global
+                .language_mode
+                .map(crate::cli::LanguageModeChoice::language_mode),
             cwd,
             proxy,
             http,

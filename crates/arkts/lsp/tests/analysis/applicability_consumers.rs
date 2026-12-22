@@ -409,6 +409,7 @@ impl ProjectConfig {
             bundle_type: self.bundle.map(str::to_owned),
             runtime_os: self.runtime.map(str::to_owned),
             compatible_stage: None,
+            ark_ts_version: None,
         };
         let mut products = BTreeMap::new();
         if self.products {
@@ -460,6 +461,7 @@ impl ProjectConfig {
                 products,
                 app: AppEffectiveContext::default(),
                 build_modes: Vec::new(),
+                language_mode_override: None,
             },
             sdk: product.sdk.clone(),
             issues: Vec::new(),
@@ -487,6 +489,7 @@ fn project_with_tablet_product(config: &ProjectConfig) -> Arc<ProjectModel> {
             bundle_type: Some("app".to_owned()),
             runtime_os: Some("HarmonyOS".to_owned()),
             compatible_stage: None,
+            ark_ts_version: None,
         },
     );
     model.products.push(ProductModel {

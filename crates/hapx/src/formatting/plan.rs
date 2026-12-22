@@ -70,6 +70,9 @@ pub struct FormatSelection {
     pub all: bool,
     /// Positional `PATH` values, relative to the effective working directory.
     pub paths: Vec<PathBuf>,
+    /// `hapx --lang`: the explicit `.ets` grammar for this run, when named.
+    /// `None` keeps every extension-derived document kind unchanged.
+    pub language_mode: Option<arkts_lsp::syntax::LanguageMode>,
 }
 
 impl FormatSelection {
@@ -219,7 +222,27 @@ pub(crate) fn plan_project(
         .canonicalize(&project.root)
         .with_context(|| format!("failed to canonicalize {}", project.root.display()))?;
     let range = selection.range(project, cwd, filesystem, &root)?;
-    let mut planner = Planner::new(root, filesystem, limits, cancelled);
+    let static_ets_modules = project.static_ets_modules();
+    let static_ets_directories = project
+        .modules
+        .iter()
+        .filter(|module| static_ets_modules.contains(&module.name))
+        .map(|module| {
+            let relative = module
+                .source_dir
+                .strip_prefix(&project.root)
+                .unwrap_or(&module.source_dir);
+            root.join(relative)
+        })
+        .collect();
+    let mut planner = Planner::new(
+        root,
+        filesystem,
+        limits,
+        cancelled,
+        selection.language_mode,
+        static_ets_directories,
+    );
     match range {
         Range::WholeProject => planner.add_whole_project()?,
         Range::Modules(names) => {
