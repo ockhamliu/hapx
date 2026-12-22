@@ -1701,7 +1701,8 @@ mod tests {
 
     #[test]
     fn an_undecidable_body_keeps_the_bare_name() {
-        // An `@Extend` attribute chain is not a statement body.
+        // A leading-dot `@Extend` body is an attribute chain, not a
+        // value-returning statement.
         assert_eq!(
             body_label(
                 "textStyle",

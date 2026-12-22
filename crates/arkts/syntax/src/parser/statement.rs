@@ -267,15 +267,17 @@ impl State<'_> {
     /// a `CallExpression`, and otherwise the caller completes this marker
     /// as the single `ExpressionStatement` layer.
     ///
-    /// A trailing block after a component call (ArkUI DSL feature only)
-    /// wraps the completed call in a first-class `EtsComponentExpression`
-    /// via [`CompletedMarker::precede`]: the child block and the attribute
-    /// chain written around the block become children of that node. Other
-    /// expressions keep the recovered legacy shape, and the feature gate
-    /// error is reported for every trailing block.
+    /// A trailing block after a call inside a verified ArkUI rendering
+    /// context (and with the ArkUI DSL feature) wraps the completed call in a
+    /// first-class `EtsComponentExpression` via [`CompletedMarker::precede`]:
+    /// the child block and the attribute chain written around the block
+    /// become children of that node. Outside a rendering context the call
+    /// statement ends and the brace opens the next statement (ordinary
+    /// expression grammar), while inside one a disabled feature reports the
+    /// gate error.
     fn parse_expression_statement(&mut self) -> Marker {
         let marker = self.start_node();
-        if self.at(TokenKind::Dot) {
+        if self.at(TokenKind::Dot) && self.in_arkui_dsl_context() {
             self.require_feature(
                 SyntaxFeature::ArkUiDsl,
                 "leading component attributes require the ArkUI DSL syntax feature",
@@ -306,24 +308,32 @@ impl State<'_> {
             return marker;
         }
         if self.at(TokenKind::LBrace) {
-            let mut component_call = None;
-            if let Some(call) = expression
-                && self.config.supports(SyntaxFeature::ArkUiDsl)
-                && self.completed_kind(call) == super::SyntaxKind::CallExpression
-            {
-                component_call = Some(call);
-            }
-            self.require_feature(
-                SyntaxFeature::ArkUiDsl,
-                "component trailing blocks require the ArkUI DSL syntax feature",
-            );
-            if let Some(call) = component_call {
-                let component = call.precede(&mut self.events);
-                if let Some(body) = self.parse_item(ItemContext::Block) {
-                    self.push_nested_body(body);
+            let call = expression.filter(|expression| {
+                self.completed_kind(*expression) == super::SyntaxKind::CallExpression
+            });
+            if self.in_arkui_dsl_context() {
+                if let Some(call) = call
+                    && self.config.supports(SyntaxFeature::ArkUiDsl)
+                {
+                    let component = call.precede(&mut self.events);
+                    if let Some(body) = self.parse_item(ItemContext::Block) {
+                        self.push_nested_body(body);
+                    }
+                    self.parse_arkui_attribute_chain();
+                    self.complete_node(component, super::SyntaxKind::EtsComponentExpression);
+                    self.finish_simple_statement();
+                    return marker;
                 }
-                self.parse_arkui_attribute_chain();
-                self.complete_node(component, super::SyntaxKind::EtsComponentExpression);
+                if call.is_some() {
+                    self.require_feature(
+                        SyntaxFeature::ArkUiDsl,
+                        "component trailing blocks require the ArkUI DSL syntax feature",
+                    );
+                }
+            } else if call.is_some() {
+                // An ordinary call followed by a block is two statements when
+                // separated by a line break (ASI), and reports the same-line
+                // missing `;` otherwise. It is never a component expression.
                 self.finish_simple_statement();
                 return marker;
             }
@@ -349,8 +359,15 @@ impl State<'_> {
                 // `interface I { x {} }` rely on the same sibling shape).
                 return marker;
             }
+            // Non-call expressions (including recovered shapes such as the
+            // orphan-catch remnant `(error) { … }`) and feature-disabled
+            // trailing blocks keep the existing sibling-block recovery.
             self.parse_item(ItemContext::Block);
-            self.parse_arkui_attribute_chain();
+            if self.in_arkui_dsl_context() {
+                self.parse_arkui_attribute_chain();
+            }
+            self.finish_simple_statement();
+            return marker;
         }
         self.finish_simple_statement();
         marker
@@ -373,7 +390,7 @@ impl State<'_> {
                 let errors = self.errors.len();
                 self.push_nested_body_frame();
                 self.bump();
-                self.parse_call_arguments();
+                self.parse_call_arguments(super::expression::ArkUiArgumentContext::None);
                 let bodies = self.pop_nested_body_frame();
                 if self.errors.len() == errors {
                     for body in bodies {
@@ -381,14 +398,75 @@ impl State<'_> {
                     }
                 } else {
                     self.restore(snapshot);
-                    self.skip_balanced(
-                        TokenKind::LParen,
-                        TokenKind::RParen,
-                        SyntaxErrorKind::MissingParen,
-                    );
+                    self.skip_arkui_attribute_arguments(SyntaxErrorKind::MissingParen);
                 }
             }
         }
+    }
+
+    /// Recover an ArkUI attribute call's malformed argument list without
+    /// swallowing the enclosing block or the next declaration.
+    ///
+    /// The shared [`State::skip_balanced`] is a whole-file delimiter skipper
+    /// for expression heads; an attribute chain sits inside a component
+    /// statement, so an unclosed `(` must stop at the enclosing `}` or at a
+    /// line-break-separated strong declaration and leave that token for its
+    /// owner. The report keeps the shared TS 1005 "missing closing delimiter"
+    /// shape anchored from the opening `(` to the recovery point.
+    fn skip_arkui_attribute_arguments(&mut self, error: SyntaxErrorKind) {
+        debug_assert!(self.at(TokenKind::LParen));
+        let start = self.start();
+        self.bump();
+        let mut parens = 1usize;
+        let mut braces = 0usize;
+        let mut brackets = 0usize;
+        while !self.at(TokenKind::Eof) {
+            if parens == 1
+                && braces == 0
+                && brackets == 0
+                && self.starts_strong_declaration()
+                && self.has_line_break_before_current()
+            {
+                self.errors.push(SyntaxError::with_kind(
+                    TextRange::new(start, self.start()),
+                    error,
+                    "missing closing delimiter",
+                ));
+                return;
+            }
+            match self.current().kind {
+                TokenKind::LParen => {
+                    parens += 1;
+                }
+                TokenKind::RParen => {
+                    parens -= 1;
+                    self.bump();
+                    if parens == 0 {
+                        return;
+                    }
+                    continue;
+                }
+                TokenKind::LBrace => braces += 1,
+                TokenKind::RBrace if braces > 0 => braces -= 1,
+                TokenKind::RBrace => {
+                    self.errors.push(SyntaxError::with_kind(
+                        TextRange::new(start, self.start()),
+                        error,
+                        "missing closing delimiter",
+                    ));
+                    return;
+                }
+                TokenKind::LBracket => brackets += 1,
+                TokenKind::RBracket if brackets > 0 => brackets -= 1,
+                _ => {}
+            }
+            self.bump();
+        }
+        self.errors.push(SyntaxError::with_kind(
+            TextRange::new(start, self.start()),
+            error,
+            "missing closing delimiter",
+        ));
     }
 
     pub(super) fn is_call_or_construct_signature(&self) -> bool {

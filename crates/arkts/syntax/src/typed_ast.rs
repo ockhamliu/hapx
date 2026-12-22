@@ -2029,7 +2029,7 @@ mod tests {
 
     #[test]
     fn component_expressions_require_the_arkui_dsl_feature() {
-        let source = "function build() { Column() { Text('value') } }";
+        let source = "@Builder\nfunction build() { Column() { Text('value') } }";
         let arkts = parse(source);
         assert!(arkts.errors.is_empty(), "{:?}", arkts.errors);
         let mut nodes = Vec::new();

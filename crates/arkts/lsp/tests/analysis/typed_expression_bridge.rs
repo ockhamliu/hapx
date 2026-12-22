@@ -287,7 +287,7 @@ fn arkui_component_trailing_blocks_are_first_class_component_expressions() {
 /// error and generate no `EtsComponentExpression` node.
 #[test]
 fn arkui_component_trailing_blocks_stay_feature_gated() {
-    let source = "function build() { Column() { Text('value') } }";
+    let source = "@Builder\nfunction build() { Column() { Text('value') } }";
     let arkts = parse(source);
     assert!(arkts.errors.is_empty(), "{:?}", arkts.errors);
     assert_eq!(

@@ -670,8 +670,10 @@ const SOURCES_UNDECIDED: &str = "label: while (true) { break label; }\n";
 /// A read in an enum member's initializer.
 const SOURCES_ENUM_INITIALIZER: &str = "const marker = 1;\nenum Color { Red = marker }\n";
 
-/// A read in the ArkUI leading-dot tolerance element.
-const SOURCES_LEADING_DOT: &str = "const marker = 1;\nconst style = { .width(marker) };\n";
+/// A read in the ArkUI leading-dot tolerance element inside a rendering
+/// context.
+const SOURCES_LEADING_DOT: &str =
+    "const marker = 1;\n@Builder function f() { const style = { .width(marker) }; }\n";
 
 /// A read in an ArkUI component's attribute tail.
 const SOURCES_ATTRIBUTE: &str = concat!(
