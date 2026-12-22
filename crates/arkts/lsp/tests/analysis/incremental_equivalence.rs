@@ -54,7 +54,7 @@
 //!
 //! # The matrix
 //!
-//! [`cases`] holds 35 fixed sequences, each at
+//! [`cases`] holds the fixed sequences, each at
 //! least two steps. [`the_matrix_covers_every_required_scenario`] is the guard:
 //! it counts the matrix per scenario, rejects a duplicate case id, a one-step
 //! case, a step that changes nothing, and a scenario with no case. The case
@@ -217,6 +217,49 @@ const LAZY_PAGE_V3: &str = "import lazy make, { helper } from './lazy_dep';\n\ne
 const LAZY_PAGE_V4: &str =
     "import lazy { helper }\n\nexport function use(): number {\n  return helper();\n}\n";
 const LAZY_DEP_V0: &str = "export function helper(): number {\n  return 1;\n}\nexport default function make(): number {\n  return 2;\n}\n";
+
+/// A mixed-extension shape: an `.ets` consumer reaches a `.ts` barrel and then
+/// a `.d.ts` generic surface. The declaration edit adds a member beside the one
+/// the page reads, so the closure is re-read without changing any path in the
+/// fixture.
+const MIXED_PAGE: &str = "/project/entry/src/main/ets/pages/Mixed.ets";
+const MIXED_BARREL: &str = "/project/entry/src/main/ets/lib/barrel.ts";
+const MIXED_MODEL: &str = "/project/entry/src/main/ets/lib/model.d.ts";
+const MIXED_PAGE_TEXT: &str = "\
+import type { Envelope, WrappedEnvelope } from '../lib/barrel';
+import { wrap } from '../lib/barrel';
+
+const count: number = 7;
+const wrapped = wrap(count);
+const direct: Envelope<number> = wrapped;
+const aliased: WrappedEnvelope<number> = wrapped;
+const payload = wrapped.payload;
+const label = wrapped.label;
+export const done = payload;
+";
+const MIXED_BARREL_TEXT: &str = "\
+export type { Envelope as WrappedEnvelope } from './model';
+export * from './model';
+";
+const MIXED_MODEL_TEXT: &str = "\
+export interface Envelope<T> {
+  readonly payload: T;
+  label?: string;
+}
+export type PayloadOf<T> = T extends Envelope<infer Payload> ? Payload : never;
+export type OptionalEnvelope<T> = { [K in keyof T]?: T[K] };
+export declare function wrap<T>(value: T): Envelope<T>;
+";
+const MIXED_MODEL_EDITED_TEXT: &str = "\
+export interface Envelope<T> {
+  readonly payload: T;
+  label?: string;
+  tag?: string;
+}
+export type PayloadOf<T> = T extends Envelope<infer Payload> ? Payload : never;
+export type OptionalEnvelope<T> = { [K in keyof T]?: T[K] };
+export declare function wrap<T>(value: T): Envelope<T>;
+";
 
 fn base_files() -> Vec<(&'static str, &'static str)> {
     vec![
@@ -432,6 +475,40 @@ fn cases() -> Vec<Case> {
             probes: base_probes(),
             pin_at: None,
             undo_at_end: false,
+            utf16: false,
+        },
+        Case {
+            id: "mixed-extension-barrel",
+            scenarios: &[
+                Scenario::DependencyExport,
+                Scenario::DeclarationUse,
+                Scenario::Undo,
+            ],
+            files: vec![
+                (MIXED_PAGE, MIXED_PAGE_TEXT),
+                (MIXED_BARREL, MIXED_BARREL_TEXT),
+                (MIXED_MODEL, MIXED_MODEL_TEXT),
+            ],
+            steps: vec![
+                step(
+                    "add a declaration member",
+                    vec![set(MIXED_MODEL, MIXED_MODEL_EDITED_TEXT)],
+                ),
+                step(
+                    "restore the declaration",
+                    vec![set(MIXED_MODEL, MIXED_MODEL_TEXT)],
+                ),
+            ],
+            probes: vec![
+                probe(MIXED_PAGE, "payload", 1),
+                probe(MIXED_PAGE, "label", 1),
+                probe(MIXED_PAGE, "wrap", 1),
+                probe(MIXED_BARREL, "WrappedEnvelope", 0),
+                probe(MIXED_MODEL, "Envelope", 0),
+                probe(MIXED_MODEL, "payload", 0),
+            ],
+            pin_at: None,
+            undo_at_end: true,
             utf16: false,
         },
         Case {

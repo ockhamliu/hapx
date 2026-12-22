@@ -46,15 +46,19 @@ use std::sync::Arc;
 
 use arkts_lsp::analysis::check::CheckProfile;
 use arkts_lsp::analysis::check::diagnostics as kernel_diagnostics;
-use arkts_lsp::analysis::host::AnalysisHost;
+use arkts_lsp::analysis::host::{AnalysisHost, WatchedChange, WatchedChangeKind};
 use arkts_lsp::analysis::imports::ImportForm;
 use arkts_lsp::analysis::imports::catalog::{CatalogExport, find_export};
-use arkts_lsp::analysis::item_tree::{ImportBinding, ImportedName, SymbolSpaces};
+use arkts_lsp::analysis::item_tree::{
+    ExportSource, ImportBinding, ImportedName, ItemTree, SymbolSpaces,
+};
 use arkts_lsp::analysis::module_graph::ModuleGraph;
 use arkts_lsp::analysis::sdk_surface::SdkSurface;
 use arkts_lsp::analysis::snapshot::AnalysisSnapshot;
 use arkts_lsp::base_db::MemLoaderIo;
+use arkts_lsp::features::completion::completion;
 use arkts_lsp::features::definition::definition;
+use arkts_lsp::features::references::references;
 use arkts_lsp::project::SdkVersions;
 use arkts_lsp::project::model::{ModuleModel, ProjectModel};
 use arkts_lsp::syntax::ast::ItemKind;
@@ -63,7 +67,8 @@ use arkts_lsp::syntax::error::SyntaxErrorKind;
 use arkts_lsp::syntax::parse_with_config;
 use arkts_lsp::text::{Document, LanguageKind, TextRange, path_to_uri};
 
-use arkts_lsp_test_support::coords::position_at;
+use arkts_lsp_test_support::coords::offset_of;
+use arkts_lsp_test_support::coords::{position_at, position_at_end, position_of, range_of};
 use arkts_lsp_test_support::protocol::path_uri;
 use arkts_lsp_test_support::snapshot::host_with;
 
@@ -2046,5 +2051,495 @@ fn the_resolver_keeps_its_narrowed_fallback_when_no_row_publishes() {
         Some(PathBuf::from(BARREL)),
         "a written `import {{ box }}` binds the declaration regardless of the \
          modifier, so the importer's spelling stays covered"
+    );
+}
+
+// ---------------------------------------------------------------------------
+// Mixed extension declarations: .ets -> .ts barrel -> .d.ts
+// ---------------------------------------------------------------------------
+//
+// This fixture covers a `.ets` consumer that reaches a `.ts` type-only barrel
+// and then a `.d.ts` generic surface.
+//
+// HAPX parses every declaration form losslessly. It leaves the conditional
+// `PayloadOf<...>` unexpanded, keeps the mapped alias name opaque, and keeps a
+// generic return's unsubstituted member (`T`) rather than inventing an
+// expansion. This file asserts the observable declaration, definition, and
+// symbol-location surface and the generic call's inferred result.
+//
+// Coverage: the four `mixed_extension_*` / completion tests below.
+
+const MIXED_ROOT: &str = "/mixed/project";
+const MIXED_ETS: &str = "/mixed/project/entry/src/main/ets";
+const MIXED_PAGE: &str = "/mixed/project/entry/src/main/ets/pages/Index.ets";
+const MIXED_PROBE: &str = "/mixed/project/entry/src/main/ets/pages/Probe.ets";
+const MIXED_BARREL: &str = "/mixed/project/entry/src/main/ets/lib/barrel.ts";
+const MIXED_MODEL: &str = "/mixed/project/entry/src/main/ets/lib/model.d.ts";
+
+const MIXED_PAGE_TEXT: &str = "\
+import type { Envelope, WrappedEnvelope } from '../lib/barrel';
+import { unwrap, wrap } from '../lib/barrel';
+
+const count: number = 7;
+const wrapped = wrap(count);
+const direct: Envelope<number> = wrapped;
+const aliased: WrappedEnvelope<number> = wrapped;
+const payload = wrapped.payload;
+const label = wrapped.label;
+const plain = unwrap(wrapped);
+export const done = payload;
+";
+
+const MIXED_PROBE_TEXT: &str = "\
+import type { Envelope } from '../lib/barrel';
+const probe = mak";
+
+const MIXED_BARREL_TEXT: &str = "\
+export type { Envelope as WrappedEnvelope } from './model';
+export * from './model';
+";
+
+const MIXED_MODEL_TEXT: &str = "\
+export interface Envelope<T> {
+  readonly payload: T;
+  label?: string;
+}
+export type PayloadOf<T> = T extends Envelope<infer Payload> ? Payload : never;
+export type EnvelopeKeys<T extends Envelope<unknown>> = keyof T;
+export type OptionalEnvelope<T> = { [K in keyof T]?: T[K] };
+export declare function wrap<T>(value: T): Envelope<T>;
+export declare function unwrap<T>(envelope: Envelope<T>): T;
+";
+
+const MIXED_MODEL_EDITED_TEXT: &str = "\
+export interface Envelope<T> {
+  readonly payload: T;
+  label?: string;
+}
+export type PayloadOf<T> = T extends Envelope<infer Payload> ? Payload : never;
+export type EnvelopeKeys<T extends Envelope<unknown>> = keyof T;
+export type OptionalEnvelope<T> = { [K in keyof T]?: T[K] };
+export declare function wrap<T>(value: T): Envelope<T>;
+export declare function unwrap<T>(envelope: Envelope<T>): T;
+export declare function makeBundle<T>(value: T): Envelope<T>;
+";
+
+fn mixed_project() -> Arc<ProjectModel> {
+    Arc::new(ProjectModel {
+        effective: Default::default(),
+        root: PathBuf::from(MIXED_ROOT),
+        workspace_uri: path_to_uri(Path::new(MIXED_ROOT)),
+        modules: vec![ModuleModel {
+            name: "entry".to_string(),
+            root: PathBuf::from(MIXED_ROOT).join("entry"),
+            source_root: PathBuf::from(MIXED_ETS),
+            language: LanguageKind::ArkTs,
+            dependencies: BTreeMap::new(),
+            oh_modules_roots: Vec::new(),
+            sdk: None,
+        }],
+        products: Vec::new(),
+        sdk: SdkVersions::default(),
+        issues: Vec::new(),
+        config_digest: "mixed-extension".to_string(),
+    })
+}
+
+/// The mixed fixture: the page and probe use the barrel, the barrel re-exports
+/// the declaration file, and the declaration file owns the generic surface.
+fn mixed_host() -> (AnalysisHost, Arc<MemLoaderIo>) {
+    let io = Arc::new(MemLoaderIo::new());
+    io.add_file(MIXED_PAGE, MIXED_PAGE_TEXT)
+        .add_file(MIXED_PROBE, MIXED_PROBE_TEXT)
+        .add_file(MIXED_BARREL, MIXED_BARREL_TEXT)
+        .add_file(MIXED_MODEL, MIXED_MODEL_TEXT);
+    let mut host = host_with(mixed_project(), io.clone());
+    host.open(Document::from_path(
+        path_uri(MIXED_PAGE),
+        Path::new(MIXED_PAGE),
+        1,
+        MIXED_PAGE_TEXT,
+    ));
+    host.open(Document::from_path(
+        path_uri(MIXED_PROBE),
+        Path::new(MIXED_PROBE),
+        1,
+        MIXED_PROBE_TEXT,
+    ));
+    let report = host.load_reachable(&[PathBuf::from(MIXED_PAGE), PathBuf::from(MIXED_PROBE)]);
+    assert!(
+        report.failures.is_empty(),
+        "the mixed closure resolves: {:?}",
+        report.failures
+    );
+    (host, io)
+}
+
+/// The byte span of the `nth` occurrence of a **whole-word** `needle`.
+fn mixed_span(word: &str, needle: &str, nth: usize) -> TextRange {
+    let start = offset_of(word, needle, nth);
+    TextRange::new(
+        (start as u32).into(),
+        ((start + needle.len()) as u32).into(),
+    )
+}
+
+/// The LSP location of the `nth` whole-word `needle`.
+fn mixed_location(uri: &str, source: &str, needle: &str, nth: usize) -> lsp_types::Location {
+    lsp_types::Location {
+        uri: uri.parse().expect("valid URI"),
+        range: range_of(source, needle, nth),
+    }
+}
+
+fn mixed_label_head(label: &str) -> &str {
+    let end = label.find([':', '(', '<']).unwrap_or(label.len());
+    &label[..end]
+}
+
+/// One import binding of a module, by its local name.
+fn mixed_binding<'a>(tree: &'a ItemTree, name: &str) -> &'a ImportBinding {
+    tree.import_binding(name)
+        .unwrap_or_else(|| panic!("the file binds `{name}`"))
+}
+
+#[test]
+fn mixed_extension_barrel_keeps_type_and_value_spaces_and_alias_identity() {
+    let (host, _io) = mixed_host();
+    let snapshot = host.snapshot();
+    let graph = ModuleGraph::new(&snapshot);
+    let page = graph.load(Path::new(MIXED_PAGE)).expect("the page loads");
+    let barrel = graph
+        .load(Path::new(MIXED_BARREL))
+        .expect("the barrel loads");
+    let model = graph.load(Path::new(MIXED_MODEL)).expect("the model loads");
+    let probe = graph.load(Path::new(MIXED_PROBE)).expect("the probe loads");
+
+    // The page's type-only clause binds the type meaning only; the ordinary
+    // value clause keeps the dual value/type meaning.
+    let envelope = mixed_binding(&page.tree, "Envelope");
+    assert_eq!(envelope.space, SymbolSpaces::TYPE);
+    assert_eq!(
+        envelope.binding_range,
+        mixed_span(MIXED_PAGE_TEXT, "Envelope", 0)
+    );
+    assert!(matches!(
+        &envelope.imported,
+        ImportedName::Named { name, .. } if name == "Envelope"
+    ));
+    assert_eq!(envelope.specifier, "../lib/barrel");
+
+    let wrapped = mixed_binding(&page.tree, "WrappedEnvelope");
+    assert_eq!(wrapped.space, SymbolSpaces::TYPE);
+    assert_eq!(
+        wrapped.binding_range,
+        mixed_span(MIXED_PAGE_TEXT, "WrappedEnvelope", 0)
+    );
+    assert!(matches!(
+        &wrapped.imported,
+        ImportedName::Named { name, .. } if name == "WrappedEnvelope"
+    ));
+
+    let wrap = mixed_binding(&page.tree, "wrap");
+    assert_eq!(wrap.space, SymbolSpaces::VALUE | SymbolSpaces::TYPE);
+    assert_eq!(wrap.binding_range, mixed_span(MIXED_PAGE_TEXT, "wrap", 0));
+    assert!(wrap.introduces_value());
+
+    // The probe's type-only clause is the same type-space shape.
+    let probe_envelope = mixed_binding(&probe.tree, "Envelope");
+    assert_eq!(probe_envelope.space, SymbolSpaces::TYPE);
+    assert_eq!(
+        probe_envelope.binding_range,
+        mixed_span(MIXED_PROBE_TEXT, "Envelope", 0)
+    );
+
+    // The barrel's direct row is a type-only re-export with an alias; the star
+    // row publishes the remaining declarations.
+    assert_eq!(
+        barrel
+            .tree
+            .exports
+            .iter()
+            .map(|entry| entry.exported.as_str())
+            .collect::<Vec<_>>(),
+        ["WrappedEnvelope"]
+    );
+    let forwarded = &barrel.tree.exports[0];
+    assert!(forwarded.type_only, "`export type` narrows the row to TYPE");
+    assert_eq!(
+        forwarded.exported_range,
+        mixed_span(MIXED_BARREL_TEXT, "WrappedEnvelope", 0)
+    );
+    assert!(matches!(
+        &forwarded.source,
+        ExportSource::ReExport {
+            specifier,
+            imported,
+            ..
+        } if specifier == "./model" && imported == "Envelope"
+    ));
+    assert_eq!(barrel.tree.stars.len(), 1);
+    assert_eq!(barrel.tree.stars[0].specifier, "./model");
+    assert!(!barrel.tree.stars[0].type_only);
+
+    // The declaration file names a type-only interface and a value-only
+    // function. The alias and star rows reach both declarations through the
+    // same declaration identities, never through a new local symbol.
+    let model_envelope = model
+        .tree
+        .find_by_name("Envelope")
+        .expect("the model declares Envelope");
+    assert_eq!(model_envelope.spaces, SymbolSpaces::TYPE);
+    assert_eq!(
+        model_envelope.name_range,
+        mixed_span(MIXED_MODEL_TEXT, "Envelope", 0)
+    );
+    let model_wrap = model
+        .tree
+        .find_by_name("wrap")
+        .expect("the model declares wrap");
+    assert_eq!(model_wrap.spaces, SymbolSpaces::VALUE);
+    assert!(!model_wrap.spaces.contains(SymbolSpaces::TYPE));
+    assert!(
+        page.tree.find_by_name("Envelope").is_none(),
+        "a type-only import introduces no value-space declaration"
+    );
+    assert!(
+        page.tree.find_by_name("WrappedEnvelope").is_none(),
+        "the alias is a binding, not a page declaration"
+    );
+
+    let resolved_alias = graph
+        .resolve_binding_def(&page, wrapped)
+        .expect("the alias binding resolves");
+    assert_eq!(resolved_alias.file.path, PathBuf::from(MIXED_MODEL));
+    let alias_id = resolved_alias.id.expect("the alias names a declaration");
+    let alias_entry = resolved_alias
+        .file
+        .tree
+        .get(alias_id)
+        .expect("the declaration is in the model tree");
+    assert_eq!(alias_entry.name.as_deref(), Some("Envelope"));
+    assert!(alias_entry.spaces.contains(SymbolSpaces::TYPE));
+
+    for (exported, target) in [("Envelope", "Envelope"), ("WrappedEnvelope", "Envelope")] {
+        let resolved = graph
+            .resolve_export(Path::new(MIXED_BARREL), exported)
+            .unwrap_or_else(|| panic!("the barrel exports `{exported}`"));
+        assert_eq!(resolved.path, PathBuf::from(MIXED_MODEL));
+        assert_eq!(resolved.name.as_deref(), Some(target));
+        assert!(!resolved.module_target);
+    }
+    let resolved_wrap = graph
+        .resolve_export(Path::new(MIXED_BARREL), "wrap")
+        .expect("the star publishes `wrap`");
+    assert_eq!(resolved_wrap.path, PathBuf::from(MIXED_MODEL));
+    assert_eq!(resolved_wrap.name.as_deref(), Some("wrap"));
+    assert!(!resolved_wrap.module_target);
+}
+
+#[test]
+fn mixed_extension_definition_targets_keep_their_uri_and_range() {
+    let (host, _io) = mixed_host();
+    let snapshot = host.snapshot();
+    let page_uri = path_uri(MIXED_PAGE);
+    let probe_uri = path_uri(MIXED_PROBE);
+    let barrel_uri = path_uri(MIXED_BARREL);
+    let model_uri = path_uri(MIXED_MODEL);
+
+    // A `.ets` import binding reaches the `.d.ts` declaration through the
+    // `.ts` barrel; an alias binding reaches the same original name.
+    assert_eq!(
+        definition(
+            &snapshot,
+            &page_uri,
+            position_of(MIXED_PAGE_TEXT, "Envelope", 0)
+        ),
+        Some(mixed_location(&model_uri, MIXED_MODEL_TEXT, "Envelope", 0))
+    );
+    assert_eq!(
+        definition(
+            &snapshot,
+            &page_uri,
+            position_of(MIXED_PAGE_TEXT, "WrappedEnvelope", 0)
+        ),
+        Some(mixed_location(&model_uri, MIXED_MODEL_TEXT, "Envelope", 0))
+    );
+    assert_eq!(
+        definition(
+            &snapshot,
+            &page_uri,
+            position_of(MIXED_PAGE_TEXT, "wrap", 0)
+        ),
+        Some(mixed_location(&model_uri, MIXED_MODEL_TEXT, "wrap", 0))
+    );
+
+    // The three use-site positions (`Envelope`, `WrappedEnvelope`, and
+    // `wrap(count)`) are intentionally not asserted here. HAPX currently
+    // answers the page's import binding for them, while the expected
+    // cross-file declaration target is `model.d.ts`; pinning the fallback
+    // green would freeze the limitation as expected behavior.
+
+    // The generic call result reaches the declaration's own member: the
+    // `.d.ts` range, not a fabricated page member.
+    assert_eq!(
+        definition(
+            &snapshot,
+            &page_uri,
+            position_of(MIXED_PAGE_TEXT, "payload", 1)
+        ),
+        Some(mixed_location(&model_uri, MIXED_MODEL_TEXT, "payload", 0))
+    );
+    assert_eq!(
+        definition(
+            &snapshot,
+            &probe_uri,
+            position_of(MIXED_PROBE_TEXT, "Envelope", 0)
+        ),
+        Some(mixed_location(&model_uri, MIXED_MODEL_TEXT, "Envelope", 0))
+    );
+
+    // A barrel re-export's imported-name token and its alias token both name
+    // the declaration the row forwards to.
+    for (needle, occurrence) in [("Envelope", 0), ("WrappedEnvelope", 0)] {
+        assert_eq!(
+            definition(
+                &snapshot,
+                &barrel_uri,
+                position_of(MIXED_BARREL_TEXT, needle, occurrence)
+            ),
+            Some(mixed_location(&model_uri, MIXED_MODEL_TEXT, "Envelope", 0)),
+            "{needle} in the barrel"
+        );
+    }
+}
+
+#[test]
+fn mixed_extension_references_cover_the_barrel_and_both_consumers() {
+    let (host, _io) = mixed_host();
+    let snapshot = host.snapshot();
+    let page_uri = path_uri(MIXED_PAGE);
+    let probe_uri = path_uri(MIXED_PROBE);
+    let barrel_uri = path_uri(MIXED_BARREL);
+    let model_uri = path_uri(MIXED_MODEL);
+
+    // The declaration, every use inside the `.d.ts` aliases/signatures, both
+    // barrel tokens, both page tokens and the probe's type-only token.
+    // `references` answers the declaration itself first, then the remaining
+    // locations in target-URI/range order; that exact sequence is the
+    // observable contract, so it is asserted rather than set-compared.
+    let expected = vec![
+        mixed_location(&model_uri, MIXED_MODEL_TEXT, "Envelope", 0),
+        mixed_location(&barrel_uri, MIXED_BARREL_TEXT, "Envelope", 0),
+        mixed_location(&barrel_uri, MIXED_BARREL_TEXT, "WrappedEnvelope", 0),
+        mixed_location(&model_uri, MIXED_MODEL_TEXT, "Envelope", 1),
+        mixed_location(&model_uri, MIXED_MODEL_TEXT, "Envelope", 2),
+        mixed_location(&model_uri, MIXED_MODEL_TEXT, "Envelope", 3),
+        mixed_location(&model_uri, MIXED_MODEL_TEXT, "Envelope", 4),
+        mixed_location(&page_uri, MIXED_PAGE_TEXT, "Envelope", 0),
+        mixed_location(&page_uri, MIXED_PAGE_TEXT, "WrappedEnvelope", 0),
+        mixed_location(&page_uri, MIXED_PAGE_TEXT, "Envelope", 1),
+        mixed_location(&page_uri, MIXED_PAGE_TEXT, "WrappedEnvelope", 1),
+        mixed_location(&probe_uri, MIXED_PROBE_TEXT, "Envelope", 0),
+    ];
+    assert_eq!(
+        references(
+            &snapshot,
+            &model_uri,
+            position_of(MIXED_MODEL_TEXT, "Envelope", 0),
+            true
+        ),
+        expected,
+        "the declaration's reference set crosses both extensions and the alias"
+    );
+    assert_eq!(
+        references(
+            &snapshot,
+            &page_uri,
+            position_of(MIXED_PAGE_TEXT, "WrappedEnvelope", 1),
+            true
+        ),
+        expected,
+        "the alias use answers the declaration's own symbol set"
+    );
+
+    // The value path stays separate from the type path.
+    assert_eq!(
+        references(
+            &snapshot,
+            &model_uri,
+            position_of(MIXED_MODEL_TEXT, "wrap", 0),
+            true
+        ),
+        vec![
+            mixed_location(&model_uri, MIXED_MODEL_TEXT, "wrap", 0),
+            mixed_location(&page_uri, MIXED_PAGE_TEXT, "wrap", 0),
+            mixed_location(&page_uri, MIXED_PAGE_TEXT, "wrap", 1),
+        ]
+    );
+}
+
+#[test]
+fn completion_after_editing_the_declaration_dependency_offers_the_new_export() {
+    let (mut host, io) = mixed_host();
+    let probe_uri = path_uri(MIXED_PROBE);
+    let before = host.snapshot();
+    let before_items = completion(&before, &probe_uri, position_at_end(MIXED_PROBE_TEXT));
+    assert!(
+        before_items
+            .iter()
+            .all(|item| mixed_label_head(&item.label) != "makeBundle"),
+        "the new export does not exist before the dependency edit"
+    );
+
+    assert!(
+        io.set_text(MIXED_MODEL, MIXED_MODEL_EDITED_TEXT),
+        "the fixture's declaration file is registered"
+    );
+    let report =
+        host.apply_watched_changes(&[WatchedChange::new(MIXED_MODEL, WatchedChangeKind::Changed)]);
+    assert_eq!(report.paths, 1, "one dependency path was observed");
+    assert!(
+        report.load.failures.is_empty(),
+        "the edited declaration reads: {:?}",
+        report.load.failures
+    );
+
+    let after = host.snapshot();
+    let after_items = completion(&after, &probe_uri, position_at_end(MIXED_PROBE_TEXT));
+    let candidates: Vec<_> = after_items
+        .iter()
+        .filter(|item| mixed_label_head(&item.label) == "makeBundle")
+        .collect();
+    assert!(
+        !candidates.is_empty(),
+        "the edited export is offered: {:?}",
+        after_items
+            .iter()
+            .map(|item| &item.label)
+            .collect::<Vec<_>>()
+    );
+    let notes: Vec<&str> = candidates
+        .iter()
+        .map(|item| match &item.documentation {
+            Some(lsp_types::Documentation::String(note)) => note.as_str(),
+            other => panic!("the cross-file candidate carries a specifier note: {other:?}"),
+        })
+        .collect();
+    // The catalog currently exposes both the barrel and the declaration
+    // spelling of the edited export. Requiring the barrel candidate keeps the
+    // edited dependency path covered without requiring or forbidding future
+    // deduplication.
+    assert!(
+        notes.contains(&"from '../lib/barrel'"),
+        "the barrel's specifier is offered: {notes:?}"
+    );
+
+    // The old snapshot keeps its own view: an edit never mutates a captured
+    // generation.
+    assert!(
+        completion(&before, &probe_uri, position_at_end(MIXED_PROBE_TEXT))
+            .iter()
+            .all(|item| mixed_label_head(&item.label) != "makeBundle")
     );
 }

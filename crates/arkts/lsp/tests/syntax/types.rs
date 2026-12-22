@@ -759,3 +759,81 @@ fn type_aliases_parse_in_every_statement_context() {
             .collect::<Vec<_>>()
     );
 }
+
+// ---------------------------------------------------------------------------
+// Declaration-heavy cases
+// ---------------------------------------------------------------------------
+//
+// These declarations are the generic/indexed/mapped/conditional shapes that
+// occur in HarmonyOS `.d.ts` inputs (callback interfaces, `keyof` constraints,
+// mapped option bags and `infer` unwrapping). HAPX must keep the declaration
+// forms losslessly rather than approximating them as type literals or arrays.
+//
+// Coverage: the two `sdk_declaration_*` / `malformed_sdk_conditional_*`
+// tests below.
+
+#[test]
+fn sdk_declaration_heavy_generic_indexed_mapped_and_conditional_forms_parse_losslessly() {
+    let source = "\
+export interface Resource<T = void> {
+  (value: T): void;
+  readonly id: number;
+}
+export type Keys<T> = keyof T;
+export type ValueAt<T, K extends keyof T> = T[K];
+export type Copy<T> = { readonly [K in keyof T]?: T[K] };
+export type Unwrap<T> = T extends Promise<infer Value> ? Value : T;
+export type ReturnOf<T> = T extends (...args: never[]) => infer Result ? Result : never;
+export declare function map<T, U>(value: T, transform: (input: T) => U): U;
+export declare function pick<T, K extends keyof T>(value: T, key: K): T[K];
+";
+    let tree = assert_clean(source);
+
+    assert_eq!(
+        node_texts(&tree, SyntaxKind::TypeAliasDeclaration).len(),
+        5,
+        "the five declaration aliases are distinct statements"
+    );
+    assert_eq!(
+        node_texts(&tree, SyntaxKind::ConditionalType),
+        [
+            "T extends Promise<infer Value> ? Value : T",
+            "T extends (...args: never[]) => infer Result ? Result : never",
+        ]
+    );
+    assert_eq!(
+        node_texts(&tree, SyntaxKind::MappedType),
+        ["{ readonly [K in keyof T]?: T[K] }"]
+    );
+    assert_eq!(
+        node_texts(&tree, SyntaxKind::MappedTypeParameter),
+        ["[K in keyof T]"]
+    );
+    assert_eq!(node_texts(&tree, SyntaxKind::MappedTypeValue), ["T[K]"]);
+    assert_eq!(
+        node_texts(&tree, SyntaxKind::IndexedAccessType),
+        ["T[K]", "T[K]", "T[K]"],
+        "the alias RHS, the mapped value and the generic function return are indexed accesses"
+    );
+    assert_eq!(
+        node_texts(&tree, SyntaxKind::InferType),
+        ["infer Value", "infer Result"]
+    );
+    assert_contains_text(&tree, SyntaxKind::TypeOperator, "keyof T");
+    assert_contains_text(&tree, SyntaxKind::GenericType, "Promise<infer Value>");
+    assert_contains_text_prefix(
+        &tree,
+        SyntaxKind::InterfaceDeclaration,
+        "export interface Resource<T = void>",
+    );
+}
+
+#[test]
+fn malformed_sdk_conditional_declaration_recovers_before_the_next_export() {
+    // The missing false branch must be reported, and the parser must keep the
+    // next export as a top-level declaration rather than swallowing it into
+    // the conditional's recovered body.
+    assert_recovery_preserves_next_declaration(
+        "export type Broken<T> = T extends Promise<infer V> ? { [K in keyof V]: V[K] } : ;\nexport const after = 1;\n",
+    );
+}
