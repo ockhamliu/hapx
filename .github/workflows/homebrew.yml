@@ -1,0 +1,92 @@
+name: Update Homebrew tap
+
+on:
+  release:
+    types: [published, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: homebrew-tap
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.repository == 'ockhamliu/hapx' && !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the release is latest and resolve its packages
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ github.event.release.id }}
+        run: |
+          set -euo pipefail
+          release=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest")
+          if ! jq -e --arg id "$RELEASE_ID" \
+            '(.id | tostring) == $id and .draft == false and .prerelease == false' \
+            <<< "$release" > /dev/null; then
+            exit 0
+          fi
+
+          tag=$(jq -r '.tag_name' <<< "$release")
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]
+          version=${tag#v}
+          for target in aarch64-apple-darwin x86_64-unknown-linux-gnu; do
+            name="hapx-$version-$target.tar.gz"
+            url="https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$name"
+            digest=$(jq -er --arg name "$name" --arg url "$url" '
+              .assets[]
+              | select(.name == $name and .browser_download_url == $url)
+              | .digest
+              | select(test("^sha256:[0-9a-f]{64}$"))
+            ' <<< "$release")
+            printf '%s_sha256=%s\n' "${target//-/_}" "${digest#sha256:}" >> "$GITHUB_OUTPUT"
+          done
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v6
+        if: steps.release.outputs.version != ''
+        with:
+          repository: ockhamliu/homebrew-tap
+          ref: main
+          ssh-key: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
+
+      - name: Publish formula
+        if: steps.release.outputs.version != ''
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+          MACOS_ARM64_SHA256: ${{ steps.release.outputs.aarch64_apple_darwin_sha256 }}
+          LINUX_X86_64_SHA256: ${{ steps.release.outputs.x86_64_unknown_linux_gnu_sha256 }}
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ github.event.release.id }}
+        run: |
+          set -euo pipefail
+          ruby - Formula/hapx.rb <<'RUBY'
+          path = ARGV.fetch(0)
+          formula = File.read(path)
+          %w[VERSION MACOS_ARM64_SHA256 LINUX_X86_64_SHA256].each do |key|
+            pattern = /^  #{key} = "[^"\n]+"[.]freeze$/
+            abort "Expected one #{key} declaration in #{path}" unless formula.scan(pattern).size == 1
+
+            formula.sub!(pattern) { %(  #{key} = "#{ENV.fetch(key)}".freeze) }
+          end
+          File.write(path, formula)
+          RUBY
+          ruby -c Formula/hapx.rb
+          if git diff --quiet -- Formula/hapx.rb; then
+            exit 0
+          fi
+
+          latest_id=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .id)
+          if [[ "$latest_id" != "$RELEASE_ID" ]]; then
+            exit 0
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add Formula/hapx.rb
+          git commit -m "Update hapx to v$VERSION"
+          git push origin HEAD:main
