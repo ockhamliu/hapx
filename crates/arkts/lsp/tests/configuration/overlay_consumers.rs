@@ -294,6 +294,30 @@ fn resource_type_rules_are_projected_into_diagnostics_hover_and_completion() {
     assert!(markup.value.contains("hapx convention"), "{}", markup.value);
     assert!(markup.value.contains("violated"), "{}", markup.value);
 
+    // The overlay is appended after the resource answer. A PlainText client
+    // must get the projected *merged* hover: no `**`/backtick/link syntax from
+    // either half, while the rule id and verdict survive.
+    let plain = config::config_hover_as(
+        &snapshot,
+        &app_uri,
+        at(APP_TEXT, icon_value + 1),
+        lsp_types::MarkupKind::PlainText,
+    )
+    .expect("the icon value hovers as plain text");
+    let lsp_types::HoverContents::Markup(markup) = plain.contents else {
+        panic!("a markup hover");
+    };
+    assert_eq!(markup.kind, lsp_types::MarkupKind::PlainText);
+    assert!(
+        markup.value.contains("app-icon-media/1"),
+        "{}",
+        markup.value
+    );
+    assert!(markup.value.contains("violated"), "{}", markup.value);
+    assert!(!markup.value.contains("**"), "{}", markup.value);
+    assert!(!markup.value.contains('`'), "{}", markup.value);
+    assert!(!markup.value.contains("]("), "{}", markup.value);
+
     let label_value = APP_TEXT.find("$string:name").expect("the label value");
     let hover = config::config_hover(&snapshot, &app_uri, at(APP_TEXT, label_value + 1))
         .expect("the label value hovers");

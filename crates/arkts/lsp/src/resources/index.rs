@@ -74,6 +74,11 @@ pub struct ResourceIndex {
     /// The text of every element file that contributed a declaration, so hover
     /// can quote a declared value without touching the filesystem.
     texts: BTreeMap<PathBuf, Arc<str>>,
+    /// Bounded bytes for the media declarations a loader read for preview.
+    /// Keyed by the declaration file path; a declaration whose file has no
+    /// entry (not an image, over the read bound, unreadable) simply has no
+    /// inline preview and hover falls back to its textual metadata.
+    previews: BTreeMap<PathBuf, Arc<[u8]>>,
     /// The later declaration of every same-scope, same-qualifier pair.
     duplicates: Vec<ResourceDecl>,
     /// The system (`sys.*`) surface the SDK's trusted table implied; a distinct
@@ -344,6 +349,15 @@ impl ResourceIndex {
         &self.completeness
     }
 
+    /// The loader-published preview bytes for a media declaration's file, when
+    /// the loader read them under its preview bound.
+    ///
+    /// This is read-only state frozen at build time: a hover can embed the
+    /// image without touching the filesystem.
+    pub fn preview_bytes(&self, file: &Path) -> Option<&Arc<[u8]>> {
+        self.previews.get(file)
+    }
+
     pub fn len(&self) -> usize {
         self.len
     }
@@ -588,6 +602,21 @@ fn visible(declaration: &ResourceDecl, module: Option<&str>) -> bool {
 /// declaration is a fact about one file, and the index's per-identity counts are
 /// what the visibility query reports, so a double-read root would double them.
 pub fn build_index(inputs: &ResourceInputs, limits: &ResourceLimits) -> ResourceIndex {
+    build_index_with_previews(inputs, &BTreeMap::new(), limits)
+}
+
+/// [`build_index`] with the media-preview bytes the loader published beside
+/// its text inputs.
+///
+/// The preview map is a pure input, like `inputs` itself: this build never
+/// opens a file. Only an entry whose path a **media** declaration in this
+/// index names is retained, so a preview can never outlive the declaration
+/// that gives it an identity.
+pub fn build_index_with_previews(
+    inputs: &ResourceInputs,
+    previews: &BTreeMap<PathBuf, Arc<[u8]>>,
+    limits: &ResourceLimits,
+) -> ResourceIndex {
     let revision = REVISION.fetch_add(1, Ordering::Relaxed) + 1;
     let mut declarations: Vec<ResourceDecl> = Vec::new();
     let mut texts: BTreeMap<PathBuf, Arc<str>> = BTreeMap::new();
@@ -680,6 +709,16 @@ pub fn build_index(inputs: &ResourceInputs, limits: &ResourceLimits) -> Resource
         ));
     }
     let len = declarations.len();
+    let media_files: BTreeSet<&Path> = declarations
+        .iter()
+        .filter(|declaration| declaration.id.kind == ResourceKind::Media)
+        .map(|declaration| declaration.file.as_path())
+        .collect();
+    let previews = previews
+        .iter()
+        .filter(|(path, _)| media_files.contains(path.as_path()))
+        .map(|(path, bytes)| (path.clone(), Arc::clone(bytes)))
+        .collect();
     let root_rank = root_ranks(inputs);
     let shards = shard(declarations, &root_rank);
     let duplicates = find_duplicates(&shards, &root_rank);
@@ -701,6 +740,7 @@ pub fn build_index(inputs: &ResourceInputs, limits: &ResourceLimits) -> Resource
         roots: inputs.roots.clone(),
         shards,
         texts,
+        previews,
         duplicates,
         sys: build_sys_index(inputs.sys.as_ref(), limits),
         rawfiles: build_rawfile_index(inputs, limits),

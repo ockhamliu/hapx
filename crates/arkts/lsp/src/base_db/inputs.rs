@@ -191,6 +191,16 @@ pub struct Inputs {
     /// implementation detail — [`ShardedMap`] iterates in sorted order, so no
     /// reader can observe it.
     files: ShardedMap<PathBuf, FileInput>,
+    /// Media-preview bytes for the image files whose loader read them under
+    /// its preview bound. This is a side channel because the bytes are not
+    /// text: a PNG has no `FileText`, but a hover still needs its content.
+    /// The map is keyed by the same path identity as `files`; `Some` is a
+    /// usable preview and `None` is the explicit observation "visited, but not
+    /// previewable", published atomically by
+    /// [`InputChange::SetFilePreview`]. The transaction's `None` is an explicit
+    /// withdrawal; the store represents it by the path being absent from this
+    /// table.
+    previews: ShardedMap<PathBuf, Arc<[u8]>>,
     dirs: ShardedMap<PathBuf, DirInput>,
     /// Paths a load probed and did not find, split by what was probed.
     /// Recording them lets a query answer "absent" without asking the provider
@@ -225,6 +235,7 @@ impl Default for Inputs {
             semantic_identity: OnceLock::new(),
             semantic_shards: Arc::new((0..SHARD_COUNT).map(|_| OnceLock::new()).collect()),
             files: ShardedMap::new(),
+            previews: ShardedMap::new(),
             dirs: ShardedMap::new(),
             absent_files: ShardedMap::new(),
             absent_dirs: ShardedMap::new(),
@@ -239,6 +250,7 @@ impl PartialEq for Inputs {
     fn eq(&self, other: &Self) -> bool {
         self.revision == other.revision
             && self.files == other.files
+            && self.previews == other.previews
             && self.dirs == other.dirs
             && self.absent_files == other.absent_files
             && self.absent_dirs == other.absent_dirs
@@ -297,6 +309,106 @@ impl Inputs {
         self.files.get(&path_key(path))
     }
 
+    /// The media-preview bytes published for `path`, when a loader read them
+    /// under its preview bound.
+    ///
+    /// A query reads this instead of opening the file: the preview is exactly
+    /// as frozen as the resource index that names the file. `None` is the
+    /// honest "no preview" state (not an image, over the bound, unreadable, or
+    /// a provider without byte reads) and the hover keeps its textual
+    /// metadata.
+    pub fn preview(&self, path: &Path) -> Option<&Arc<[u8]>> {
+        self.previews.get(&path_key(path))
+    }
+
+    /// Publish, replace or withdraw the preview bytes of `path`; `true` when
+    /// the store changed.
+    ///
+    /// `Some` publishes a usable preview and revokes any absent-file record
+    /// for the same path (a successful byte read is an observation that the
+    /// file exists). `None` explicitly withdraws a preview: the file was
+    /// visited and is not previewable now (over the read bound, unreadable or
+    /// gone), so keeping the old bytes would display a stale image. Either
+    /// direction moves the path's revision and invalidates its semantic shard,
+    /// so a cached hover or identity cannot outlive the change.
+    pub fn set_file_preview(&mut self, path: &Path, bytes: Option<Arc<[u8]>>) -> bool {
+        let key = path_key(path);
+        let Some(bytes) = bytes else {
+            if self.previews.remove(&key).is_none() {
+                return false;
+            }
+            let _ = self.bump(&key);
+            self.invalidate_semantic_path(&key);
+            return true;
+        };
+        let same = self
+            .previews
+            .get(&key)
+            .is_some_and(|current| current.as_ref() == bytes.as_ref());
+        let revoked_absence = self.absent_files.remove(&key).is_some();
+        if same && !revoked_absence {
+            return false;
+        }
+        let _ = self.bump(&key);
+        if !same {
+            self.previews.insert(key.clone(), bytes);
+        }
+        self.invalidate_semantic_path(&key);
+        true
+    }
+
+    /// Drop every published preview directly under `dir` that the replacement
+    /// listing no longer names as a **file**.
+    ///
+    /// A listing replacement is the newest observation of the names beside a
+    /// media file. Keeping a preview for a name the listing no longer holds as
+    /// a file would display something the store has just stopped proving — the
+    /// name vanished or became a directory. Dropping it is safe (the hover
+    /// falls back to text) and is what keeps the preview map from outliving the
+    /// resource tree.
+    fn drop_unlisted_previews(&mut self, dir: &Path, listing: &DirListing) -> bool {
+        let keys: Vec<PathBuf> = self
+            .previews
+            .keys()
+            .filter(|path| path.parent() == Some(dir))
+            .filter(|path| {
+                !listing
+                    .files
+                    .iter()
+                    .any(|entry| path_key(entry) == path.as_path())
+            })
+            .cloned()
+            .collect();
+        let mut removed = false;
+        for key in keys {
+            if self.previews.remove(&key).is_some() {
+                let _ = self.bump(&key);
+                self.invalidate_semantic_path(&key);
+                removed = true;
+            }
+        }
+        removed
+    }
+
+    /// Drop every published preview at or below `dir`.
+    fn drop_previews_under(&mut self, dir: &Path) -> bool {
+        let keys: Vec<PathBuf> = self
+            .previews
+            .keys()
+            .filter(|path| path.starts_with(dir))
+            .cloned()
+            .collect();
+        let mut removed = false;
+        for key in keys {
+            if self.previews.remove(&key).is_some() {
+                let _ = self.bump(&key);
+                self.invalidate_semantic_path(&key);
+                removed = true;
+            }
+        }
+        removed
+    }
+
     pub fn text(&self, path: &Path) -> Option<Arc<str>> {
         self.file(path).map(|input| input.text.shared())
     }
@@ -315,13 +427,18 @@ impl Inputs {
         self.dirs.get(&path_key(path)).map(|input| &input.listing)
     }
 
-    /// The current revision of a file or directory input. A path recorded as
-    /// absent has no revision: there is nothing to invalidate.
+    /// The current revision of a file, directory or media-preview input. A
+    /// path recorded as absent has no revision: there is nothing to
+    /// invalidate.
     pub fn revision_of(&self, path: &Path) -> Option<u64> {
         let key = path_key(path);
         match (self.files.get(&key), self.dirs.get(&key)) {
             (Some(input), _) => Some(input.revision),
             (None, Some(input)) => Some(input.revision),
+            // A media preview is a non-text input with no `FileInput`; it
+            // still has a revision cursor, so a preview-only path must not
+            // report `None` after `set_file_preview` moved it.
+            (None, None) if self.previews.contains_key(&key) => self.revisions.get(&key).copied(),
             (None, None) => None,
         }
     }
@@ -717,6 +834,7 @@ impl Inputs {
             }
             return !revoked.is_empty();
         }
+        self.drop_unlisted_previews(&key, &listing);
         let revision = self.bump(&key);
         self.absent_dirs.remove(&key);
         self.dirs.insert(
@@ -786,7 +904,7 @@ impl Inputs {
         if let Some(input) = &dropped {
             self.text_bytes -= input.text.len();
         }
-        let removed = dropped.is_some();
+        let removed = dropped.is_some() | self.previews.remove(&key).is_some();
         if self.absent_files.contains_key(&key) {
             if removed {
                 self.invalidate_semantic_path(&key);
@@ -802,7 +920,9 @@ impl Inputs {
     /// Record that `path` does not exist as a directory.
     pub fn set_absent_dir(&mut self, path: &Path) -> bool {
         let key = path_key(path);
-        let removed = self.dirs.remove(&key).is_some();
+        let removed_dir = self.dirs.remove(&key).is_some();
+        let removed_previews = self.drop_previews_under(&key);
+        let removed = removed_dir | removed_previews;
         if self.absent_dirs.contains_key(&key) {
             if removed {
                 self.invalidate_semantic_path(&key);
@@ -893,6 +1013,7 @@ impl Inputs {
         let mut hash = Sha256::new();
         hash.update(b"arkts-inputs-semantic-v2");
         hash.update((self.files.len() as u64).to_le_bytes());
+        hash.update((self.previews.len() as u64).to_le_bytes());
         hash.update((self.dirs.len() as u64).to_le_bytes());
         hash.update((self.absent_files.len() as u64).to_le_bytes());
         hash.update((self.absent_dirs.len() as u64).to_le_bytes());
@@ -922,6 +1043,13 @@ impl Inputs {
                     .to_le_bytes(),
             );
             hash.update([language_code(self.language_of(path))]);
+        }
+
+        hash.update((self.previews.iter_shard(shard).count() as u64).to_le_bytes());
+        for (path, bytes) in self.previews.iter_shard(shard) {
+            hash_path(&mut hash, path);
+            hash.update((bytes.len() as u64).to_le_bytes());
+            hash.update(bytes);
         }
 
         hash.update((self.dirs.iter_shard(shard).count() as u64).to_le_bytes());
@@ -985,6 +1113,7 @@ impl Inputs {
     /// whole table.
     pub fn take_publish_work(&mut self) -> ShardCopy {
         let mut work = self.files.take_copy_work();
+        work.add(self.previews.take_copy_work());
         work.add(self.dirs.take_copy_work());
         work.add(self.absent_files.take_copy_work());
         work.add(self.absent_dirs.take_copy_work());
@@ -1339,6 +1468,52 @@ mod tests {
 
     fn text(value: &str) -> Arc<str> {
         Arc::from(value)
+    }
+
+    fn preview(bytes: &[u8]) -> Arc<[u8]> {
+        Arc::from(bytes)
+    }
+
+    #[test]
+    fn a_preview_is_withdrawn_by_its_observation_or_the_listing_that_proved_it() {
+        let mut inputs = Inputs::new();
+        let dir = Path::new("/p/resources/base/media");
+        let file = dir.join("icon.png");
+        assert!(inputs.set_dir(
+            dir,
+            DirListing::new(vec![file.clone()], Vec::new(), Vec::new())
+        ));
+        let listed = inputs.semantic_identity();
+        assert!(inputs.set_file_preview(&file, Some(preview(b"png"))));
+        assert_eq!(
+            inputs.preview(&file).map(|bytes| &**bytes),
+            Some(&b"png"[..])
+        );
+        let with_preview = inputs.semantic_identity();
+        assert_ne!(with_preview, listed);
+
+        assert!(inputs.set_file_preview(&file, None));
+        assert!(inputs.preview(&file).is_none());
+        assert!(inputs.revision_of(&file).is_none());
+        assert_ne!(inputs.semantic_identity(), with_preview);
+
+        // A successful read revokes an older absence for the same path.
+        assert!(inputs.set_absent_file(&file));
+        assert!(inputs.is_absent_file(&file));
+        assert!(inputs.set_file_preview(&file, Some(preview(b"png"))));
+        assert!(!inputs.is_absent_file(&file));
+        assert!(inputs.preview(&file).is_some());
+
+        // A replacement listing that no longer names the file drops its bytes.
+        assert!(inputs.set_dir(dir, DirListing::new(Vec::new(), Vec::new(), Vec::new())));
+        assert!(inputs.preview(&file).is_none());
+
+        // Removing the directory drops everything below it, not only its
+        // direct children (a preview under a nested qualifier is covered too).
+        let nested = dir.join("dark/media/icon.png");
+        assert!(inputs.set_file_preview(&nested, Some(preview(b"png"))));
+        assert!(inputs.set_absent_dir(dir));
+        assert!(inputs.preview(&nested).is_none());
     }
 
     #[test]

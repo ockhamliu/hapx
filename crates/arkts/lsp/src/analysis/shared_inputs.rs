@@ -789,6 +789,9 @@ impl LoaderIo for SharedInputs {
     fn read_text(&self, file: &Path) -> Result<Arc<str>, InputError> {
         self.read_file_text(file).map(|text| text.shared())
     }
+    fn read_bytes(&self, file: &Path, limit: usize) -> Result<Arc<[u8]>, InputError> {
+        self.inner.read_bytes(file, limit)
+    }
     fn read_file_text(&self, file: &Path) -> Result<FileText, InputError> {
         let lexical = path_key(file);
         let key = self

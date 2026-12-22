@@ -117,6 +117,7 @@ dependencies = [
  "arkts-lsp-test-support",
  "arkts-mmap-text",
  "arkts-syntax",
+ "base64 0.22.1",
  "clap",
  "crossbeam-channel",
  "flate2",

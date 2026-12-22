@@ -46,6 +46,36 @@ const ENTRY_ELEMENT: &str = "/fixture-c/entry/src/main/resources/base/element/st
 const LIBRARY_ELEMENT: &str = "/fixture-c/library/src/main/resources/base/element/string.json";
 const APP_ELEMENT: &str = "/fixture-c/AppScope/resources/base/element/string.json";
 const LIBRARY_RESOURCES: &str = "/fixture-c/library/src/main/resources";
+/// A media resource of the HSP dependency, and one of the installed package.
+const LIBRARY_MEDIA: &str = "/fixture-c/library/src/main/resources/base/media/library_icon.png";
+const PACKAGE_MEDIA: &str =
+    "/fixture-c/entry/oh_modules/@ohos/ui/src/main/resources/base/media/package_icon.png";
+/// A media resource only the entry module declares; the library dependency
+/// neither owns it nor depends on entry, so its hover must not reach it.
+const ENTRY_MEDIA: &str = "/fixture-c/entry/src/main/resources/base/media/entry_icon.png";
+/// Valid 1x1 PNGs with distinct bytes: a preview test should carry real image
+/// data, not an arbitrary byte string the renderer would still embed.
+const ENTRY_MEDIA_BYTES: &[u8] = &[
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+    0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1f, 0x15, 0xc4,
+    0x89, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x44, 0x41, 0x54, 0x78, 0xda, 0x63, 0x60, 0x60, 0x60, 0xf8,
+    0x0f, 0x00, 0x01, 0x04, 0x01, 0x00, 0x80, 0xbb, 0xd1, 0x5b, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45,
+    0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
+];
+const LIBRARY_MEDIA_BYTES: &[u8] = &[
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+    0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1f, 0x15, 0xc4,
+    0x89, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x44, 0x41, 0x54, 0x78, 0xda, 0x63, 0x60, 0x60, 0x60, 0xf8,
+    0x0f, 0x00, 0x01, 0x04, 0x01, 0x00, 0x80, 0xbb, 0xd1, 0x5b, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45,
+    0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
+];
+const PACKAGE_MEDIA_BYTES: &[u8] = &[
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+    0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1f, 0x15, 0xc4,
+    0x89, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x44, 0x41, 0x54, 0x78, 0xda, 0x63, 0xf8, 0xcf, 0xc0, 0xf0,
+    0x1f, 0x00, 0x05, 0x00, 0x01, 0xff, 0x56, 0xc7, 0x2f, 0x0d, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45,
+    0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
+];
 
 const BUILD_PROFILE: &str = r#"{
   "modules": [
@@ -163,7 +193,10 @@ fn io() -> Arc<MemLoaderIo> {
             APP_ELEMENT,
             string_element(&[("title", "app"), ("from_app", "a")]),
         )
-        .add_file(PACKAGE_ELEMENT, string_element(&[("from_package", "p")]));
+        .add_file(PACKAGE_ELEMENT, string_element(&[("from_package", "p")]))
+        .add_bytes(LIBRARY_MEDIA, LIBRARY_MEDIA_BYTES)
+        .add_bytes(ENTRY_MEDIA, ENTRY_MEDIA_BYTES)
+        .add_bytes(PACKAGE_MEDIA, PACKAGE_MEDIA_BYTES);
     Arc::new(io)
 }
 
@@ -836,4 +869,110 @@ fn fixture_surface() {
         io as fn() -> Arc<MemLoaderIo>,
         host as fn(Arc<MemLoaderIo>) -> AnalysisHost,
     );
+}
+
+/// A media identity the declared dependency graph reaches previews through the
+/// same visibility merge the string tests pin: the HSP's image and the
+/// installed package's image each resolve to their own file (never a sibling
+/// fallback), and the preview decodes to that file's bytes.
+#[test]
+fn media_previews_reach_the_declared_hsp_and_the_installed_package() {
+    use base64::Engine as _;
+
+    let io = io();
+    let mut host = host(io.clone());
+    host.preload_project();
+    for (name, expected_path, expected_bytes) in [
+        ("library_icon", LIBRARY_MEDIA, LIBRARY_MEDIA_BYTES),
+        ("package_icon", PACKAGE_MEDIA, PACKAGE_MEDIA_BYTES),
+    ] {
+        let text = format!("const t = $r('app.media.{name}');\n");
+        open_source(&mut host, ENTRY_URI, &text);
+        let snapshot = host.snapshot();
+        io.clear_log();
+        let position = at(
+            &text,
+            text.find(&format!("app.media.{name}"))
+                .expect("the reference"),
+        );
+        let hover = resource::resource_hover(&snapshot, ENTRY_URI, position)
+            .unwrap_or_else(|| panic!("a hover for {name}"));
+        let lsp_types::HoverContents::Markup(markup) = hover.contents else {
+            panic!("a markup hover");
+        };
+        let encoded = arkts_lsp::text::path_to_uri(std::path::Path::new(expected_path));
+        assert!(
+            markup
+                .value
+                .contains(&format!("[{}](<{encoded}>)", path_file_name(expected_path))),
+            "the preview links the dependency's own file: {}",
+            markup.value
+        );
+        let payload = markup
+            .value
+            .split("data:image/png;base64,")
+            .nth(1)
+            .and_then(|rest| rest.split(')').next())
+            .unwrap_or_else(|| panic!("an image data URL in {}", markup.value));
+        assert_eq!(
+            base64::engine::general_purpose::STANDARD
+                .decode(payload)
+                .expect("base64"),
+            expected_bytes,
+            "the preview embeds the dependency file's bytes"
+        );
+        assert!(
+            markup
+                .value
+                .contains(&format!("- declared in: `{expected_path}`")),
+            "the metadata names the dependency's declaration: {}",
+            markup.value
+        );
+        assert_eq!(snapshot.provider_reads(), 0);
+        assert_eq!(io.read_count(), 0, "the hover reads no provider input");
+    }
+}
+
+fn path_file_name(path: &str) -> &str {
+    path.rsplit('/').next().unwrap_or(path)
+}
+
+/// The preview follows visibility, not the index: the library dependency
+/// cannot see a media resource only entry declares. (Entry sees it, and the
+/// same test proves so before asserting the negative.)
+#[test]
+fn a_media_resource_outside_the_visible_scopes_never_previews() {
+    let io = io();
+    let mut host = host(io.clone());
+    host.preload_project();
+
+    let text = "const t = $r('app.media.entry_icon');\n";
+    open_source(&mut host, LIBRARY_URI, text);
+    let snapshot = host.snapshot();
+    let position = at(
+        text,
+        text.find("app.media.entry_icon").expect("the reference"),
+    );
+    assert!(
+        resource::resource_hover(&snapshot, LIBRARY_URI, position).is_none(),
+        "the library dependency must not see entry's private media resource"
+    );
+
+    open_source(&mut host, ENTRY_URI, text);
+    let snapshot = host.snapshot();
+    let position = at(
+        text,
+        text.find("app.media.entry_icon").expect("the reference"),
+    );
+    let hover = resource::resource_hover(&snapshot, ENTRY_URI, position)
+        .expect("entry sees its own media resource");
+    let lsp_types::HoverContents::Markup(markup) = hover.contents else {
+        panic!("a markup hover");
+    };
+    assert!(
+        markup.value.contains("data:image/png;base64,"),
+        "{}",
+        markup.value
+    );
+    assert_eq!(snapshot.provider_reads(), 0);
 }
