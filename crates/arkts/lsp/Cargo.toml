@@ -254,6 +254,10 @@ name = "config_lsp_watcher"
 path = "tests/protocol/configuration/watcher.rs"
 
 [[test]]
+name = "config_permission_catalog"
+path = "tests/configuration/permission_catalog.rs"
+
+[[test]]
 name = "config_profile_schema"
 path = "tests/configuration/profile_schema.rs"
 

@@ -37,6 +37,7 @@ use crate::analysis::snapshot::AnalysisSnapshot;
 /// The module-level `build-profile.json5` fact context.
 const MODULE_BUILD_PROFILE_CONTEXT: &str = "module-build-profile";
 use crate::config_lang::paths::{CURRENT_MODULE_PROFILE_CONTEXT, MODULE_PROFILE_PUBLISHED};
+use crate::config_lang::permission_catalog;
 use crate::config_lang::schema::overlay::{
     CompositeIdentity, ConfigFacts, FA_MODULE_CONFIG_CONTEXT, FactValue, OverlayIdentity,
     PATH_FAMILY, RELATION_RULES, RelationLimits, SDK_RULES, SemanticFamily, overlay_identity,
@@ -416,6 +417,18 @@ pub fn config_completion(
     let query = query(snapshot, uri)?;
     let parsed = parsed(&query);
     let offset = offset_at(&query.document, position);
+    // A permission-name value is answered by the bundled HAPX permission
+    // catalog before any schema stage: the catalog is the domain vocabulary,
+    // while the schema can only describe a free string. A caret outside that
+    // one field falls through unchanged.
+    if let Some(outcome) = permission_catalog::completion(
+        parsed.cst(),
+        query.role,
+        offset,
+        snapshot.config().permissions.as_ref(),
+    ) {
+        return Some(project_completion(&query.document, outcome));
+    }
     // A field an overlay rule governs is answered from that rule's facts: the
     // allowed matrix values or the resource-kind prefixes, before any generic
     // resource-kind list can offer a value the rule does not accept.
@@ -666,6 +679,17 @@ pub fn config_hover(
         }
         hover
     };
+    // A known permission name's documentation is the catalog entry: its
+    // cataloged level, grant mode, version and notes. An unknown name keeps
+    // the schema's own answer, because the catalog never invents an entry.
+    if let Some(hover) = permission_catalog::hover(
+        parsed.cst(),
+        query.role,
+        offset,
+        snapshot.config().permissions.as_ref(),
+    ) {
+        return Some(merged(project_hover(&query.document, &hover)));
+    }
     // A `$type:name` reference is not a schema value: the resource identity is
     // the useful hover, and it is the **same** rendering the ETS `$r` side
     // answers (the resource module's own `r_hover`, driven with a projection of
