@@ -3482,11 +3482,26 @@ fn module_decl_views_read_names_bodies_and_spaces_per_family() {
     );
     assert!(!annotation.is_exported());
     assert_eq!(annotation.spaces(), DeclarationSpaces::TYPE);
+}
 
-    // The parser accepts `@interface` only as the statement's first tokens, so
-    // an annotation never carries the `export` modifier: its `is_exported` is
-    // pinned false above and the modifier readers are exercised on the other
-    // four families.
+/// `export @interface` and `export declare @interface` are exported module
+/// declarations, not statements: the typed module-declaration view reads the
+/// same modifier, name and body ranges as for the other four families.
+#[test]
+fn module_decl_annotation_view_reads_the_export_modifier_and_keeps_its_body() {
+    let source = "export @interface Exported { a: number }\nexport declare @interface Ambient {}\n";
+    let views = module_decls(source);
+    assert_eq!(views.len(), 2, "one view per declaration");
+    for (view, name, body) in [
+        (&views[0], "Exported", "{ a: number }"),
+        (&views[1], "Ambient", "{}"),
+    ] {
+        assert_eq!(view.kind(), ModuleDeclKind::Annotation);
+        assert_eq!(view.name().expect("name").text(), name);
+        assert_eq!(text_at(source, view.body_range().expect("body")), body);
+        assert!(view.is_exported() && !view.is_default());
+        assert_eq!(view.spaces(), DeclarationSpaces::TYPE);
+    }
 }
 
 #[test]
@@ -4870,4 +4885,72 @@ fn a_blocks_body_range_starts_at_its_own_brace() {
             "an ordinary block's span is its range ({source:?})",
         );
     }
+}
+
+/// The struct analogue of the class/interface heritage contract: a generic
+/// constraint carrying a type literal must not become the declaration body,
+/// and the `extends` / `implements` rows keep their target spelling, type
+/// arguments and plain-base names.
+#[test]
+fn generic_struct_heritage_keeps_its_body_type_parameters_and_heritage_entries() {
+    let source = "struct Grid<T extends { x: number }> extends Base<Array<T>> implements First<T>, Second { value: T }\n";
+    let parsed = parse_with_config(source, ParseConfig::arkts());
+    assert!(parsed.errors.is_empty(), "{:?}", parsed.errors);
+
+    let decl = container(source, SyntaxKind::StructDeclaration);
+    assert_eq!(decl.name().unwrap().text(), "Grid");
+    assert_eq!(
+        decl.type_parameters()
+            .params()
+            .iter()
+            .map(|param| param.name().text().to_string())
+            .collect::<Vec<_>>(),
+        ["T"]
+    );
+    assert_eq!(
+        text_at(source, decl.body().expect("real body").range()),
+        "{ value: T }",
+        "the type-literal constraint is header syntax, not the body"
+    );
+    let heritage: Vec<_> = decl
+        .heritage()
+        .iter()
+        .map(|entry| {
+            (
+                entry.relation(),
+                entry.name().map(|name| name.text().to_string()),
+                entry.is_plain(),
+                entry.target_text(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        heritage,
+        [
+            (
+                HeritageRelation::Extends,
+                Some("Base".to_string()),
+                true,
+                "Base<Array<T>>".to_string()
+            ),
+            (
+                HeritageRelation::Implements,
+                Some("First".to_string()),
+                true,
+                "First<T>".to_string()
+            ),
+            (
+                HeritageRelation::Implements,
+                Some("Second".to_string()),
+                true,
+                "Second".to_string()
+            ),
+        ]
+    );
+    let type_arguments: Vec<&str> = decl.heritage()[0]
+        .type_argument_ranges()
+        .into_iter()
+        .map(|range| text_at(source, range))
+        .collect();
+    assert_eq!(type_arguments, ["<Array<T>>"]);
 }

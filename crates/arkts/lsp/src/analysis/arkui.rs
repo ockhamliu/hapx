@@ -883,10 +883,25 @@ fn lower_ui_body(block: &GreenNode, block_range: TextRange, source: &str) -> UiB
                 ))),
             });
         } else {
+            let kind = classify_ui_child(node.kind());
+            let mut range = child_range;
+            let mut text = node.text();
+            // A nested call-shaped statement reaches here as the parser's
+            // bare CallExpression wrapper, with its `;` statement separator
+            // still inside the wrapper span. The separator sits between
+            // children, not inside the child expression: trim that one byte
+            // the newline-separated spelling never had.
+            if kind == UiChildKind::Expression && text.ends_with(';') {
+                text.pop();
+                range = TextRange::new(
+                    range.start(),
+                    range.start() + TextPosition::from(text.len() as u32),
+                );
+            }
             children.push(UiChild {
-                kind: classify_ui_child(node.kind()),
-                range: child_range,
-                text: node.text(),
+                kind,
+                range,
+                text,
                 component: None,
             });
         }
