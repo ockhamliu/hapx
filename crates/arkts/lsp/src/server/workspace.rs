@@ -126,6 +126,11 @@ impl ServerState {
                     ProjectScope::Detached { .. } => None,
                 },
                 "sdkRoot": project.config.sdk_root,
+                "compilerSettings": {
+                    "strictNullChecks": project.host.compiler_settings().strict_null_checks(),
+                    "source": project.host.compiler_settings().source(),
+                    "issues": project.host.compiler_settings().issues(),
+                },
                 "revision": snapshot.revision,
                 "configurationGeneration": snapshot.dependency_plan().generation().as_str(),
                 "state": if project.host.build_in_flight() { "loading" } else if snapshot.project_inputs_complete() { "ready" } else { "partial" },
@@ -225,6 +230,12 @@ impl ServerState {
 
     pub(super) fn project_watches(&self, path: &Path) -> bool {
         let path = crate::base_db::path_key(path);
+        if std::iter::once(&self.project)
+            .chain(&self.parked_projects)
+            .any(|project| project.host.compiler_settings().is_input(&path))
+        {
+            return true;
+        }
         let snapshot = self.project.host.snapshot();
         if path.starts_with(&self.project.config.sdk_root)
             || snapshot.input_revision(&path).is_some()
@@ -762,23 +773,80 @@ impl ServerState {
                     .changes
                     .iter()
                     .filter_map(|event| uri_to_path(event.uri.as_str()))
-                    .filter(|path| {
-                        path.file_name()
-                            .is_some_and(|name| name == "build-profile.json5")
-                    })
+                    .filter(|path| self.is_project_configuration_input(path))
                     .collect();
                 if changed.is_empty() {
                     return false;
                 }
             }
             "workspace/didChangeConfiguration" => {
-                trace(&self.trace, "discovery strategy changes require restarting the native server; workspace folder changes remain supported".to_owned());
+                trace(
+                    &self.trace,
+                    "client settings acknowledged; discovery and SDK selection are fixed at initialize (restart to change them), while project compiler settings refresh from the watched tsconfig.json chain"
+                        .to_owned(),
+                );
                 return true;
             }
             _ => return false,
         }
         self.replan(connection, &changed);
         notification.method == "workspace/didChangeWorkspaceFolders"
+    }
+
+    /// Whether one watched path can move a project's configuration identity.
+    ///
+    /// Only `build-profile.json5` moves the project/workspace plan at this
+    /// layer; a module manifest is still rediscovered by the slot's own watcher
+    /// batch. A `tsconfig.json`, one of its inherited bases, or the
+    /// `package.json` that redirects a package base is the compiler-settings
+    /// vocabulary: a base may have any file name, so the check reads the chain
+    /// each project actually resolved instead of guessing from a suffix. A
+    /// newly created `tsconfig.json` has no chain yet and is recognized by name
+    /// so the next replan can adopt it.
+    fn is_project_configuration_input(&self, path: &Path) -> bool {
+        if path
+            .file_name()
+            .is_some_and(|name| name == "build-profile.json5" || name == "tsconfig.json")
+        {
+            return true;
+        }
+        std::iter::once(&self.project)
+            .chain(&self.parked_projects)
+            .any(|project| project.host.compiler_settings().is_input(path))
+    }
+
+    /// Configuration files outside every effective workspace root that the
+    /// resolved `tsconfig.json` chains referenced.
+    ///
+    /// The workspace globs are rooted at `self.discovery.roots`, not at each
+    /// project root: an explicit project may live outside the client's
+    /// workspace, and then its own root `tsconfig.json` and bases are outside
+    /// every glob even though they are inside the project. The registration
+    /// adds one relative watcher per existing parent directory. A missing
+    /// parent directory has nothing to watch yet; its creation is still part of
+    /// the config digest and a client-reported event refreshes it.
+    pub(super) fn external_config_watch_paths(&self) -> Vec<PathBuf> {
+        let workspace_roots = &self.discovery.roots;
+        let mut paths: Vec<PathBuf> = std::iter::once(&self.project)
+            .chain(&self.parked_projects)
+            .flat_map(|project| {
+                project
+                    .host
+                    .compiler_settings()
+                    .files()
+                    .iter()
+                    .filter(|path| {
+                        !workspace_roots
+                            .iter()
+                            .any(|workspace| path.starts_with(workspace))
+                    })
+                    .cloned()
+            })
+            .filter(|path| path.parent().is_some_and(Path::is_dir))
+            .collect();
+        paths.sort();
+        paths.dedup();
+        paths
     }
 
     fn replan(&mut self, connection: &Connection, changed: &[PathBuf]) {
@@ -804,8 +872,12 @@ impl ServerState {
                     }));
             let explicit = [root.to_path_buf()];
             let usable = matches!(resolve_file_project(&root.join("__workspace_probe.ets"), FileScopes { workspace_roots: &[], explicit_projects: &explicit }, crate::config::DiscoveryMode::Explicit), Ok(FileProject::Project { root: found, .. }) if identity(&found) == identity(root));
+            let settings_changed = changed
+                .iter()
+                .any(|path| project.host.compiler_settings().is_input(path));
             !authorized
                 || !usable
+                || settings_changed
                 || changed
                     .iter()
                     .any(|path| identity(path).starts_with(identity(root)))
@@ -1027,7 +1099,11 @@ impl ServerState {
             return;
         }
         self.watcher_registration.rearm();
-        if let Some(request) = self.watcher_registration.request() {
+        let external_config = self.external_config_watch_paths();
+        if let Some(request) = self
+            .watcher_registration
+            .request_with_external(&external_config)
+        {
             let _ = connection.sender.send(Message::Request(request));
         }
     }

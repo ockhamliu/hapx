@@ -71,6 +71,7 @@ use crate::config_lang::{
     build_name_index, build_path_index,
 };
 use crate::metrics::lifecycle::{LifecycleClass, LifecycleGuard};
+use crate::project::compiler_settings::CompilerSettings;
 use crate::project::model::ProjectModel;
 use crate::resolution::sdk::SdkModel;
 use crate::resources::{
@@ -714,6 +715,12 @@ impl SpecifierResolutionCache {
 pub struct AnalysisSnapshot {
     pub project: Arc<ProjectModel>,
     pub sdk: Arc<SdkModel>,
+    /// The project compiler settings this snapshot's checks honor.
+    ///
+    /// Captured with the project model: a request holding this snapshot must
+    /// answer with the setting that was effective when the snapshot was
+    /// published, not whichever value a later `tsconfig.json` edit installed.
+    compiler_settings: CompilerSettings,
     /// Global revision; bumped on every document/config/input change.
     pub revision: u64,
     /// The hosting session's identity (see `AnalysisHost`). Every snapshot of
@@ -1112,6 +1119,18 @@ pub struct SnapshotIdentity {
 }
 
 impl AnalysisSnapshot {
+    /// The effective project compiler settings this snapshot was published
+    /// with.
+    pub fn compiler_settings(&self) -> &CompilerSettings {
+        &self.compiler_settings
+    }
+
+    /// Attach compiler settings to a snapshot built outside a host.
+    pub fn with_compiler_settings(mut self, settings: CompilerSettings) -> AnalysisSnapshot {
+        self.compiler_settings = settings;
+        self
+    }
+
     /// Capture the state `inputs` describes at `identity`, together with the
     /// [`InputObservation`] the load that produced it reported.
     ///
@@ -1194,6 +1213,7 @@ impl AnalysisSnapshot {
         AnalysisSnapshot {
             project,
             sdk,
+            compiler_settings: CompilerSettings::default(),
             loader_io,
             inputs,
             inputs_identity,

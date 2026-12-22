@@ -39,7 +39,7 @@ use crate::{
     base_db::{FsLoaderIo, Inputs, LayeredView, LoaderIo},
     config::ServerConfig,
     config_lang::SchemaMirror,
-    project::{model::ProjectModel, scope::ProjectScope},
+    project::{compiler_settings::CompilerSettings, model::ProjectModel, scope::ProjectScope},
     resolution::sdk::SdkModel,
 };
 
@@ -227,6 +227,7 @@ impl ProjectBase {
             input_bytes: self.input_bytes(),
             documents: self.snapshot.document_count(),
             member_candidates: self.snapshot.member_candidate_stats(),
+            compiler_settings: self.snapshot.compiler_settings().clone(),
         }
     }
 
@@ -260,6 +261,8 @@ pub struct BaseStatus {
     pub documents: usize,
     /// The base's resident member-candidate generation and spelling cache.
     pub member_candidates: MemberCandidateStats,
+    /// The effective project compiler settings the base's checks use.
+    pub compiler_settings: CompilerSettings,
 }
 
 /// The shared host's byte-budgeted analysis cache readings. Parse ownership is
@@ -902,6 +905,7 @@ impl BaseStore {
             .load(shared.as_ref(), &config.sdk_root, isolation.as_deref());
         let mut host =
             AnalysisHost::with_loader_io(Arc::clone(&project), Arc::clone(&sdk), shared.clone())
+                .with_compiler_settings(CompilerSettings::load(&config.project_root))
                 .with_load_budget(config.load_budget())
                 .with_step_budget(config.step_budget())
                 .with_deveco_root(config.deveco_root().map(Path::to_path_buf))

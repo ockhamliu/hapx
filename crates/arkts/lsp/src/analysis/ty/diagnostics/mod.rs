@@ -743,6 +743,48 @@ pub fn type_diagnostics(parsed: &ParseOutput) -> Vec<Diagnostic> {
     type_diagnostics_inner(parsed, &body, None, &source, &scope, None, None)
 }
 
+/// Whether a type diagnostic exists only because `strictNullChecks` is on.
+///
+/// A project may inherit `strictNullChecks: false` from its `tsconfig.json`.
+/// The type checker keeps its strict relation as its internal contract (many
+/// positive answers and overload choices are defined on it); this predicate
+/// removes the reports that the non-strict reference would not publish:
+///
+/// * the whole possibly-null/undefined family (18047/18048/18049);
+/// * an assignment or argument whose **source** is only `null`, `undefined`
+///   or `void` (the direct `const s: string = null` case). A union that also
+///   contains a non-nullish member keeps its diagnostic: removing that one
+///   would hide a real mismatch.
+///
+/// Nested property failures are deliberately left in place. They are not the
+/// direct nullish assignment this setting governs, and suppressing them from
+/// the rendered message would require the structured source type the report no
+/// longer carries.
+pub fn disabled_by_non_strict_null_checks(diagnostic: &Diagnostic) -> bool {
+    if matches!(
+        diagnostic.code,
+        DiagnosticCode::TypePossiblyNull
+            | DiagnosticCode::TypePossiblyUndefined
+            | DiagnosticCode::TypePossiblyNullOrUndefined
+    ) {
+        return true;
+    }
+    let prefix = match diagnostic.code {
+        DiagnosticCode::TypeNotAssignable => "Type '",
+        DiagnosticCode::TypeArgumentNotAssignable => "Argument of type '",
+        _ => return false,
+    };
+    let Some(rest) = diagnostic.message.strip_prefix(prefix) else {
+        return false;
+    };
+    let Some((source, _)) = rest.split_once("' is not assignable") else {
+        return false;
+    };
+    source
+        .split('|')
+        .all(|member| matches!(member.trim(), "null" | "undefined" | "void"))
+}
+
 /// [`type_diagnostics`] over the **shared** body map of `parsed`, under a
 /// snapshot's counters: the same diagnostics, with every [`infer_def`] call
 /// recorded as the query execution it is.

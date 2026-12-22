@@ -679,6 +679,10 @@ pub struct WatcherRegistration {
     /// Whether the request was handed out. A response for the reserved id is
     /// only ours once it was.
     requested: bool,
+    /// Whether the client advertised `relative_pattern_support`. Without it,
+    /// relative patterns for an external `tsconfig.json` base cannot be sent;
+    /// the refresh contract then depends on the client reporting the path.
+    relative_patterns: bool,
 }
 
 impl WatcherRegistration {
@@ -692,6 +696,12 @@ impl WatcherRegistration {
                 WatcherRegistrationState::NotRequested
             },
             requested: false,
+            relative_patterns: capabilities
+                .workspace
+                .as_ref()
+                .and_then(|workspace| workspace.did_change_watched_files.as_ref())
+                .and_then(|watched| watched.relative_pattern_support)
+                .unwrap_or(false),
         }
     }
 
@@ -708,11 +718,29 @@ impl WatcherRegistration {
     /// The registration request, exactly once, or `None` when the gate is
     /// closed or the request was already handed out.
     pub fn request(&mut self) -> Option<Request> {
+        self.request_with_external(&[])
+    }
+
+    /// The registration request with relative watchers for external
+    /// configuration inputs.
+    ///
+    /// A `tsconfig.json` may extend a base outside the workspace root. A
+    /// string glob is relative to the workspace, so those files need a
+    /// `RelativePattern` based at the file's own directory. The server sends
+    /// them only when the client advertised `relative_pattern_support`; the
+    /// client is still free to refuse the registration, which leaves the
+    /// session serving but unregistered.
+    pub fn request_with_external(&mut self, external: &[PathBuf]) -> Option<Request> {
         if self.requested || self.state != WatcherRegistrationState::Pending {
             return None;
         }
         self.requested = true;
-        Some(watched_files_registration())
+        let external = if self.relative_patterns {
+            external
+        } else {
+            &[]
+        };
+        Some(watched_files_registration(external))
     }
 
     /// Withdraw the shared registration because the last attached project left
@@ -801,8 +829,8 @@ fn watcher_registration_id() -> RequestId {
 /// [`WatcherRegistration`], which also tracks the answer. The patterns are the
 /// source extensions the analysis layer parses plus every configuration
 /// extension, each for creations, changes and deletions alike.
-fn watched_files_registration() -> Request {
-    let watchers = WATCHED_FILE_GLOBS
+fn watched_files_registration(external: &[PathBuf]) -> Request {
+    let mut watchers: Vec<_> = WATCHED_FILE_GLOBS
         .iter()
         .map(|glob| lsp_types::FileSystemWatcher {
             glob_pattern: lsp_types::GlobPattern::String((*glob).to_string()),
@@ -813,6 +841,31 @@ fn watched_files_registration() -> Request {
             ),
         })
         .collect();
+    for path in external {
+        let Some(parent) = path.parent() else {
+            continue;
+        };
+        let Some(name) = path.file_name() else {
+            continue;
+        };
+        if !parent.is_dir() {
+            continue;
+        }
+        let Ok(base_uri) = crate::text::path_to_uri(parent).parse::<lsp_types::Uri>() else {
+            continue;
+        };
+        watchers.push(lsp_types::FileSystemWatcher {
+            glob_pattern: lsp_types::GlobPattern::Relative(lsp_types::RelativePattern {
+                base_uri: lsp_types::OneOf::Right(base_uri),
+                pattern: name.to_string_lossy().into_owned(),
+            }),
+            kind: Some(
+                lsp_types::WatchKind::Create
+                    | lsp_types::WatchKind::Change
+                    | lsp_types::WatchKind::Delete,
+            ),
+        });
+    }
     let registration = lsp_types::Registration {
         id: WATCHER_REGISTRATION_ID.to_string(),
         method: DID_CHANGE_WATCHED_FILES.to_string(),
@@ -1617,6 +1670,67 @@ mod tests {
         )
         .expect("watcher options");
         assert_eq!(options.watchers.len(), WATCHED_FILE_GLOBS.len());
+    }
+
+    /// An external `tsconfig.json` base is outside every workspace glob, so a
+    /// client that supports relative patterns gets one watcher based at the
+    /// base's own directory. A client without that capability gets the
+    /// workspace globs only; its refresh depends on the client reporting an
+    /// event for the path.
+    #[test]
+    fn external_config_inputs_get_relative_watchers_only_when_supported() {
+        let temp = tempfile::tempdir().expect("external config");
+        let base = temp.path().join("base.json");
+        std::fs::write(&base, "{}").expect("base file");
+
+        let mut capabilities = client_with_dynamic_registration(Some(true));
+        capabilities
+            .workspace
+            .as_mut()
+            .and_then(|workspace| workspace.did_change_watched_files.as_mut())
+            .expect("watched files capability")
+            .relative_pattern_support = Some(true);
+        let mut registration = WatcherRegistration::for_client(&capabilities);
+        let request = registration
+            .request_with_external(std::slice::from_ref(&base))
+            .expect("the gate is open");
+        let params: lsp_types::RegistrationParams =
+            serde_json::from_value(request.params).expect("registration params");
+        let options: lsp_types::DidChangeWatchedFilesRegistrationOptions = serde_json::from_value(
+            params.registrations[0]
+                .register_options
+                .clone()
+                .expect("watcher options"),
+        )
+        .expect("watcher options");
+        assert_eq!(options.watchers.len(), WATCHED_FILE_GLOBS.len() + 1);
+        assert!(options.watchers.iter().any(|watcher| {
+            matches!(
+                &watcher.glob_pattern,
+                lsp_types::GlobPattern::Relative(relative)
+                    if relative.pattern == "base.json"
+            )
+        }));
+
+        let mut without_relative =
+            WatcherRegistration::for_client(&client_with_dynamic_registration(Some(true)));
+        let request = without_relative
+            .request_with_external(std::slice::from_ref(&base))
+            .expect("the gate is open");
+        let params: lsp_types::RegistrationParams =
+            serde_json::from_value(request.params).expect("registration params");
+        let options: lsp_types::DidChangeWatchedFilesRegistrationOptions = serde_json::from_value(
+            params.registrations[0]
+                .register_options
+                .clone()
+                .expect("watcher options"),
+        )
+        .expect("watcher options");
+        assert_eq!(
+            options.watchers.len(),
+            WATCHED_FILE_GLOBS.len(),
+            "a client without relative_pattern_support is not sent a pattern it cannot honor"
+        );
     }
 
     /// A success settles the registration, and a duplicate answer changes

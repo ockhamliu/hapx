@@ -533,6 +533,11 @@ fn host_status_is_a_read_only_view_of_the_one_shared_host() {
         project.root().display().to_string(),
         "{status}"
     );
+    assert_eq!(
+        context["compilerSettings"]["strictNullChecks"], true,
+        "the default ArkTS setting is reported on the base: {context}"
+    );
+    assert_eq!(context["compilerSettings"]["source"], "arkts-default");
     assert!(
         context["inputBytes"].as_u64().unwrap_or(0) > 0,
         "the shared base published its input table: {status}"

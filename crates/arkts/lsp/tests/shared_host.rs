@@ -79,6 +79,54 @@ fn a_query_resolves_a_cross_file_import_on_the_shared_base() {
     assert_eq!(uris, vec![project.uri(UTIL)]);
 }
 
+/// The shared host loads the same project compiler settings as the native
+/// host. A base whose inherited `strictNullChecks:false` is ignored would
+/// publish 2322 through every connection even though the single-connection
+/// session suppresses it.
+#[test]
+fn a_shared_base_honors_inherited_strict_null_checks() {
+    use arkts_lsp::analysis::check::{CheckProfile, diagnostics};
+
+    let project = Project::new();
+    project.write("tsconfig.json", r#"{ "extends": "./configs/base.json" }"#);
+    project.write(
+        "configs/base.json",
+        r#"{ "compilerOptions": { "strictNullChecks": false } }"#,
+    );
+    project.write(
+        INDEX,
+        "const nullable: string = null;\nconst unsafe: any = 1;\n",
+    );
+
+    let (mut host, _io) = host();
+    let (session, outcome) = open_workspace(&mut host, &project);
+    let identity = only_identity(&outcome);
+    let snapshot = host
+        .snapshot_for(session, &identity)
+        .expect("the shared base snapshot");
+    let page = project.uri(INDEX);
+    let file = snapshot.file_id(&page).expect("the page has a file id");
+    let codes: Vec<_> = diagnostics(&snapshot, file, CheckProfile::Full)
+        .iter()
+        .map(|diagnostic| diagnostic.code.number())
+        .collect();
+    assert!(
+        !codes.contains(&2322),
+        "the shared base uses the inherited setting: {codes:?}"
+    );
+    assert!(
+        codes.contains(&6001),
+        "ArkTS restrictions stay independent: {codes:?}"
+    );
+
+    let status = &host.status().bases[0];
+    assert!(!status.compiler_settings.strict_null_checks());
+    assert_eq!(
+        status.compiler_settings.source(),
+        "configs/base.json:strictNullChecks"
+    );
+}
+
 #[test]
 fn two_connections_share_one_base_and_one_load() {
     let (mut host, io) = host();

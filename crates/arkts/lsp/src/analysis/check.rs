@@ -512,7 +512,24 @@ pub fn diagnostics_with_selection(
                     !resolver_used.get() && !augmentations_used.get(),
                 )
             });
-        diagnostics.extend(type_diagnostics.iter().cloned());
+        // `strictNullChecks` is a project setting, not a parser fact: the
+        // cached type-stage answer is the strict relation's, and a project
+        // whose inherited `tsconfig.json` turns the setting off filters the
+        // reports only that setting produced. ArkTS restrictions below are a
+        // separate stage and stay enabled (they are not TypeScript's null
+        // checks).
+        if snapshot.compiler_settings().strict_null_checks() {
+            diagnostics.extend(type_diagnostics.iter().cloned());
+        } else {
+            diagnostics.extend(
+                type_diagnostics
+                    .iter()
+                    .filter(|diagnostic| {
+                        !crate::analysis::ty::disabled_by_non_strict_null_checks(diagnostic)
+                    })
+                    .cloned(),
+            );
+        }
         if profile == CheckProfile::Full
             && parse_config.language_mode == LanguageMode::ArkTs
             && parsed.output.errors.is_empty()

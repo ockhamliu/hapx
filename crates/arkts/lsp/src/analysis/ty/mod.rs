@@ -61,7 +61,9 @@ pub use assignability::{
 pub use callable::{
     CallTargetVerdict, Indeterminate, apparent_primitive, call_verdict, construct_verdict,
 };
-pub use diagnostics::{type_diagnostics, type_diagnostics_counted};
+pub use diagnostics::{
+    disabled_by_non_strict_null_checks, type_diagnostics, type_diagnostics_counted,
+};
 pub use instantiate::instantiate;
 pub use interner::TyInterner;
 pub(crate) use literal::same_literal_data;

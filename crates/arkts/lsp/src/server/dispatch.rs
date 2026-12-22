@@ -28,6 +28,7 @@ use crate::features::diagnostics::WorkspaceCompleteness;
 use crate::features::request::RequestContext as PublishedContext;
 use crate::features::routing;
 use crate::metrics::contract::WorkspaceDiagnosticReading;
+use crate::project::compiler_settings::CompilerSettings;
 use crate::project::model::ProjectModel;
 #[cfg(test)]
 use crate::project::scope::resolve_scope;
@@ -4517,12 +4518,19 @@ impl ProjectState {
             config.clone()
         };
         let config = &scoped_config;
+        let compiler_settings = CompilerSettings::load(&config.project_root);
         if config.verbose() {
             eprintln!(
                 "project environment: root={} sdk={} cache={}",
                 config.project_root.display(),
                 config.sdk_root.display(),
                 config.cache_root.display()
+            );
+            eprintln!(
+                "project settings: strictNullChecks={} source={} issues={}",
+                compiler_settings.strict_null_checks(),
+                compiler_settings.source(),
+                compiler_settings.issues().len()
             );
         }
         let private_inputs = private_input_budget.project();
@@ -4563,6 +4571,7 @@ impl ProjectState {
         // that role rather than to a write outside hapx's own surface.
         let schema_mirror = SchemaMirror::new(config.cache_root.join("schema-definitions"));
         let mut host = AnalysisHost::with_loader_io(project, sdk, loader_io)
+            .with_compiler_settings(compiler_settings)
             .with_load_budget(config.load_budget())
             .with_step_budget(config.step_budget())
             .with_deveco_root(config.deveco_root().map(|root| root.to_path_buf()))
@@ -7538,7 +7547,11 @@ pub(super) fn run(
     // one bounded trace. A closed channel means the client is already gone; the
     // loop is about to observe the same thing, and the registration is not worth
     // failing the session for.
-    if let Some(request) = state.watcher_registration.request() {
+    let external_config = state.external_config_watch_paths();
+    if let Some(request) = state
+        .watcher_registration
+        .request_with_external(&external_config)
+    {
         let _ = connection.sender.send(Message::Request(request));
     }
     let cancels = Cancellation::new();
