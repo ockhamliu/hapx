@@ -909,24 +909,37 @@ impl State<'_> {
 
     fn bump(&mut self) {
         if self.cursor + 1 < self.tokens.len() {
-            let token = &self.tokens[self.cursor];
-            let start = usize::from(token.range.start());
-            emit_trivia(
-                self.source,
-                self.event_cursor,
-                start,
-                self.lexical_errors,
-                &mut self.events,
-            );
-            emit_token(
-                super::SyntaxKind::Token(token.kind),
-                token.range,
-                self.lexical_errors,
-                &mut self.events,
-            );
-            self.event_cursor = usize::from(token.range.end());
-            self.cursor += 1;
+            let kind = self.tokens[self.cursor].kind;
+            self.bump_events(super::SyntaxKind::Token(kind));
         }
+    }
+
+    /// Consume the current token, recording it as `kind` instead of its
+    /// lexer kind.
+    ///
+    /// Only contextual keywords the parser has proved are modifiers use this
+    /// (today the ArkTS `lazy` import modifier): the CST keeps the exact token
+    /// text and range, while later CST readers can tell the modifier apart
+    /// from the same spelling in a binding slot.
+    fn bump_as(&mut self, kind: super::SyntaxKind) {
+        if self.cursor + 1 < self.tokens.len() {
+            self.bump_events(kind);
+        }
+    }
+
+    fn bump_events(&mut self, kind: super::SyntaxKind) {
+        let token = &self.tokens[self.cursor];
+        let start = usize::from(token.range.start());
+        emit_trivia(
+            self.source,
+            self.event_cursor,
+            start,
+            self.lexical_errors,
+            &mut self.events,
+        );
+        emit_token(kind, token.range, self.lexical_errors, &mut self.events);
+        self.event_cursor = usize::from(token.range.end());
+        self.cursor += 1;
     }
 
     fn start_node(&mut self) -> Marker {

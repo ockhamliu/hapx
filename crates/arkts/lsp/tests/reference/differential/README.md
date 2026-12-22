@@ -38,7 +38,6 @@ prove the snapshot did not change underneath it.
 
 ## Current limits pinned by the baselines
 
-- A lazy named import is accepted without an imported binding in module facts.
 - The package-form probe is parsed with the same ArkTS configuration as ETS and
   reports one lexical diagnostic for the package statement.
 - A struct declaration missing its name is recovered with no syntax diagnostic.
