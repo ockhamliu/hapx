@@ -6695,3 +6695,101 @@ fn signature_parameters(output: &ParseOutput) -> Vec<&arkts_lsp::syntax::Paramet
     }
     parameters
 }
+
+/// Empty and comment-only annotation bodies stay inside the declaration and
+/// the next declaration remains a sibling. The body span and lossless
+/// reconstruction retain the body's comments.
+#[test]
+fn parser_keeps_empty_and_comment_only_annotation_bodies_and_the_next_declaration() {
+    for (source, name, body) in [
+        ("@interface Empty {}\nclass After {}\n", "Empty", "{}"),
+        (
+            "@interface Comment {\n  // kept\n}\nclass After {}\n",
+            "Comment",
+            "{\n  // kept\n}",
+        ),
+        (
+            "@interface Block {\n  /* kept */\n}\nclass After {}\n",
+            "Block",
+            "{\n  /* kept */\n}",
+        ),
+    ] {
+        let output = parse(source);
+        assert!(output.errors.is_empty(), "{source:?}: {:?}", output.errors);
+        assert_eq!(output.green.text(), source, "lossless reconstruction");
+        assert_eq!(output.module.items.len(), 2, "{source:?}");
+        let annotation = &output.module.items[0];
+        assert_eq!(annotation.kind, ItemKind::Annotation, "{source:?}");
+        assert_eq!(annotation.name.as_deref(), Some(name), "{source:?}");
+        assert!(
+            annotation.members.is_empty(),
+            "{source:?}: an empty/comment-only body declares no member"
+        );
+        let body_range = annotation.body_range.expect("annotation body");
+        assert_eq!(
+            &source[usize::from(body_range.start())..usize::from(body_range.end())],
+            body,
+            "{source:?}: the body span is the comment-only braces"
+        );
+        assert_eq!(output.module.items[1].kind, ItemKind::Class);
+        assert_eq!(output.module.items[1].name.as_deref(), Some("After"));
+        assert!(
+            output
+                .green
+                .contains_node(SyntaxKind::AnnotationDeclaration),
+            "{source:?}: the CST records the annotation declaration"
+        );
+    }
+}
+
+/// Both `export @interface Exported {}` and `export declare @interface
+/// AmbientAnnotation {}` are exported annotation declarations (the declaration
+/// identity the module export table and cross-file references share), and the
+/// following declaration stays its sibling. The ArkTS-only feature gate is
+/// unchanged.
+#[test]
+fn parser_accepts_exported_annotation_declarations_and_keeps_the_following_item() {
+    let source = "export @interface Exported {\n  value: number\n}\n@Exported({ value: 1 })\nclass After {}\n";
+    let output = parse(source);
+    assert!(output.errors.is_empty(), "{:?}", output.errors);
+    assert_eq!(output.green.text(), source, "lossless reconstruction");
+    assert_eq!(output.module.items.len(), 2);
+    let annotation = &output.module.items[0];
+    assert_eq!(annotation.kind, ItemKind::Annotation);
+    assert_eq!(annotation.name.as_deref(), Some("Exported"));
+    assert!(
+        annotation.is_export,
+        "the export modifier belongs to the item"
+    );
+    assert_eq!(
+        annotation
+            .members
+            .iter()
+            .map(|member| member.name.as_deref())
+            .collect::<Vec<_>>(),
+        [Some("value")]
+    );
+    assert_eq!(output.module.items[1].kind, ItemKind::Class);
+    assert_eq!(output.module.items[1].name.as_deref(), Some("After"));
+    assert!(output.module.items[1].has_decorator("Exported"));
+
+    let source = "export declare @interface AmbientAnnotation {}\nclass Tail {}\n";
+    let output = parse(source);
+    assert!(output.errors.is_empty(), "{:?}", output.errors);
+    assert_eq!(output.green.text(), source, "lossless reconstruction");
+    assert_eq!(output.module.items.len(), 2);
+    assert_eq!(output.module.items[0].kind, ItemKind::Annotation);
+    assert_eq!(
+        output.module.items[0].name.as_deref(),
+        Some("AmbientAnnotation")
+    );
+    assert!(output.module.items[0].is_export);
+    assert!(output.module.items[0].members.is_empty());
+    assert_eq!(output.module.items[1].name.as_deref(), Some("Tail"));
+
+    let gated = parse_with_config("export @interface Gated {}\n", ParseConfig::typescript());
+    assert_eq!(
+        error_kinds(&gated.errors),
+        [SyntaxErrorKind::UnexpectedToken]
+    );
+}

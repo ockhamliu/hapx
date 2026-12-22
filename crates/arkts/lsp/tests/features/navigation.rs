@@ -3962,3 +3962,105 @@ fn label_head(label: &str) -> &str {
     let end = label.find([':', '(', '<']).unwrap_or(label.len());
     &label[..end]
 }
+
+/// `export @interface` is a declaration in the module export table: the import
+/// binding, the decorator use in the importing file and the decorator use in
+/// the declaring file must all answer the same declaration identity — before
+/// the parser accepted the modifier form, the declaration was only a local
+/// statement and neither cross-file occurrence had that identity.
+#[test]
+fn an_exported_annotation_keeps_one_declaration_identity_across_files() {
+    const LIB: &str =
+        "export @interface Ann {\n  value: number\n}\n@Ann({ value: 1 })\nexport class Marked {}\n";
+    const PAGE: &str = "import { Ann, Marked } from './annotations';\n@Ann({ value: 2 })\nclass Page {}\nconst marked: Marked = new Marked();\n";
+
+    let mut project = Project::new(&[ModuleSpec::module("entry", "entry/src/main/ets")]);
+    let page = project.open("entry/src/main/ets/pages/Index.ets", PAGE);
+    let annotations = project.open("entry/src/main/ets/pages/annotations.ets", LIB);
+    let snapshot = project.snapshot();
+
+    fn sorted(mut locations: Vec<lsp_types::Location>) -> Vec<lsp_types::Location> {
+        locations.sort_by_key(|location| {
+            (
+                location.uri.as_str().to_string(),
+                location.range.start.line,
+                location.range.start.character,
+            )
+        });
+        locations
+    }
+
+    let declaration = location(&annotations, LIB, "Ann", 0);
+    let import_binding = location(&page, PAGE, "Ann", 0);
+    let decorator_use = location(&page, PAGE, "Ann", 1);
+    let local_decorator_use = location(&annotations, LIB, "Ann", 1);
+    let expected = sorted(vec![
+        declaration.clone(),
+        import_binding.clone(),
+        decorator_use.clone(),
+        local_decorator_use.clone(),
+    ]);
+
+    for (uri, source, occurrence) in [
+        (&annotations, LIB, 0),
+        (&annotations, LIB, 1),
+        (&page, PAGE, 0),
+        (&page, PAGE, 1),
+    ] {
+        let at = position_of(source, "Ann", occurrence);
+        assert_eq!(
+            definition(&snapshot, uri, at),
+            Some(declaration.clone()),
+            "{uri}: occurrence {occurrence} resolves to the exported declaration"
+        );
+        assert_eq!(
+            sorted(references(&snapshot, uri, at, true)),
+            expected,
+            "{uri}: occurrence {occurrence} shares the declaration's reference set"
+        );
+    }
+
+    // The exported class next to the annotation still resolves independently.
+    assert_eq!(
+        definition(&snapshot, &page, position_of(PAGE, "Marked", 0)),
+        Some(location(&annotations, LIB, "Marked", 0))
+    );
+}
+
+/// The same identity rule for the struct's type and value use sites, so the
+/// exported `struct` declaration is one symbol for an imported type
+/// annotation and an imported `new` expression.
+#[test]
+fn an_exported_struct_keeps_one_declaration_identity_across_files() {
+    const LIB: &str = "export struct Card { value: number }\n";
+    const PAGE: &str = "import { Card } from './card';\nconst card: Card = new Card();\n";
+
+    let mut project = Project::new(&[ModuleSpec::module("entry", "entry/src/main/ets")]);
+    let page = project.open("entry/src/main/ets/pages/Index.ets", PAGE);
+    let card = project.open("entry/src/main/ets/pages/card.ets", LIB);
+    let snapshot = project.snapshot();
+
+    let declaration = location(&card, LIB, "Card", 0);
+    for occurrence in 0..3 {
+        let at = position_of(PAGE, "Card", occurrence);
+        assert_eq!(
+            definition(&snapshot, &page, at),
+            Some(declaration.clone()),
+            "occurrence {occurrence} resolves to the exported struct"
+        );
+        let refs = references(&snapshot, &page, at, true);
+        assert_eq!(refs.len(), 4, "{refs:?}");
+        assert_eq!(
+            refs.iter()
+                .filter(|location| **location == declaration)
+                .count(),
+            1,
+            "the declaration name occurs once in its own reference set"
+        );
+        assert!(
+            refs.iter()
+                .all(|location| { location.uri.as_str() == card || location.uri.as_str() == page }),
+            "{refs:?}"
+        );
+    }
+}
