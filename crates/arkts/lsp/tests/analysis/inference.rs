@@ -891,3 +891,36 @@ fn facade_reads_files_from_a_snapshot() {
             .is_none()
     );
 }
+
+// ---------------------------------------------------------------------------
+// Generic declaration return inference
+// ---------------------------------------------------------------------------
+//
+// `wrap(count)` infers `Envelope<number>` and `envelope.label` infers a union
+// of `undefined` and `string`. The declaration's generic member `payload`
+// still answers the unsubstituted `T` in HAPX; that is a recorded limitation,
+// so this test pins the two answers that are available instead of asserting
+// the gap as desired behavior. HAPX canonicalizes the optional union as
+// `undefined | string`; the assertion below spells that order explicitly.
+//
+// Coverage: `a_generic_declaration_return_is_inferred_for_a_written_argument`.
+
+#[test]
+fn a_generic_declaration_return_is_inferred_for_a_written_argument() {
+    let source = "\
+interface Envelope<T> {
+  readonly payload: T;
+  label?: string;
+}
+declare function wrap<T>(value: T): Envelope<T>;
+const count: number = 7;
+const envelope = wrap(count);
+const label = envelope.label;
+";
+    assert_eq!(
+        type_on(source, "const envelope").display,
+        "Envelope<number>"
+    );
+    assert_eq!(type_on(source, "wrap(count)").display, "Envelope<number>");
+    assert_eq!(type_on(source, "const label").display, "undefined | string");
+}
