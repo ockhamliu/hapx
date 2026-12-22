@@ -76,6 +76,9 @@ pub mod sdk_types;
 // rule the explicit `ets-static` grammar adds. Built lazily over the snapshot's
 // published table; never consulted for an ordinary mode.
 pub mod static_ets;
+// Static ETS primitive/literal type checks. A file-local, fail-closed stage
+// that runs only for `LanguageMode::EtsStatic`.
+pub(crate) mod static_ets_types;
 pub mod type_hierarchy;
 // The host-owned derived cache of per-parse lowerings and binder bundles. It is
 // named `semantic_cache` rather than `semantic` so it is not one letter away
