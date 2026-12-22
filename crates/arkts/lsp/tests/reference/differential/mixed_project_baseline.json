@@ -1,0 +1,200 @@
+{
+  "caseManifestSha256": "a1cf26d622e4f0b74fac28313c7b580e31f304581ec508107b2c4b3dcce7c117",
+  "fixtureSha256": {
+    "tests/fixtures/differential/mixed-project-edited/entry/src/main/ets/model.d.ts": "c117e2a0fdccc79b4fdc2aaa9769420bd21cdafff1d4d223b3e5fd9f0209cb88",
+    "tests/fixtures/differential/mixed-project/entry/src/main/ets/barrel.ts": "b8a0f6a39d27fc8b696d386d9fea60b42a921f081b543b9562eb5e31a500785a",
+    "tests/fixtures/differential/mixed-project/entry/src/main/ets/model.d.ts": "f30bd0499caf6dbe013fb42b4792f512bae1cf1e9a44307309198651c330566b",
+    "tests/fixtures/differential/mixed-project/entry/src/main/ets/pages/Index.ets": "c1e38f27e2aa0dbe34972b66d7c13a7648cac99ad1a2e667327af8dad50cc466",
+    "tests/fixtures/differential/mixed-project/entry/src/main/ets/pages/Negative.ets": "721e2a758a040416337aa1dc4586395d18aa7de0e1955367fc1a61d99bfdb1bb"
+  },
+  "results": {
+    "edited": {
+      "completions": {
+        "completion-inferred-member": [],
+        "completion-sample-member": [
+          "label",
+          "tag",
+          "value"
+        ]
+      },
+      "definitions": {
+        "def-box-call": [
+          {
+            "file": "entry/src/main/ets/pages/Index.ets",
+            "range": {
+              "end": {
+                "character": 12,
+                "line": 1
+              },
+              "start": {
+                "character": 9,
+                "line": 1
+              }
+            }
+          }
+        ],
+        "def-container-alias": [
+          {
+            "file": "entry/src/main/ets/pages/Index.ets",
+            "range": {
+              "end": {
+                "character": 28,
+                "line": 0
+              },
+              "start": {
+                "character": 19,
+                "line": 0
+              }
+            }
+          }
+        ],
+        "def-missing-negative": [],
+        "def-primary-value": [
+          {
+            "file": "entry/src/main/ets/model.d.ts",
+            "range": {
+              "end": {
+                "character": 7,
+                "line": 1
+              },
+              "start": {
+                "character": 2,
+                "line": 1
+              }
+            }
+          }
+        ],
+        "def-sample-label": [
+          {
+            "file": "entry/src/main/ets/model.d.ts",
+            "range": {
+              "end": {
+                "character": 7,
+                "line": 2
+              },
+              "start": {
+                "character": 2,
+                "line": 2
+              }
+            }
+          }
+        ]
+      },
+      "diagnostics": {
+        "entry/src/main/ets/pages/Index.ets": [],
+        "entry/src/main/ets/pages/Negative.ets": [
+          {
+            "code": 2322,
+            "end": {
+              "character": 22,
+              "line": 4
+            },
+            "start": {
+              "character": 13,
+              "line": 4
+            }
+          }
+        ]
+      },
+      "types": {
+        "type-inferred": "Box<T>",
+        "type-primary": "Box<number>",
+        "type-sample-label": "string"
+      }
+    },
+    "initial": {
+      "completions": {
+        "completion-inferred-member": [],
+        "completion-sample-member": [
+          "label",
+          "value"
+        ]
+      },
+      "definitions": {
+        "def-box-call": [
+          {
+            "file": "entry/src/main/ets/pages/Index.ets",
+            "range": {
+              "end": {
+                "character": 12,
+                "line": 1
+              },
+              "start": {
+                "character": 9,
+                "line": 1
+              }
+            }
+          }
+        ],
+        "def-container-alias": [
+          {
+            "file": "entry/src/main/ets/pages/Index.ets",
+            "range": {
+              "end": {
+                "character": 28,
+                "line": 0
+              },
+              "start": {
+                "character": 19,
+                "line": 0
+              }
+            }
+          }
+        ],
+        "def-missing-negative": [],
+        "def-primary-value": [
+          {
+            "file": "entry/src/main/ets/model.d.ts",
+            "range": {
+              "end": {
+                "character": 7,
+                "line": 1
+              },
+              "start": {
+                "character": 2,
+                "line": 1
+              }
+            }
+          }
+        ],
+        "def-sample-label": [
+          {
+            "file": "entry/src/main/ets/model.d.ts",
+            "range": {
+              "end": {
+                "character": 7,
+                "line": 2
+              },
+              "start": {
+                "character": 2,
+                "line": 2
+              }
+            }
+          }
+        ]
+      },
+      "diagnostics": {
+        "entry/src/main/ets/pages/Index.ets": [],
+        "entry/src/main/ets/pages/Negative.ets": [
+          {
+            "code": 2322,
+            "end": {
+              "character": 22,
+              "line": 4
+            },
+            "start": {
+              "character": 13,
+              "line": 4
+            }
+          }
+        ]
+      },
+      "types": {
+        "type-inferred": "Box<T>",
+        "type-primary": "Box<number>",
+        "type-sample-label": "string"
+      }
+    }
+  },
+  "schemaVersion": 1
+}
