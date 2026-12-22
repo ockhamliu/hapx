@@ -1,0 +1,33 @@
+{
+  "app": {
+    "bundleName": "com.example.mixed",
+    "versionCode": 1,
+    "versionName": "1.0.0",
+    "icon": "$media:app_icon",
+    "label": "$string:app_name",
+    "products": [
+      {
+        "name": "default",
+        "modules": ["entry"],
+        "arkTSVersion": "1.2"
+      },
+      {
+        "name": "legacy",
+        "modules": ["shared"],
+        "arkTSVersion": "1.1"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [{ "name": "default" }]
+    },
+    {
+      "name": "shared",
+      "srcPath": "./shared",
+      "targets": [{ "name": "default" }]
+    }
+  ]
+}

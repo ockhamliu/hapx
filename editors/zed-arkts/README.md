@@ -54,6 +54,41 @@ and 16 automatic projects). To pin one project, set `binary.arguments` to
 `["serve", "lsp", "--experimental", "--project-path", "/path/to/app"]`. The
 same setting accepts `--discovery`, `--scan-depth`, and `--max-projects`.
 
+### ArkTS 1.2 (static ETS)
+
+The extension does not choose an `.ets` grammar. A module uses static ETS only
+when it is selected: by its project declaration, or for the session by
+`--lang ets-static` in `binary.arguments`. The project selects it when every
+product that covers the module declares `products[].arkTSVersion: "1.2"` in
+`build-profile.json5`. That project declaration is re-read when the manifest
+changes, so it needs no restart.
+
+For a session-wide choice, add `--lang` to a **complete** argument list.
+`binary.arguments` replaces the defaults rather than extending them:
+
+```json
+{
+  "lsp": {
+    "hapx": {
+      "binary": {
+        "arguments": ["serve", "lsp", "--experimental", "--lang", "ets-static"]
+      }
+    }
+  }
+}
+```
+
+`--lang ets-static` selects the static grammar and `--lang arkts` restores
+ordinary ArkTS 1.1. The flag never changes `.ts`, `.d.ts` or `.js` parsing.
+Because the choice is fixed at startup, restart the language server after
+editing `binary.arguments`. In shared mode, include `--shared` (and any
+`--transport`/`--endpoint`) in the same list so the bridge forwards the grammar
+to the host.
+
+The equivalent wire option for another LSP client is
+`initializationOptions.hapx.languageMode` (`"arkts"` or `"ets-static"`). A
+`--lang` in `binary.arguments` wins over the client value.
+
 ### Shared host
 
 Set `settings.launch.server` to `shared` and start `hapx serve lsp-host` before

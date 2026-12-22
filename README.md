@@ -94,6 +94,39 @@ The server takes its workspace from the client's `initialize` request and
 discovers projects inside it. Use `--project-path /path/to/project` to pin an
 exact project root.
 
+### ArkTS 1.2 (static ETS) preview
+
+An `.ets` module uses the explicit static ETS grammar only when a selector
+names it, for example the project's product declaration, `--lang ets-static`,
+or an LSP client's `initializationOptions.hapx.languageMode`. The project
+selects it through the products that cover the module: every covering product
+must declare `products[].arkTSVersion: "1.2"` in `build-profile.json5`. The
+command line can select the grammar for one run with `--lang ets-static`, and
+`--lang arkts` restores ordinary ArkTS 1.1. The selection applies to `.ets`
+sources; `.ts`, `.d.ts` and `.js` files keep their own grammar under either
+value.
+
+```sh
+hapx check --lang ets-static
+hapx fmt --lang ets-static
+hapx code definition entry/src/main/ets/Page.ets --at 12:7 --experimental --lang ets-static
+hapx serve lsp --experimental --lang ets-static
+```
+
+An LSP client may send the same choice as
+`initializationOptions.hapx.languageMode` (`"arkts"` or `"ets-static"`). A
+`--lang` on the command line wins over the client value, and the project
+declaration decides when neither is present. The choice is fixed when a session
+starts, so restart the server (or the Zed language server) after changing
+`--lang` or `binary.arguments`. A `build-profile.json5` change is a watched file:
+the server re-reads the project declaration and moves the affected modules
+without a restart.
+
+The Zed extension needs no mode setting. Select static ETS per project with
+`arkTSVersion`, or put the complete argument list in
+`lsp.hapx.binary.arguments` as shown in the
+[extension README](editors/zed-arkts/README.md#arkts-12-static-ets).
+
 ## Project status
 
 `hapx` is pre-1.0. Commands and configuration may change between releases.

@@ -454,7 +454,10 @@ pub fn start_hapx_with_toolchain(
         data_dir,
         cache_dir,
         state_dir,
-        Some(toolchain),
+        SpawnEnvironment {
+            toolchain: Some(toolchain),
+            home: None,
+        },
         extra_args,
         project_paths,
     )
@@ -475,10 +478,62 @@ pub fn start_hapx_with_project_selection(
         data_dir,
         cache_dir,
         state_dir,
-        None,
+        SpawnEnvironment {
+            toolchain: None,
+            home: None,
+        },
         extra_args,
         project_paths,
     )
+}
+
+/// The registration name [`write_controlled_missing_registration`] creates.
+pub const CONTROLLED_MISSING_TOOLCHAIN: &str = "api-0.0-ide-0.0";
+
+/// Register a toolchain whose installation has no SDK, for the missing-SDK
+/// path. Because the store is non-empty, automatic discovery does not scan the
+/// host's `$HOME/Applications`, `/Applications` (macOS), or Program Files
+/// (Windows); selecting this registration reports a missing SDK.
+pub fn write_controlled_missing_registration(data_dir: &Path) {
+    let ide = data_dir
+        .join("toolchains")
+        .join(CONTROLLED_MISSING_TOOLCHAIN)
+        .join("ide");
+    std::fs::create_dir_all(ide).expect("the controlled toolchain registration");
+}
+
+/// Spawn a session fully isolated from the developer's home: `HOME`,
+/// `HAPX_HOME` and `USERPROFILE` are `home`, `HAPX_DATA_DIR` is below
+/// `data_dir`, and no toolchain is requested. Automatic discovery is disabled
+/// for this process, so an empty store stays empty instead of scanning the
+/// host's applications directories, and the session is SDK-free.
+pub fn start_hapx_in_home(
+    home: &Path,
+    cwd: &Path,
+    data_dir: &Path,
+    cache_dir: &Path,
+    state_dir: &Path,
+    extra_args: &[&str],
+    project_paths: &[&Path],
+) -> NativeProcess {
+    start_hapx_selecting(
+        cwd,
+        data_dir,
+        cache_dir,
+        state_dir,
+        SpawnEnvironment {
+            toolchain: None,
+            home: Some(home),
+        },
+        extra_args,
+        project_paths,
+    )
+}
+
+/// The two process-environment choices a hermetic test session makes.
+struct SpawnEnvironment<'a> {
+    toolchain: Option<&'a str>,
+    home: Option<&'a Path>,
 }
 
 fn start_hapx_selecting(
@@ -486,7 +541,7 @@ fn start_hapx_selecting(
     data_dir: &Path,
     cache_dir: &Path,
     state_dir: &Path,
-    toolchain: Option<&str>,
+    environment: SpawnEnvironment<'_>,
     extra_args: &[&str],
     project_paths: &[&Path],
 ) -> NativeProcess {
@@ -515,7 +570,19 @@ fn start_hapx_selecting(
         .env_remove("HAPX_HOME")
         .env_remove("HAPX_CONFIG_DIR")
         .env_remove("HAPX_RUNTIME_DIR");
-    match toolchain {
+    if let Some(home) = environment.home {
+        command
+            .env("HOME", home)
+            .env("HAPX_HOME", home)
+            .env("USERPROFILE", home)
+            .env("HAPX_TEST_DISABLE_TOOLCHAIN_DISCOVERY", "1")
+            .env_remove("HAPX_DEVECO_ROOT")
+            .env_remove("XDG_CONFIG_HOME")
+            .env_remove("XDG_DATA_HOME")
+            .env_remove("XDG_CACHE_HOME")
+            .env_remove("XDG_STATE_HOME");
+    }
+    match environment.toolchain {
         Some(toolchain) => {
             command.env("HAPX_TOOLCHAIN", toolchain);
         }
