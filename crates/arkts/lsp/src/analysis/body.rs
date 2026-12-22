@@ -4111,7 +4111,7 @@ impl BodyLower {
                     Some("false") => Expr::Lit(Lit::Bool(false)),
                     Some("null") => Expr::Lit(Lit::Null),
                     Some("undefined") => Expr::Lit(Lit::Undefined),
-                    Some("this") => Expr::This,
+                    Some("this" | "$$this") => Expr::This,
                     _ => Expr::Name(first_identifier(node, start)),
                 }
             }
@@ -5044,7 +5044,7 @@ fn literal_expr(token: Tok<'_>) -> Expr {
             "false" => Expr::Lit(Lit::Bool(false)),
             "null" => Expr::Lit(Lit::Null),
             "undefined" => Expr::Lit(Lit::Undefined),
-            "this" => Expr::This,
+            "this" | "$$this" => Expr::This,
             _ => Expr::Name(token.text.into()),
         },
         _ => Expr::Error,
@@ -5676,7 +5676,7 @@ impl BodyLower {
                 self.expr(token.range, Expr::Template(Vec::new()))
             }
             TokenKind::Ident => match token.text {
-                "true" | "false" | "null" | "undefined" | "this" => {
+                "true" | "false" | "null" | "undefined" | "this" | "$$this" => {
                     *pos += 1;
                     self.expr(token.range, literal_expr(token))
                 }

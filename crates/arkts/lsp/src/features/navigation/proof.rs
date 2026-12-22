@@ -276,7 +276,7 @@ impl<'a> Navigation<'a> {
             },
             ReceiverClause::ThisConstructor => {
                 let (start, last) = chain_of(chain, 2)?;
-                (token_text(text, tokens[start].range) == "this"
+                (crate::analysis::arkui::is_this_receiver(token_text(text, tokens[start].range))
                     && token_text(text, tokens[last].range) == "constructor")
                     .then_some(Receiver::Different)
             }
@@ -325,7 +325,7 @@ impl<'a> Navigation<'a> {
             }
             ReceiverClause::This => {
                 let (start, _) = chain_of(chain, 1)?;
-                (token_text(text, tokens[start].range) == "this")
+                (crate::analysis::arkui::is_this_receiver(token_text(text, tokens[start].range)))
                     .then(|| self.this_receiver_proof(proof, tokens, start))
             }
             ReceiverClause::TypeName => {

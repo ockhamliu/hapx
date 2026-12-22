@@ -412,7 +412,9 @@ impl<'a> Navigation<'a> {
         &self,
         anchor: &Anchor,
     ) -> Option<Vec<(PathBuf, TextRange)>> {
-        if anchor.identifier.text == "this" && matches!(anchor.target, AnchorTarget::Local { .. }) {
+        if crate::analysis::arkui::is_this_receiver(&anchor.identifier.text)
+            && matches!(anchor.target, AnchorTarget::Local { .. })
+        {
             return None;
         }
         if self.module_alias_of_anchor(anchor).is_some() {

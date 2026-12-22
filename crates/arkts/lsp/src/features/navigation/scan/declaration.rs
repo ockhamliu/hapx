@@ -55,7 +55,10 @@ impl<'a> Navigation<'a> {
             .enumerate()
             .filter(|&(index, token)| {
                 token.kind == crate::syntax::TokenKind::Ident
-                    && token_text(declaring.document.text(), token.range) == "this"
+                    && crate::analysis::arkui::is_this_receiver(token_text(
+                        declaring.document.text(),
+                        token.range,
+                    ))
                     && self
                         .this_type_body(declaring, &tokens, index)
                         .is_some_and(|(owner, _)| owner.identity == body.identity)

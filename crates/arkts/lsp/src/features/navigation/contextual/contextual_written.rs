@@ -230,7 +230,7 @@ impl<'a> Navigation<'a> {
         if tokens[receiver].kind != TokenKind::Ident {
             return ObjectLiteralContext::Inferred;
         }
-        if token_text(text, tokens[receiver].range) == "this" {
+        if crate::analysis::arkui::is_this_receiver(token_text(text, tokens[receiver].range)) {
             let Some((body_open, side)) = self.this_owning_type_body(file, tokens, receiver) else {
                 return ObjectLiteralContext::Ambiguous;
             };

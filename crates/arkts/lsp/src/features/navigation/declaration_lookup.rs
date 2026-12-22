@@ -505,7 +505,7 @@ impl<'a> Navigation<'a> {
                         .chain_type_body(file, tokens, end, depth)
                         .map(|(body, _)| (body, Side::Instance));
                 }
-                match written == "this" {
+                match crate::analysis::arkui::is_this_receiver(written) {
                     true => self.this_type_body(file, tokens, end),
                     // A **value-flow property spelling** (`make().box`,
                     // `new Box().box`) is no lexical name: the identity axis's
@@ -550,7 +550,7 @@ impl<'a> Navigation<'a> {
         }
         let text = file.document.text();
         let written = token_text(text, tokens[end].range);
-        if written == "this" {
+        if crate::analysis::arkui::is_this_receiver(written) {
             return false;
         }
         let Some(AnchorTarget::Local { path, name_range }) =

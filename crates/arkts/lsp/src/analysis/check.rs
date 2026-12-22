@@ -563,6 +563,18 @@ pub fn diagnostics_with_selection(
             text,
             snapshot.sdk.compile_sdk_level(),
         ));
+        // The ArkUI two-way-binding member check: a `$$this.member` read the
+        // component member model proves absent reports TS 2339 at the member
+        // token. The surface it reads is the one completion and navigation
+        // read; an incomplete or degraded surface stays silent.
+        diagnostics.extend(crate::analysis::two_way_binding::diagnostics(
+            snapshot,
+            file_id,
+            &parsed.output,
+            text,
+            &semantics,
+            token_slice,
+        ));
         let hir = snapshot.arkui_hir_of(&parsed, parse_config);
         // The ArkUI linter's `init-list-component` rule (reference `etsLint`
         // id `invalidInitOfList`): a `List` in a build/builder body needs both

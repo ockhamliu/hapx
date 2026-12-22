@@ -1081,3 +1081,7 @@ path = "tests/project/environment.rs"
 [[test]]
 name = "shared_host"
 path = "tests/shared_host.rs"
+
+[[test]]
+name = "two_way_binding"
+path = "tests/features/two_way_binding.rs"

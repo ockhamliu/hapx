@@ -456,7 +456,10 @@ impl<'a> Navigation<'a> {
             }
             TypeBodyClause::This => {
                 if tokens.get(end).map(|token| token.kind) != Some(TokenKind::Ident)
-                    || token_text(text, tokens[end].range) != "this"
+                    || !crate::analysis::arkui::is_this_receiver(token_text(
+                        text,
+                        tokens[end].range,
+                    ))
                 {
                     return TypeBodyAnswer::NotThisShape;
                 }
@@ -579,7 +582,7 @@ impl<'a> Navigation<'a> {
             }
             _ => {
                 let name = token_text(text, tokens[last].range);
-                if token_text(text, tokens[start].range) == "this" {
+                if crate::analysis::arkui::is_this_receiver(token_text(text, tokens[start].range)) {
                     let (body, side) = self.this_type_body(file, tokens, start)?;
                     let identity = body.identity;
                     return self.member_type_body_identity(

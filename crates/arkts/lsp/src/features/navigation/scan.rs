@@ -246,7 +246,7 @@ impl<'a> Navigation<'a> {
         include_declaration: bool,
         scope: OccurrenceScope<'_>,
     ) -> Vec<Occurrence> {
-        if anchor.identifier.text == "this"
+        if crate::analysis::arkui::is_this_receiver(&anchor.identifier.text)
             && let AnchorTarget::Local { name_range, .. } = &anchor.target
         {
             let mut occurrences = self.this_occurrences(&anchor.file, *name_range, scope);

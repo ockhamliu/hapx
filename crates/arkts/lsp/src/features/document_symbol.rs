@@ -808,7 +808,11 @@ fn callee_before(tokens: &[OutlineToken], open: usize) -> Option<(String, bool)>
         .and_then(|index| tokens.get(index))
         .is_some_and(|token| token.text == "new");
     Some((
-        callee.strip_prefix("this.").unwrap_or(&callee).to_string(),
+        callee
+            .strip_prefix("this.")
+            .or_else(|| callee.strip_prefix("$$this."))
+            .unwrap_or(&callee)
+            .to_string(),
         is_new,
     ))
 }

@@ -221,7 +221,7 @@ impl<'a> Navigation<'a> {
             }
             Some(TokenKind::Ident) => {
                 let written = token_text(text, tokens[end].range);
-                match written == "this" {
+                match crate::analysis::arkui::is_this_receiver(written) {
                     true => self.this_is_object_literal(file, tokens, end),
                     false => self.name_is_object_literal(file, tokens, end, written, depth),
                 }
@@ -324,7 +324,7 @@ impl<'a> Navigation<'a> {
             }
             TokenKind::Ident => {
                 let written = token_text(text, tokens[end].range);
-                match written == "this" {
+                match crate::analysis::arkui::is_this_receiver(written) {
                     true => self.enclosing_object_literal_group(file, tokens, end),
                     false => self.name_object_literal_group(file, tokens, end, written, depth),
                 }

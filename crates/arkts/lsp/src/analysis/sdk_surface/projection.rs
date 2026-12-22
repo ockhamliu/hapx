@@ -591,7 +591,7 @@ impl SdkSurface<'_, '_> {
                         complete,
                         degraded,
                     })
-                } else if name == "this" {
+                } else if crate::analysis::arkui::is_this_receiver(name) {
                     self.component_instance(module, token)
                 } else {
                     self.named_value_at(module, text, tokens, end, name, depth)
