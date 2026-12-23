@@ -42,7 +42,7 @@ fn main() -> Result<()> {
             Ok(())
         }
         _ => bail!(
-            "Usage: cargo run --locked -p xtask -- release <version|package|draft|pr|notice TARGET>"
+            "Usage:\n  cargo run --locked -p xtask -- release <version|package|draft|pr|notice TARGET>"
         ),
     }
 }
