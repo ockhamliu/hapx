@@ -106,6 +106,15 @@ impl LoaderIo for ProjectIo {
             .read(self.inner.as_ref(), file)
             .map(|text| text.shared())
     }
+    fn read_bytes(&self, file: &Path, limit: usize) -> Result<Arc<[u8]>, InputError> {
+        // The same visibility gate as text; a media-preview byte read is not a
+        // text generation, so it goes straight to the inner provider (no text
+        // cache can hold a PNG).
+        if file.parent().is_some_and(|parent| self.nested(parent)) {
+            return Err(InputError::not_found(file));
+        }
+        self.inner.read_bytes(file, limit)
+    }
     fn read_file_text(&self, file: &Path) -> Result<crate::text::FileText, InputError> {
         if file.parent().is_some_and(|parent| self.nested(parent)) {
             return Err(InputError::not_found(file));

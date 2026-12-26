@@ -18,6 +18,8 @@
 //! * [`config_refs`] — `$type:name` references, their completion and their
 //!   diagnostics;
 //! * [`query`] — segment-aware completion, definition, hover and diagnostics;
+//! * [`preview`] — which media files a hover may embed and the bounded `data:`
+//!   URL it renders them as;
 //! * [`rename`] — the pure references/rename rules over one identity: the
 //!   occurrence table, the resolution rule that decides which uses belong to
 //!   it, and the fail-closed rename planner;
@@ -77,6 +79,7 @@ pub mod discover;
 pub mod ets;
 pub mod index;
 pub mod model;
+pub mod preview;
 pub mod query;
 pub mod rename;
 pub mod sys_raw;
@@ -100,7 +103,9 @@ pub use ets::{
     DecodedLiteral, LiteralSegment, RCall, ResourceRefParse, decode_literal, parse_reference,
     r_calls_in,
 };
-pub use index::{ResourceIndex, ResourceInputs, ScopeCoverage, build_index};
+pub use index::{
+    ResourceIndex, ResourceInputs, ScopeCoverage, build_index, build_index_with_previews,
+};
 pub use model::{
     RCompletionItem, RCompletionOutcome, RDefinitionOutcome, RDefinitionTarget, RHoverOutcome,
     ResourceCompleteness, ResourceDecl, ResourceDependencyKind, ResourceId, ResourceKind,

@@ -42,6 +42,10 @@ crossbeam-channel = "0.5"
 # installed toolchain; `config_lang/schema/registry.rs` records the provenance
 # and why nothing is bundled.
 flate2 = "1.1"
+# Standard base64 for the `data:` URLs a media-resource hover embeds
+# (`resources/preview.rs`): the hover client's Markdown renderer accepts that one
+# form.
+base64 = "0.22"
 # The shared configuration-language boundary: the lossless
 # JSON/JSON5/JSONC CST, its semantic acceptance and the shared dialect/role
 # vocabulary. The LSP keeps the schema, name, path and resource layers on top;
@@ -788,6 +792,10 @@ path = "tests/resources/lsp_references_rename.rs"
 [[test]]
 name = "resource_lsp_sys_rawfile"
 path = "tests/resources/lsp_sys_rawfile.rs"
+
+[[test]]
+name = "resource_media_preview"
+path = "tests/resources/media_preview.rs"
 
 [[test]]
 name = "resource_navigation"

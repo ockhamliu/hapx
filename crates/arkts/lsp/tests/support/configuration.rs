@@ -33,8 +33,30 @@ pub const ELEMENT: &str = "/c/routing/entry/src/main/resources/base/element/stri
 pub const ELEMENT_DRAFT: &str = "/c/routing/entry/src/main/resources/base/element/draft.json";
 /// A qualifier variant of the same `app.string.app_name` identity.
 pub const ELEMENT_DARK: &str = "/c/routing/entry/src/main/resources/dark/element/string.json";
-/// A binary media resource: present in the listing, never read.
+/// A binary media resource: present in the listing with its (bounded) bytes.
 pub const MEDIA: &str = "/c/routing/entry/src/main/resources/base/media/icon.png";
+/// A qualified media variant of the same `app.media.icon` identity. It is not
+/// in the shared fixture's loader map by default: the preview tests add it
+/// with [`arkts_lsp::base_db::MemLoaderIo::add_bytes`] to keep every other
+/// test's published inputs unchanged.
+pub const MEDIA_DARK: &str = "/c/routing/entry/src/main/resources/dark/media/icon.png";
+/// A valid 1x1 opaque black PNG, a distinct payload from [`MEDIA_BYTES`].
+pub const MEDIA_DARK_BYTES: &[u8] = &[
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+    0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1f, 0x15, 0xc4,
+    0x89, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x44, 0x41, 0x54, 0x78, 0xda, 0x63, 0x60, 0x60, 0x60, 0xf8,
+    0x0f, 0x00, 0x01, 0x04, 0x01, 0x00, 0x80, 0xbb, 0xd1, 0x5b, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45,
+    0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
+];
+/// The base media file's bytes: a valid 1x1 transparent PNG, so a preview is
+/// real image data rather than an arbitrary byte string.
+pub const MEDIA_BYTES: &[u8] = &[
+    0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, b'I', b'H', b'D', b'R',
+    0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1f, 0x15, 0xc4,
+    0x89, 0x00, 0x00, 0x00, 0x0d, b'I', b'D', b'A', b'T', 0x78, 0xda, 0x63, 0xf8, 0xcf, 0xc0, 0xf0,
+    0x1f, 0x00, 0x05, 0x00, 0x01, 0xff, 0x56, 0xc7, 0x2f, 0x0d, 0x00, 0x00, 0x00, 0x00, b'I', b'E',
+    b'N', b'D', 0xae, 0x42, 0x60, 0x82,
+];
 pub const BUILD_PROFILE: &str = "/c/routing/entry/build-profile.json5";
 pub const DEVECO: &str = "/c/deveco/api-1.0-ide-1.0.0";
 pub const PAGE: &str = "/c/routing/entry/src/main/ets/pages/Index.ets";
@@ -290,7 +312,7 @@ pub fn io() -> Arc<MemLoaderIo> {
             ELEMENT_DARK,
             "{\n  \"string\": [\n    { \"name\": \"app_name\", \"value\": \"Dark\" }\n  ]\n}\n",
         )
-        .add_file(MEDIA, "")
+        .add_bytes(MEDIA, MEDIA_BYTES)
         .add_file(ELEMENT_DRAFT, "{ }\n")
         .add_file(MAIN_PAGES, MAIN_PAGES_TEXT)
         .add_file(BACKUP_CONFIG, BACKUP_CONFIG_TEXT)
@@ -485,6 +507,9 @@ fn surface() {
         ELEMENT_DRAFT,
         ELEMENT_DARK,
         MEDIA,
+        MEDIA_BYTES,
+        MEDIA_DARK,
+        MEDIA_DARK_BYTES,
         BUILD_PROFILE,
         DEVECO,
         PAGE,
