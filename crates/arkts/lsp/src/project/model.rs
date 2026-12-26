@@ -946,8 +946,11 @@ fn hex_digest(bytes: impl AsRef<[u8]>) -> String {
 
 /// SHA-256 over the canonical sorted list of `(relative path, file content)`
 /// of the manifest files only (build profile, app scope, per-module
-/// `module.json5`/`oh-package.json5`/lock file). Source files do not feed
-/// the digest.
+/// `module.json5`/`oh-package.json5`/lock file) and every referenced
+/// `tsconfig.json` chain input, including inherited bases, package metadata and
+/// paths that were missing on the last resolution. A missing path contributes
+/// its bytes only once it exists; retaining it lets that creation change the
+/// digest. Source files do not feed the digest.
 pub fn config_digest(root: &Path) -> String {
     let profile = crate::base_db::read_bytes_within_limit(&root.join("build-profile.json5"))
         .ok()
@@ -1056,6 +1059,18 @@ fn digest_for(root: &Path, profile: Option<&BuildProfile>) -> String {
         root.join("build-profile.json5"),
         layout::app_scope_manifest_path(root),
     ];
+    // A `tsconfig.json` extends chain is part of the compiler configuration:
+    // an edit to an inherited base, a package redirect, or the creation of a
+    // previously missing base changes the effective checker settings, so it has
+    // to move the project's configuration identity (and every result ID derived
+    // from it), not just the one file's input revision. The resolver retains
+    // missing references for exactly this reason.
+    paths.extend(
+        super::compiler_settings::CompilerSettings::load(root)
+            .files()
+            .iter()
+            .cloned(),
+    );
     if let Some(profile) = profile {
         for module in &profile.modules {
             // A `srcPath` that escapes the root names no project manifest:

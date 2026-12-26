@@ -719,6 +719,14 @@ fn base_status(base: &BaseStatus) -> Value {
     fields.insert("inputBytes".to_owned(), json!(base.input_bytes));
     fields.insert("documents".to_owned(), json!(base.documents));
     fields.insert(
+        "compilerSettings".to_owned(),
+        json!({
+            "strictNullChecks": base.compiler_settings.strict_null_checks(),
+            "source": base.compiler_settings.source(),
+            "issues": base.compiler_settings.issues(),
+        }),
+    );
+    fields.insert(
         "memberCandidates".to_owned(),
         json!({
             "residentBytes": base.member_candidates.accounted_partition_bytes(),

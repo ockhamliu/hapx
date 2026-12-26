@@ -99,6 +99,7 @@ use crate::config_lang::{
     SchemaMirror, SchemaReader, SchemaRegistry, adapter_plan, build_name_index, build_path_index,
     detect_version, load_registry_with_mirror,
 };
+use crate::project::compiler_settings::CompilerSettings;
 use crate::project::discover::is_project_manifest;
 use crate::project::model::ProjectModel;
 use crate::project::product::{ProductLimits, ProductPlan};
@@ -555,6 +556,9 @@ pub struct AnalysisHost {
     session: u64,
     project: Arc<ProjectModel>,
     sdk: Arc<SdkModel>,
+    /// The project compiler settings the checker applies. Loaded from the
+    /// project's `tsconfig.json` chain and refreshed with the project model.
+    compiler_settings: CompilerSettings,
     /// Replaced project/SDK/config/input values awaiting off-thread drop
     /// Measurement plus ownership transfer; never read by a
     /// query.
@@ -955,7 +959,24 @@ fn next_session() -> u64 {
 impl AnalysisHost {
     /// A host that reads through the production filesystem provider.
     pub fn new(project: Arc<ProjectModel>, sdk: Arc<SdkModel>) -> AnalysisHost {
+        let compiler_settings = CompilerSettings::load(&project.root);
         AnalysisHost::with_loader_io(project, sdk, Arc::new(FsLoaderIo))
+            .with_compiler_settings(compiler_settings)
+    }
+
+    /// Replace the project compiler settings this host applies.
+    ///
+    /// The constructor loads them from the project's `tsconfig.json` chain;
+    /// this builder exists for an embedder that already resolved the settings
+    /// (or for a test that needs a known value without writing a fixture).
+    pub fn with_compiler_settings(mut self, settings: CompilerSettings) -> AnalysisHost {
+        self.compiler_settings = settings;
+        self
+    }
+
+    /// The effective compiler settings of this host.
+    pub fn compiler_settings(&self) -> &CompilerSettings {
+        &self.compiler_settings
     }
 
     /// A host whose loads read through `io` (hermetic fixtures, recorded
@@ -986,6 +1007,7 @@ impl AnalysisHost {
             last_retirement_refusal: None,
             project,
             sdk,
+            compiler_settings: CompilerSettings::default(),
             loader_io,
             inputs,
             vfs: Arc::new(Vfs::new()),
@@ -4999,6 +5021,11 @@ impl AnalysisHost {
         keep_enumeration: bool,
         retirement: &mut super::retire::RetirementPermit,
     ) {
+        // The compiler configuration follows the project model. A watcher
+        // batch can move only a `tsconfig.json` base, so the digest moves and
+        // this replacement runs even though no manifest changed; the checks
+        // must see the new setting before the next snapshot.
+        let compiler_settings = CompilerSettings::load(&project.root);
         let project_source_roots = ProjectSourceRoots::from_project(&project);
         let mut source_roots = project_source_roots.registry();
         for raw in 0..self.vfs.len() {
@@ -5042,6 +5069,7 @@ impl AnalysisHost {
         let _ = inputs.take_publish_work();
 
         let previous_project = std::mem::replace(&mut self.project, project);
+        self.compiler_settings = compiler_settings;
         retirement.retire(previous_project);
         self.config_project_replacements = self
             .config_project_replacements
@@ -5160,6 +5188,7 @@ impl AnalysisHost {
         // The epoch is captured here, with the frozen inputs.
         .with_dependency_epochs(self.dependency_epochs.clone())
         .with_canonical_paths(self.canonical_paths.clone())
+        .with_compiler_settings(self.compiler_settings.clone())
     }
 
     /// Paths whose provider/private-input charges survive the current host
@@ -5657,7 +5686,8 @@ pub(crate) fn published_inputs_snapshot(
         InputObservation::new(snapshot.input_completeness(), snapshot.load_generation()),
         documents,
         file_revisions,
-    );
+    )
+    .with_compiler_settings(snapshot.compiler_settings().clone());
     (view, work)
 }
 
@@ -5844,6 +5874,7 @@ pub(crate) fn overlay_snapshot(
         documents,
         file_revisions,
     )
+    .with_compiler_settings(base.compiler_settings().clone())
 }
 
 /// The provider seam of [`published_inputs_snapshot`]: it answers nothing, so a

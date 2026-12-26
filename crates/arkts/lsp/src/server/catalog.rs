@@ -937,7 +937,7 @@ pub const METHODS: &[MethodEntry] = &[
         PLANNED,
         Entry::Absent,
         None,
-        "The discovery strategy is fixed at initialize; the notification is acknowledged with a restart requirement instead of silently changing the running plan.",
+        "Acknowledged without reloading: discovery/SDK selection is fixed at initialize and needs a restart, while project compiler settings are file-driven (`tsconfig.json`, including inherited and package-redirected bases) and refresh through `workspace/didChangeWatchedFiles` with the selected project and SDK preserved. External bases are watched relatively when the client supports it; otherwise a client-reported event is required.",
     ),
     entry(
         Section::Workspace,

@@ -14,6 +14,7 @@
 //! typed model; the CLI's lenient projection lives in
 //! `hapx_project::compat` and is not used here.
 
+pub mod compiler_settings;
 pub mod discover;
 pub mod model;
 pub mod product;
@@ -24,6 +25,7 @@ pub mod scope;
 // `project::layout::…`, `project::target_selection::…`) stay valid.
 pub use hapx_project::{layout, manifest, target_selection};
 
+pub use compiler_settings::{CompilerSettings, MAX_CONFIG_FILES, MAX_EXTENDS_DEPTH, TSCONFIG_FILE};
 pub use discover::{
     CANCEL_CHECK_ENTRIES, WalkBudget, WalkReport, collect_files, collect_files_with_cancellation,
     is_source_file, walk_and_collect, walk_and_collect_with_cancellation,

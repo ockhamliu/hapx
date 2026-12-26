@@ -19,11 +19,18 @@ pub const SOURCE_EXTENSIONS: &[&str] = &["ets", "ts", "json5", "json"];
 ///
 /// [`ProjectModel::discover`](crate::project::model::ProjectModel::discover)
 /// reads exactly these: `build-profile.json5` at the project root,
-/// `<module>/src/main/module.json5` and `<module>/oh-package.json5`. A change
-/// to one of them can move a module, a source root or a dependency set, so it
-/// is the trigger for project rediscovery rather than a single-file input
-/// update.
-pub const PROJECT_MANIFESTS: &[&str] = &["build-profile.json5", "module.json5", "oh-package.json5"];
+/// `<module>/src/main/module.json5` and `<module>/oh-package.json5`, plus the
+/// project's `tsconfig.json` compiler configuration. A change to one of them
+/// can move a module, a source root, a dependency set or a checker setting, so
+/// it is the trigger for project rediscovery rather than a single-file input
+/// update. An inherited tsconfig base is handled by the compiler-settings
+/// resolver and watched by path, because it need not be named `tsconfig.json`.
+pub const PROJECT_MANIFESTS: &[&str] = &[
+    "build-profile.json5",
+    "module.json5",
+    "oh-package.json5",
+    "tsconfig.json",
+];
 
 /// Whether `path` is one of the manifests discovery reads ([`PROJECT_MANIFESTS`]).
 ///
@@ -500,6 +507,7 @@ mod tests {
     fn project_manifests_are_matched_by_name_at_any_depth() {
         for path in [
             "/p/build-profile.json5",
+            "/p/tsconfig.json",
             "/p/entry/src/main/module.json5",
             "/p/entry/oh-package.json5",
             "/p/oh_modules/dep/oh-package.json5",

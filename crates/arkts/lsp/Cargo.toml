@@ -938,6 +938,10 @@ name = "type_check"
 path = "tests/analysis/type_diagnostics.rs"
 
 [[test]]
+name = "compiler_settings"
+path = "tests/analysis/compiler_settings.rs"
+
+[[test]]
 name = "type_ide"
 path = "tests/features/type_ide.rs"
 

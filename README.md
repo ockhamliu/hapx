@@ -94,6 +94,25 @@ The server takes its workspace from the client's `initialize` request and
 discovers projects inside it. Use `--project-path /path/to/project` to pin an
 exact project root.
 
+## Project compiler settings
+
+The project's `tsconfig.json` is part of the analysis configuration that
+`hapx` reads. An inherited `strictNullChecks: false` (directly or through an
+`extends` base) suppresses the strict-null type diagnostics while independent
+ArkTS restriction checks keep running. Editing `tsconfig.json` or one of its
+bases is picked up through the watched-file path, without restarting the
+server and without changing the selected project or SDK. A base outside the
+workspace is registered as a relative watcher when the client advertises
+`relative_pattern_support`; otherwise the server refreshes it when the client
+reports the external path. A base introduced after the registration was sent
+is picked up after a client event or a server restart. The effective value
+and the file that supplied it are reported in `arkts/workspaceStatus`; external
+paths are rendered relative to the project rather than as absolute host paths.
+
+Discovery mode, scan depth, project budget and SDK selection are fixed when the
+server initializes. Restart the server after changing those settings or the
+selected toolchain.
+
 ## Project status
 
 `hapx` is pre-1.0. Commands and configuration may change between releases.
