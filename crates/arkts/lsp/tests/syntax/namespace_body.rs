@@ -32,7 +32,7 @@
 use arkts_lsp::analysis::scope::bind_parsed;
 use arkts_lsp::syntax::error::SyntaxErrorKind;
 use arkts_lsp::syntax::{ItemKind, ParseOutput, SyntaxKind, parse};
-use arkts_lsp_test_support::parsing::find_node;
+use arkts_lsp_test_support::parsing::{find_node, node_texts};
 
 /// Statement keywords that must never surface as member *names* inside a
 /// namespace body (the `4f21e4f` regression read each of them as a field).
@@ -288,4 +288,41 @@ fn class_struct_and_interface_bodies_keep_reporting() {
         )]
     );
     assert_eq!(output.module.items[0].kind, ItemKind::Class);
+}
+
+// ---------------------------------------------------------------------------
+// Identifier module declarations
+// ---------------------------------------------------------------------------
+//
+// Top-level identifier `namespace`/`module` declarations survive parsing. The
+// string-literal external-module form (`declare module 'test';`) is not
+// modeled by HAPX's namespace parser; that positive case is omitted here and
+// recorded as a known limitation rather than committed as an expected error.
+//
+// HAPX also flattens the dotted `Foo.Bar` spelling into one `Foo` item
+// (`ItemKind::Namespace`) and collapses `module`/`namespace` onto the same
+// kind; no separate `Bar` kind is modeled, so this test asserts only the
+// top-level facts. Coverage:
+// `identifier_module_declarations_keep_their_top_level_shapes`.
+
+#[test]
+fn identifier_module_declarations_keep_their_top_level_shapes() {
+    let source = "namespace Foo.Bar {}\nmodule Baz {}\n";
+    let output = assert_clean(source);
+    assert_eq!(
+        output
+            .module
+            .items
+            .iter()
+            .map(|item| (item.kind, item.name.as_deref()))
+            .collect::<Vec<_>>(),
+        [
+            (ItemKind::Namespace, Some("Foo")),
+            (ItemKind::Namespace, Some("Baz")),
+        ]
+    );
+    assert_eq!(
+        node_texts(&output.green, SyntaxKind::NamespaceDeclaration),
+        ["namespace Foo.Bar {}", "module Baz {}"]
+    );
 }

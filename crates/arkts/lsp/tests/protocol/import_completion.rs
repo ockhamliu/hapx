@@ -17,11 +17,11 @@ use std::thread::JoinHandle;
 
 use arkts_lsp::base_db::MemLoaderIo;
 use arkts_lsp::text::{path_to_uri, uri_to_path};
-use arkts_lsp_test_support::coords::{offset_of, position_at, position_of};
+use arkts_lsp_test_support::coords::{offset_of, position_at, position_of, range_of};
 use arkts_lsp_test_support::protocol::{
     INITIALIZE_ID, definition_request, did_open, expect_ok_response, hover_request,
-    initialize_request, initialized, receive_response, shutdown_session, spawn_server_with_io,
-    uri_of,
+    initialize_request, initialized, receive_response, receive_result, shutdown_session,
+    spawn_server_with_io, uri_of,
 };
 use arkts_lsp_test_support::sdk_fixture::{
     ABILITY_DECLARATION_NAME, ABILITY_DECLARATION_REL, EXAMPLE_KIT_NAME, Materialized, PAGE_REL,
@@ -30,7 +30,7 @@ use arkts_lsp_test_support::sdk_fixture::{
 use lsp_server::{Connection, Message};
 use lsp_types::{
     CompletionItem, CompletionList, CompletionResponse, CompletionTextEdit, Documentation,
-    HoverContents, MarkupKind, Position, TextEdit,
+    GotoDefinitionResponse, HoverContents, Location, MarkupKind, Position, TextEdit,
 };
 use serde_json::{Value, json};
 
@@ -864,6 +864,131 @@ fn repeated_code_actions_read_nothing_beyond_the_first() {
         harness.io.read_count(),
         reads_after_first,
         "a repeated code action reads nothing"
+    );
+
+    harness.shutdown();
+}
+
+// ---------------------------------------------------------------------------
+// Mixed-extension project through the protocol
+// ---------------------------------------------------------------------------
+//
+// This is the protocol-surface companion to the resolution-level mixed fixture:
+// a `.ets` page imports from a `.ts` type-only barrel whose declarations live
+// in a `.d.ts` file. It pins the definition URI/range the editor receives and
+// the completion list after the dependency is edited.
+//
+// Coverage: `a_mixed_extension_barrel_defines_and_completes_after_the_declaration_is_edited`.
+
+const MIXED_PAGE: &str = "\
+import type { Envelope } from '../lib/barrel';
+const probe = mak";
+const MIXED_BARREL_REL: &str = "entry/src/main/ets/lib/barrel.ts";
+const MIXED_MODEL_REL: &str = "entry/src/main/ets/lib/model.d.ts";
+const MIXED_BARREL: &str = "\
+export type { Envelope as WrappedEnvelope } from './model';
+export * from './model';
+";
+const MIXED_MODEL: &str = "\
+export interface Envelope<T> {
+  readonly payload: T;
+  label?: string;
+}
+export type PayloadOf<T> = T extends Envelope<infer Payload> ? Payload : never;
+export declare function wrap<T>(value: T): Envelope<T>;
+";
+const MIXED_MODEL_EDITED: &str = "\
+export interface Envelope<T> {
+  readonly payload: T;
+  label?: string;
+}
+export type PayloadOf<T> = T extends Envelope<infer Payload> ? Payload : never;
+export declare function wrap<T>(value: T): Envelope<T>;
+export declare function makeBundle<T>(value: T): Envelope<T>;
+";
+
+fn one_protocol_location(value: serde_json::Value) -> Location {
+    let response: GotoDefinitionResponse =
+        serde_json::from_value(value).expect("a definition response");
+    match response {
+        GotoDefinitionResponse::Scalar(location) => location,
+        GotoDefinitionResponse::Array(mut locations) => {
+            assert_eq!(locations.len(), 1, "exactly one location: {locations:?}");
+            locations.pop().expect("one location")
+        }
+        GotoDefinitionResponse::Link(mut links) => {
+            assert_eq!(links.len(), 1, "exactly one link: {links:?}");
+            let link = links.pop().expect("one link");
+            Location {
+                uri: link.target_uri,
+                range: link.target_selection_range,
+            }
+        }
+    }
+}
+
+#[test]
+fn a_mixed_extension_barrel_defines_and_completes_after_the_declaration_is_edited() {
+    let harness = Harness::start(
+        sdk_fixture()
+            .project_file(PAGE_REL, MIXED_PAGE)
+            .project_file(MIXED_BARREL_REL, MIXED_BARREL)
+            .project_file(MIXED_MODEL_REL, MIXED_MODEL),
+    );
+    harness.handshake();
+    harness.open(MIXED_PAGE);
+    let page_uri = harness.page_uri();
+
+    // The page's type-only binding reaches the `.d.ts` declaration through the
+    // `.ts` barrel; the protocol answer carries the exact target URI and range.
+    harness.send(definition_request(
+        90,
+        &page_uri,
+        position_of(MIXED_PAGE, "Envelope", 0),
+    ));
+    let target = one_protocol_location(receive_result(&harness.connection, 90));
+    let model_path = harness.fixture.project_root.join(MIXED_MODEL_REL);
+    assert_eq!(target.uri.as_str(), path_to_uri(&model_path));
+    assert_eq!(target.range, range_of(MIXED_MODEL, "Envelope", 0));
+
+    let position = position_at(MIXED_PAGE, offset_of(MIXED_PAGE, "mak", 0) + "mak".len());
+    let before = harness.completion(91, position);
+    assert!(
+        before
+            .items
+            .iter()
+            .all(|item| label_head(&item.label) != "makeBundle"),
+        "the new export is absent before the declaration edit: {:?}",
+        before
+            .items
+            .iter()
+            .map(|item| &item.label)
+            .collect::<Vec<_>>()
+    );
+
+    // Open the declaration, edit it through the editor overlay, and ask the
+    // page for import completion again; the new export is now offered.
+    let model_uri = path_to_uri(&model_path);
+    harness.send(did_open(&model_uri, 1, MIXED_MODEL));
+    harness.send(full_change(&model_uri, 2, MIXED_MODEL_EDITED));
+    let list = harness.completion(92, position);
+    let candidates: Vec<&CompletionItem> = list
+        .items
+        .iter()
+        .filter(|item| label_head(&item.label) == "makeBundle")
+        .collect();
+    assert!(
+        !candidates.is_empty(),
+        "the edited export is offered: {:?}",
+        list.items
+            .iter()
+            .map(|item| &item.label)
+            .collect::<Vec<_>>()
+    );
+    let notes: Vec<String> = candidates.iter().map(|item| documentation(item)).collect();
+    assert!(
+        notes.iter().any(|note| note == "from '../lib/barrel'"),
+        "the barrel's specifier is offered: {notes:?}"
     );
 
     harness.shutdown();
