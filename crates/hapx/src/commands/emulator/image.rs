@@ -353,6 +353,7 @@ fn image_versions_for_completion(downloaded_only: bool) -> Result<Vec<String>> {
         cwd,
         proxy: Default::default(),
         http: Default::default(),
+        language_mode: None,
     };
     let device = completion_option("--device-type", None)
         .and_then(|value| DeviceType::from_str(&value, true).ok())

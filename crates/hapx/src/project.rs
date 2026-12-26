@@ -106,6 +106,19 @@ impl Project {
         }
     }
 
+    /// The modules whose `build-profile.json5` products opt in to static ETS.
+    ///
+    /// Formatting is the only consumer of this formatting-time default, so the
+    /// profile is read here rather than carried on [`Project`]: that keeps the
+    /// CLI/LSP project projection (and its pinned parity snapshot) unchanged.
+    /// `hapx --lang` overrides the returned set.
+    pub fn static_ets_modules(&self) -> BTreeSet<String> {
+        read_json5(&self.root.join("build-profile.json5"))
+            .ok()
+            .map(|profile| hapx_project::compat::static_ets_modules(&profile))
+            .unwrap_or_default()
+    }
+
     /// Resolve formatting's module selection.
     ///
     /// Values may be comma-separated and repeated, surrounding whitespace is

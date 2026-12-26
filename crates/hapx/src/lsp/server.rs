@@ -1998,7 +1998,14 @@ pub(crate) fn run_stdio(args: &crate::commands::serve::LspArgs, context: &Contex
         return crate::lsp::host::bridge::serve_shared(args, context);
     }
     match crate::lsp::select_backend(args.experimental) {
-        crate::lsp::LspBackend::Broker => run_broker_stdio(args, context),
+        crate::lsp::LspBackend::Broker => {
+            if context.language_mode.is_some() {
+                anyhow::bail!(
+                    "--lang selects the native ArkTS grammar and the DevEco language-server broker cannot apply it; pass --experimental to use the native server (standalone or --shared)"
+                );
+            }
+            run_broker_stdio(args, context)
+        }
         crate::lsp::LspBackend::Native => native::serve(args, context),
     }
 }

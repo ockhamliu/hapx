@@ -99,10 +99,42 @@ pub struct GlobalArgs {
         help_heading = "Project and toolchain"
     )]
     pub change_directory: Option<PathBuf>,
+    /// The `.ets` grammar: `ets-static` selects the explicit static ETS mode and `arkts` keeps ordinary ArkTS 1.1. Omitted, each project's `arkTSVersion` declaration decides. Applies to `check`, `code`, `fmt` and the native LSP; other commands accept it but do not parse `.ets`
+    #[arg(
+        long = "lang",
+        global = true,
+        value_enum,
+        value_name = "LANG",
+        help_heading = "Project and toolchain"
+    )]
+    pub language_mode: Option<LanguageModeChoice>,
     #[command(flatten)]
     pub perf: PerfArgs,
     #[command(flatten)]
     pub proxy: ProxyArgs,
+}
+
+/// The explicit `.ets` grammars `hapx --lang` can select.
+///
+/// Only the ordinary ArkTS grammar and the static ETS opt-in are selectable:
+/// TypeScript and JavaScript are decided by the file's own language, never by
+/// this flag. `ets-static` is never inferred from the `.ets` extension.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, clap::ValueEnum)]
+pub enum LanguageModeChoice {
+    #[value(name = "arkts")]
+    ArkTs,
+    #[value(name = "ets-static")]
+    EtsStatic,
+}
+
+impl LanguageModeChoice {
+    /// The parser mode this choice names.
+    pub const fn language_mode(self) -> arkts_lsp::syntax::LanguageMode {
+        match self {
+            Self::ArkTs => arkts_lsp::syntax::LanguageMode::ArkTs,
+            Self::EtsStatic => arkts_lsp::syntax::LanguageMode::EtsStatic,
+        }
+    }
 }
 
 // The on-demand performance-capture flags, shared by every subcommand.

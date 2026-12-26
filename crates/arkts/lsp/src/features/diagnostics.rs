@@ -1206,6 +1206,7 @@ pub fn result_id_for_profile(
         LanguageMode::ArkTs => 0,
         LanguageMode::TypeScript => 1,
         LanguageMode::JavaScript => 2,
+        LanguageMode::EtsStatic => 3,
     }];
     let api_level = parse_config.api_level.unwrap_or(u32::MAX).to_le_bytes();
     let syntax_features = parse_config.features.bits().to_le_bytes();

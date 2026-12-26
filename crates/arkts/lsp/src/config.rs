@@ -8,6 +8,7 @@ use crate::analysis::loader::{BatchBudget, LoadBudget};
 use crate::metrics::Level;
 use crate::metrics::proc::{ProcessReader, ProcessReaderHandle};
 use crate::project::environment::{ProjectEnvironmentHandle, ProjectEnvironmentResolver};
+use crate::syntax::LanguageMode;
 use crate::text::BackingPolicy;
 
 /// How a session looks for the HarmonyOS project it serves.
@@ -438,6 +439,59 @@ fn client_count(key: &str, value: &serde_json::Value) -> Result<usize, Discovery
         .map_err(|_| invalid_client_value(key, "a value this platform can address"))
 }
 
+/// Read the optional `.ets` grammar selection a client put in
+/// `initializationOptions.hapx.languageMode`.
+///
+/// The only accepted values are `arkts` and `ets-static`. Absent, `null` or an
+/// absent `hapx` namespace means "the client expressed no preference" so the
+/// project's own `arkTSVersion` declaration decides. A present value of another
+/// type, or an unknown mode, is an error rather than a silently ignored typo:
+/// a client that asked for a mode it did not get would draw the wrong
+/// diagnostics.
+pub fn language_mode_from_initialize_options(
+    options: Option<&serde_json::Value>,
+) -> Result<Option<LanguageMode>, String> {
+    let Some(options) = options else {
+        return Ok(None);
+    };
+    if options.is_null() {
+        return Ok(None);
+    }
+    if !options.is_object() {
+        return Err("initializationOptions must be an object".to_string());
+    }
+    let Some(hapx) = options.get("hapx") else {
+        return Ok(None);
+    };
+    if hapx.is_null() {
+        return Ok(None);
+    }
+    if !hapx.is_object() {
+        return Err("initializationOptions.hapx must be an object".to_string());
+    }
+    let Some(value) = hapx.get("languageMode") else {
+        return Ok(None);
+    };
+    if value.is_null() {
+        return Ok(None);
+    }
+    let Some(mode) = value.as_str() else {
+        return Err(
+            "initializationOptions.hapx.languageMode must be a string: arkts or ets-static"
+                .to_string(),
+        );
+    };
+    match mode.parse::<LanguageMode>() {
+        Ok(LanguageMode::ArkTs) => Ok(Some(LanguageMode::ArkTs)),
+        Ok(LanguageMode::EtsStatic) => Ok(Some(LanguageMode::EtsStatic)),
+        Ok(other) => Err(format!(
+            "initializationOptions.hapx.languageMode: `{}` is not an .ets grammar; expected arkts or ets-static",
+            other.name()
+        )),
+        Err(error) => Err(format!("initializationOptions.hapx.languageMode: {error}")),
+    }
+}
+
 /// Public entry configuration for the language server.
 ///
 /// `hapx serve lsp --experimental` builds one of these from the project and
@@ -521,6 +575,15 @@ pub struct ServerConfig {
     /// [`with_discovery`](Self::with_discovery) remains the all-fields-pinned
     /// builder for an embedder that hands over a resolved policy.
     discovery: DiscoveryPreferences,
+    /// An explicit `.ets` grammar selection for this session, fixed at
+    /// `initialize`.
+    ///
+    /// `None` means the project's `arkTSVersion` declaration decides per
+    /// module. A value is the explicit CLI choice (which wins) or the client's
+    /// `initializationOptions.hapx.languageMode`; it overrides the project's
+    /// inferred mode for every ArkTS source root. Only `arkts` and `ets-static`
+    /// are accepted here.
+    language_mode: Option<LanguageMode>,
     /// The explicit `--project-path` roots, in the order the caller gave them.
     ///
     /// Separate from the preferences because an explicit project is not a
@@ -705,6 +768,7 @@ impl ServerConfig {
             analysis_cache_bytes: None,
             persistent_index: false,
             discovery: DiscoveryPreferences::default(),
+            language_mode: None,
             explicit_projects: Vec::new(),
             verbose: false,
             #[cfg(debug_assertions)]
@@ -774,6 +838,23 @@ impl ServerConfig {
     pub fn with_explicit_projects(mut self, explicit: Vec<PathBuf>) -> Self {
         self.explicit_projects = explicit;
         self
+    }
+
+    /// Set the explicit session-wide `.ets` grammar selection.
+    ///
+    /// `None` lets each module's project `arkTSVersion` declaration decide;
+    /// `Some(ets-static)` forces static ETS and `Some(arkts)` forces ordinary
+    /// ArkTS 1.1. The CLI sets this before `initialize`; the client's
+    /// `initializationOptions.hapx.languageMode` fills it only when the CLI
+    /// left it unset, so the command line wins.
+    pub fn with_language_mode(mut self, mode: Option<LanguageMode>) -> Self {
+        self.language_mode = mode;
+        self
+    }
+
+    /// The explicit `.ets` grammar selection this session was configured with.
+    pub fn language_mode(&self) -> Option<LanguageMode> {
+        self.language_mode
     }
 
     /// The discovery values the command line supplied.
@@ -1225,6 +1306,7 @@ mod tests {
                 analysis_cache_bytes: None,
                 persistent_index: false,
                 discovery: DiscoveryPreferences::default(),
+                language_mode: None,
                 explicit_projects: Vec::new(),
                 workspace_roots: vec![PathBuf::from("/workspace/app")],
                 verbose: false,
@@ -1638,5 +1720,80 @@ mod tests {
             assert_eq!(config.effective_scan_depth(), None, "{mode}");
             assert_eq!(mode.auto_discovers(), mode != DiscoveryMode::Explicit);
         }
+    }
+
+    #[test]
+    fn initialize_language_mode_is_optional_and_strictly_read() {
+        use serde_json::json;
+
+        assert_eq!(language_mode_from_initialize_options(None), Ok(None));
+        assert_eq!(
+            language_mode_from_initialize_options(Some(&json!(null))),
+            Ok(None)
+        );
+        assert_eq!(
+            language_mode_from_initialize_options(Some(&json!({ "capabilities": {} }))),
+            Ok(None)
+        );
+        assert_eq!(
+            language_mode_from_initialize_options(Some(&json!({
+                "hapx": { "languageMode": "ets-static" }
+            }))),
+            Ok(Some(LanguageMode::EtsStatic))
+        );
+        assert_eq!(
+            language_mode_from_initialize_options(Some(&json!({
+                "hapx": { "languageMode": "arkts" }
+            }))),
+            Ok(Some(LanguageMode::ArkTs))
+        );
+        assert_eq!(
+            language_mode_from_initialize_options(Some(&json!({
+                "hapx": { "languageMode": null }
+            }))),
+            Ok(None)
+        );
+        assert!(
+            language_mode_from_initialize_options(Some(&json!({
+                "hapx": { "languageMode": "ets" }
+            })))
+            .is_err(),
+            "an unknown mode is refused, not silently ignored"
+        );
+        assert!(
+            language_mode_from_initialize_options(Some(&json!({
+                "hapx": { "languageMode": "typescript" }
+            })))
+            .is_err(),
+            "this option selects the `.ets` grammar only"
+        );
+        assert!(
+            language_mode_from_initialize_options(Some(&json!({
+                "hapx": { "languageMode": 1 }
+            })))
+            .is_err()
+        );
+        assert!(
+            language_mode_from_initialize_options(Some(&json!({
+                "hapx": { "languageMode": "ets-static" },
+                "editor": true
+            })))
+            .is_ok(),
+            "unrelated initialize options stay untouched"
+        );
+    }
+
+    #[test]
+    fn an_explicit_language_mode_is_part_of_the_session_configuration() {
+        let config = ServerConfig::new(
+            PathBuf::from("/workspace/app"),
+            PathBuf::from("/sdk"),
+            PathBuf::from("/cache"),
+        );
+        assert_eq!(config.language_mode(), None);
+        let config = config.with_language_mode(Some(LanguageMode::EtsStatic));
+        assert_eq!(config.language_mode(), Some(LanguageMode::EtsStatic));
+        let config = config.with_language_mode(Some(LanguageMode::ArkTs));
+        assert_eq!(config.language_mode(), Some(LanguageMode::ArkTs));
     }
 }

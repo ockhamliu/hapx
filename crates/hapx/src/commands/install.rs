@@ -360,6 +360,7 @@ mod tests {
             cwd: PathBuf::from("/project"),
             proxy: Default::default(),
             http: Default::default(),
+            language_mode: None,
         }
     }
 
@@ -407,6 +408,7 @@ mod tests {
             cwd: directory.path().to_path_buf(),
             proxy: Default::default(),
             http: Default::default(),
+            language_mode: None,
         };
 
         let error = handle(

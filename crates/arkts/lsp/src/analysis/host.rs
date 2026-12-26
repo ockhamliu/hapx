@@ -4075,7 +4075,13 @@ impl AnalysisHost {
         if report.manifest {
             match ProjectModel::discover_with_error(&self.project.root) {
                 Ok(project) => {
-                    let project = Arc::new(project);
+                    // Rediscovery must keep the session's explicit grammar
+                    // choice. Project inference may legitimately change with
+                    // the manifest, but an override is a property of this
+                    // host, not of the file it just re-read.
+                    let project = Arc::new(project.with_language_mode_override(
+                        self.project.effective.language_mode_override,
+                    ));
                     // A re-read that answers the model the host already serves is
                     // not a change: nothing is rebound, nothing is rebuilt and no
                     // revision moves.
@@ -7851,5 +7857,77 @@ mod tests {
             host.dependency_epochs().structural_epoch() > before,
             "an unattributable move still moves the structural epoch"
         );
+    }
+
+    /// An explicit session grammar is host state, not project state: a
+    /// manifest watcher event may rediscover the project and change the
+    /// declaration, but it must not silently undo the operator's override.
+    #[test]
+    fn a_watched_manifest_rediscovery_keeps_the_explicit_language_mode() {
+        for (version, override_mode, expected) in [
+            (None, LanguageMode::EtsStatic, LanguageMode::EtsStatic),
+            (Some("1.2"), LanguageMode::ArkTs, LanguageMode::ArkTs),
+        ] {
+            let temp = tempfile::tempdir().expect("tempdir");
+            let root = temp.path().canonicalize().expect("canonical root");
+            let write_profile = |extra: bool| {
+                let version = version
+                    .map(|value| format!(", arkTSVersion: '{value}'"))
+                    .unwrap_or_default();
+                let extra_product = if extra {
+                    format!(", {{ name: 'variant', modules: ['entry']{version} }}")
+                } else {
+                    String::new()
+                };
+                std::fs::write(
+                    root.join("build-profile.json5"),
+                    format!(
+                        "{{ modules: [{{ name: 'entry', srcPath: './entry' }}], \
+                         products: [{{ name: 'default', modules: ['entry']{version} }}{extra_product}] }}\n"
+                    ),
+                )
+                .expect("build profile");
+            };
+            write_profile(false);
+            std::fs::create_dir_all(root.join("entry/src/main/ets")).expect("source root");
+            let page = root.join("entry/src/main/ets/page.ets");
+            let project = ProjectModel::discover_with_error(&root)
+                .expect("the fixture project discovers")
+                .with_language_mode_override(Some(override_mode));
+            let mut host = AnalysisHost::new(Arc::new(project), Arc::new(SdkModel::empty()));
+            assert_eq!(
+                host.snapshot()
+                    .parse_config_for_path(&page)
+                    .expect("the page has a parse config")
+                    .language_mode,
+                expected,
+                "the fixture starts in the overridden mode ({version:?})"
+            );
+
+            write_profile(true);
+            let report = host.apply_watched_changes(&[WatchedChange::new(
+                root.join("build-profile.json5"),
+                WatchedChangeKind::Changed,
+            )]);
+            assert!(report.manifest, "the batch names a project manifest");
+            assert!(
+                report.manifest_error.is_none(),
+                "the changed manifest re-discovers cleanly: {:?}",
+                report.manifest_error
+            );
+            assert_eq!(
+                host.project().effective.language_mode_override,
+                Some(override_mode),
+                "the host keeps its explicit choice across rediscovery"
+            );
+            assert_eq!(
+                host.snapshot()
+                    .parse_config_for_path(&page)
+                    .expect("the page has a parse config")
+                    .language_mode,
+                expected,
+                "a watcher rediscovery must not drop the explicit mode ({version:?})"
+            );
+        }
     }
 }

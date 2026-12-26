@@ -285,6 +285,8 @@ pub struct NativeLspPlan {
     pub persistent_index: bool,
     /// Whether the session's discovery decision is echoed on stderr.
     pub verbose: bool,
+    /// Global `--lang`, the explicit `.ets` grammar for this session, when named.
+    pub language_mode: Option<arkts_lsp::syntax::LanguageMode>,
     /// Where the debug-build protocol trace is written, when it is on.
     ///
     /// Filled in by [`serve`], which owns the hapx path policy; discovery
@@ -340,6 +342,8 @@ pub struct NativeLspRequest {
     pub max_projects: Option<usize>,
     /// Whether the session echoes its discovery decision on stderr.
     pub verbose: bool,
+    /// Global `--lang`, the explicit `.ets` grammar for this session, when named.
+    pub language_mode: Option<arkts_lsp::syntax::LanguageMode>,
 }
 
 /// Parse `--backing-policy` / `--backing-root` / `--backing-cache-bytes`
@@ -711,6 +715,7 @@ pub fn build_plan(
         workspace_roots,
         discovery: preferences,
         explicit_projects: request.project_paths.clone(),
+        language_mode: request.language_mode,
         toolchain_name,
         toolchain_root,
         sdk_root,
@@ -913,6 +918,7 @@ pub(crate) fn serve(args: &LspArgs, context: &Context) -> Result<()> {
         scan_depth: args.scan_depth,
         max_projects: args.max_projects,
         verbose: context.verbose,
+        language_mode: context.language_mode,
     };
     let plan = build_plan(&request, &discovery)?;
     #[cfg(debug_assertions)]
@@ -962,6 +968,7 @@ pub(crate) fn host_session_config(
     requested_toolchain: Option<String>,
     verbose: bool,
     max_memory_bytes: Option<usize>,
+    language_mode: Option<arkts_lsp::syntax::LanguageMode>,
 ) -> Result<arkts_lsp::ServerConfig> {
     let store = ToolchainStore::open()?;
     let discovery = FilesystemDiscovery { store, paths };
@@ -980,6 +987,7 @@ pub(crate) fn host_session_config(
         scan_depth: None,
         max_projects: None,
         verbose,
+        language_mode,
     };
     let plan = build_plan(&request, &discovery)?;
     let resolver = Arc::new(NativeProjectEnvironments {
@@ -1089,6 +1097,7 @@ pub(crate) fn server_config(plan: &NativeLspPlan) -> arkts_lsp::ServerConfig {
     .with_discovery_preferences(plan.discovery.clone())
     .with_explicit_projects(plan.explicit_projects.clone())
     .with_workspace_roots(plan.workspace_roots.clone())
+    .with_language_mode(plan.language_mode)
     .with_verbose(plan.verbose)
     .with_memory_stats(plan.memory_stats)
     .with_backing_policy(plan.backing_policy.clone())
@@ -1242,6 +1251,7 @@ mod tests {
             scan_depth: None,
             max_projects: None,
             verbose: false,
+            language_mode: None,
         }
     }
 

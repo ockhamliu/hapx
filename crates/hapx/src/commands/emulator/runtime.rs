@@ -429,6 +429,7 @@ fn without_verbose(context: &Context) -> Context {
         cwd: context.cwd.clone(),
         proxy: context.proxy.clone(),
         http: crate::http::HttpClient::new(context.proxy.clone()),
+        language_mode: context.language_mode,
     }
 }
 

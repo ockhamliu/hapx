@@ -34,6 +34,7 @@ pub(crate) fn handle(args: FmtArgs, context: &Context) -> Result<()> {
         modules: args.modules,
         all: args.all,
         paths: args.paths,
+        language_mode: context.language_mode,
     };
     fmt::run(&selection, mode, context)
 }

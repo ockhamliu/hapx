@@ -103,7 +103,14 @@ pub(crate) fn run(
             "the run was cancelled before the project snapshot loaded",
         );
     }
-    let loaded = match native::load_snapshot(&project_root, sdk_root, sdk_warning, None, &cancel) {
+    let loaded = match native::load_snapshot(
+        &project_root,
+        sdk_root,
+        sdk_warning,
+        None,
+        request.language_mode,
+        &cancel,
+    ) {
         Ok(loaded) => loaded,
         Err((mut warnings, message)) => {
             warnings.push(Warning::new("project-load", message));

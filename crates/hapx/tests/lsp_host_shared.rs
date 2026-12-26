@@ -514,6 +514,86 @@ fn command_line_discovery_is_merged_over_the_client_initialize_options() {
     fake.join().expect("the fake host finished");
 }
 
+/// The bridge's CLI `--lang` is written into the client's initialize options
+/// and the shared host reads it. The document's static-only `struct` form is
+/// therefore a syntax error, even though the client sent a conflicting `arkts`
+/// option: the host command line wins.
+#[test]
+fn a_static_ets_bridge_mode_reaches_the_shared_host_parser() {
+    let directory = short_tempdir();
+    let (home, runtime) = directories(directory.path());
+    fs::create_dir_all(&home).unwrap();
+    let project = directory.path().join("static-project");
+    let source = project.join("entry/src/main/ets");
+    fs::create_dir_all(&source).unwrap();
+    fs::write(
+        project.join("build-profile.json5"),
+        "{ modules: [{ name: 'entry', srcPath: './entry', targets: [{ name: 'default' }] }] }\n",
+    )
+    .unwrap();
+    let page = source.join("Page.ets");
+    let text = "struct Page {\n  build() { }\n}\n";
+    fs::write(&page, text).unwrap();
+
+    let host = Running::start(&runtime);
+    let mut bridge = Bridge::spawn(&home, &runtime, &["--lang", "ets-static"]);
+    let root_uri = arkts_lsp::text::path_to_uri(&project);
+    bridge.send(&Message::Request(Request::new(
+        RequestId::from(1),
+        "initialize".to_owned(),
+        json!({
+            "capabilities": { "workspace": { "workspaceFolders": true } },
+            "workspaceFolders": [{ "uri": root_uri, "name": "static" }],
+            "initializationOptions": { "hapx": { "languageMode": "arkts" } }
+        }),
+    )));
+    assert_initialize_response(&bridge.recv_response(1));
+    bridge.send(&initialized());
+
+    let page_uri = arkts_lsp::text::path_to_uri(&page);
+    bridge.send(&Message::Notification(Notification::new(
+        "textDocument/didOpen".to_owned(),
+        json!({
+            "textDocument": {
+                "uri": page_uri,
+                "languageId": "ets",
+                "version": 1,
+                "text": text,
+            }
+        }),
+    )));
+    bridge.send(&Message::Request(Request::new(
+        RequestId::from(3),
+        "textDocument/diagnostic".to_owned(),
+        json!({ "textDocument": { "uri": page_uri } }),
+    )));
+    let report = bridge.recv_response(3);
+    let result = report
+        .response_result
+        .expect("the shared host answered the diagnostic request");
+    let items = result
+        .get("items")
+        .and_then(Value::as_array)
+        .expect("a full diagnostic report has items");
+    assert!(
+        items.iter().any(|item| item
+            .get("message")
+            .and_then(Value::as_str)
+            .is_some_and(|message| message.contains("struct"))),
+        "the static grammar must parse the document: {result}"
+    );
+
+    bridge.send(&shutdown());
+    assert_eq!(
+        bridge.recv_response(2).response_result.ok(),
+        Some(Value::Null)
+    );
+    bridge.send(&exit());
+    let (code, stderr, _) = bridge.wait();
+    assert_eq!(code, 0, "{stderr}");
+    host.finish();
+}
+
 #[test]
 fn the_bridge_uses_the_lsp_host_user_configuration_endpoint() {
     let directory = short_tempdir();

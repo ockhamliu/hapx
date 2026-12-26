@@ -22,7 +22,7 @@ use crate::analysis::snapshot::{AnalysisSnapshot, InputCompleteness};
 use crate::base_db::{InputError, LoaderIo, MAX_INPUT_FILE_BYTES, within_input_limit};
 // `RequestContext` is this module's own dispatcher state, so the feature layer's
 // request context — the one the rename gate takes — is named apart.
-use crate::config::{DiscoveryPreferences, ServerConfig};
+use crate::config::{DiscoveryPreferences, ServerConfig, language_mode_from_initialize_options};
 use crate::config_lang::SchemaMirror;
 use crate::features::diagnostics::WorkspaceCompleteness;
 use crate::features::request::RequestContext as PublishedContext;
@@ -3827,11 +3827,15 @@ fn one() -> u32 {
 /// the honest description of a workspace whose manifest this session did not
 /// find. The attached arm re-reads the manifests here — once per resolution,
 /// never per query — and its manifest errors are the caller's to report.
-fn project_for_scope(scope: &ProjectScope) -> anyhow::Result<ProjectModel> {
-    match scope {
-        ProjectScope::Attached { root, .. } => ProjectModel::discover_with_error(root),
-        ProjectScope::Detached { root, .. } => Ok(ProjectModel::detached(root)),
-    }
+fn project_for_scope(
+    scope: &ProjectScope,
+    language_mode: Option<crate::syntax::LanguageMode>,
+) -> anyhow::Result<ProjectModel> {
+    let project = match scope {
+        ProjectScope::Attached { root, .. } => ProjectModel::discover_with_error(root)?,
+        ProjectScope::Detached { root, .. } => ProjectModel::detached(root),
+    };
+    Ok(project.with_language_mode_override(language_mode))
 }
 
 /// The workspace roots a client advertised, in LSP precedence order, with the
@@ -4533,7 +4537,7 @@ impl ProjectState {
             scope.is_attached(),
             private_inputs.clone(),
         );
-        let project = Arc::new(project_for_scope(scope)?);
+        let project = Arc::new(project_for_scope(scope, config.language_mode())?);
         // A detached replacement slot created by an unload starts with an
         // empty SDK when it has no document to serve: loading one would pin
         // the process-owned model after its last real project consumer left.
@@ -4996,7 +5000,10 @@ impl ServerState {
     fn reload_project(&mut self, connection: &Connection) -> anyhow::Result<()> {
         // Reload stays inside the selected slot; manifest-driven ownership
         // changes are planned by the workspace manager before dispatch.
-        let project = Arc::new(project_for_scope(&self.project.scope)?);
+        let project = Arc::new(project_for_scope(
+            &self.project.scope,
+            self.project.config.language_mode(),
+        )?);
         let sdk = self.project.shared_sdk.load(
             self.loader_io.as_ref(),
             &self.project.config.sdk_root,
@@ -7424,6 +7431,19 @@ pub(super) fn run(
     let (workspace_roots, workspace_source) =
         resolve_workspace_roots(&params, config.workspace_roots());
     let discovery_policy = config.effective_discovery(&client_preferences);
+    // The `.ets` grammar override has the same precedence rule as discovery:
+    // the command line's explicit value wins, the client's
+    // `initializationOptions.hapx.languageMode` fills only what the command
+    // line left unset, and `None` lets each project's `arkTSVersion` decide.
+    let client_language_mode =
+        match language_mode_from_initialize_options(params.initialization_options.as_ref()) {
+            Ok(mode) => mode,
+            Err(message) => {
+                return reject_initialize(&connection, id, ErrorCode::InvalidParams, message);
+            }
+        };
+    let cli_language_mode = config.language_mode();
+    let config = config.with_language_mode(cli_language_mode.or(client_language_mode));
     let discovery =
         match resolve_workspace_scope(&workspace_roots, workspace_source, &discovery_policy) {
             Ok((_, report)) => report,

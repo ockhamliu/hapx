@@ -453,7 +453,13 @@ impl Session {
             }
         };
         let config = match self.services.config.config_for(&init.roots) {
-            Ok(config) => config,
+            Ok(config) => {
+                // The host's command line is the operator's explicit choice and
+                // wins over the client's initialize option. The client fills
+                // the choice only when `hapx serve lsp-host` did not name one.
+                let host_language_mode = config.language_mode();
+                config.with_language_mode(host_language_mode.or(init.language_mode))
+            }
             Err(error) => {
                 self.reply_error(
                     &request,

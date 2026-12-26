@@ -42,6 +42,8 @@ pub(crate) struct QueryRequest {
     pub include_declaration: bool,
     /// The rename target name; absent for every other query.
     pub new_name: Option<String>,
+    /// Global `--lang`, the explicit `.ets` grammar for this query.
+    pub language_mode: Option<arkts_lsp::syntax::LanguageMode>,
 }
 
 /// The text a query is answered against.
@@ -94,6 +96,8 @@ pub(crate) struct QueryPlan {
     pub initialize_timeout: Duration,
     pub include_declaration: bool,
     pub new_name: Option<String>,
+    /// Global `--lang`, the explicit `.ets` grammar for this query.
+    pub language_mode: Option<arkts_lsp::syntax::LanguageMode>,
 }
 
 impl QueryPlan {
@@ -154,6 +158,7 @@ impl QueryPlan {
             initialize_timeout: request.initialize_timeout,
             include_declaration: request.include_declaration,
             new_name: request.new_name.clone(),
+            language_mode: request.language_mode,
         })
     }
 
