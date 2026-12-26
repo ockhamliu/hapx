@@ -2335,7 +2335,7 @@ fn hover_on_attribute_reports_receiver_side_and_argument_count() {
         "{height}"
     );
 
-    let before = "function f() {\n  Column().width(12) {\n    Text('a')\n  }\n}\n";
+    let before = "@Builder\nfunction f() {\n  Column().width(12) {\n    Text('a')\n  }\n}\n";
     assert_eq!(
         hover_value(before, "width", 0),
         "```ets\nArkUI attribute width\n```\n\n\
@@ -2420,16 +2420,27 @@ fn calls_without_a_trailing_block_and_trivia_positions_have_no_hover() {
         hover(&snapshot, URI, position_of(COMPONENT_SOURCE, "hi", 0)),
         None
     );
-    // Inside a line comment spelling the component and attribute names.
-    let commented =
-        "// Column .width\nfunction f() {\n  Column() {\n    Text('a')\n  }\n  .width(1)\n}\n";
+    // A line comment spelling the component and attribute names has no hover;
+    // the code occurrences in the same verified rendering context still do.
+    let commented = "@Builder\n// Column .width\nfunction f() {\n  Column() {\n    Text('a')\n  }\n  .width(1)\n}\n";
+    let parsed = parse(commented);
+    assert!(parsed.errors.is_empty(), "{:?}", parsed.errors);
     let commented_snapshot = snapshot_for(project(), URI, commented);
-    for needle in ["Column", "width"] {
+    for (needle, expected) in [
+        ("Column", "ArkUI component Column"),
+        ("width", "ArkUI attribute width"),
+    ] {
         assert_eq!(
             hover(&commented_snapshot, URI, position_of(commented, needle, 0)),
             None,
             "a comment occurrence has no hover: {needle}"
         );
+        let code = hover(&commented_snapshot, URI, position_of(commented, needle, 1))
+            .unwrap_or_else(|| panic!("a code occurrence must hover: {needle}"));
+        let lsp_types::HoverContents::Markup(markup) = code.contents else {
+            panic!("hover uses markdown contents");
+        };
+        assert!(markup.value.contains(expected), "{needle}: {markup:?}");
     }
     // Beyond the end of the document.
     assert_eq!(
@@ -2478,7 +2489,7 @@ fn malformed_component_heads_keep_their_summary() {
     // `foo.bar()` is the head chain's outermost call; the HIR names the
     // component by that call's first token (`foo`) and keeps `bar` as an
     // attribute.
-    let chained = "function f() {\n  foo.bar() {\n    Text('a')\n  }\n}\n";
+    let chained = "@Builder\nfunction f() {\n  foo.bar() {\n    Text('a')\n  }\n}\n";
     assert_eq!(
         hover_value(chained, "foo", 0),
         "```ets\nArkUI component foo\n```\n\n\
@@ -2486,7 +2497,7 @@ fn malformed_component_heads_keep_their_summary() {
          attributes (1): bar"
     );
     // A non-null callee is still named by the call's first token.
-    let asserted = "function f() {\n  Foo!() {\n    Text('a')\n  }\n}\n";
+    let asserted = "@Builder\nfunction f() {\n  Foo!() {\n    Text('a')\n  }\n}\n";
     assert_eq!(
         hover_value(asserted, "Foo", 0),
         "```ets\nArkUI component Foo\n```\n\n\

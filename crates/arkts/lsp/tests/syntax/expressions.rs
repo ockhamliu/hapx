@@ -292,7 +292,8 @@ fn a_bodyless_object_literal_child_is_a_call_expression_not_a_method() {
 /// node and keeps parsing with no diagnostic.
 #[test]
 fn an_arkui_leading_dot_element_stays_clean() {
-    let tree = assert_clean("const o = { .width(100).height(20) };");
+    let tree =
+        assert_clean("@Builder\nfunction styled() { const o = { .width(100).height(20) }; }");
     assert!(first_node(&tree, SyntaxKind::PropertyAssignment).is_none());
     assert_eq!(
         node_texts(&tree, SyntaxKind::ObjectExpression),

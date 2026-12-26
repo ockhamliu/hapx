@@ -104,7 +104,7 @@ fn single_component_records_name_call_args_and_body() {
 
 #[test]
 fn component_arguments_keep_source_order_and_ranges() {
-    let source = "function f() { Column({ space: 8 }, 'label') { Text('a') } }";
+    let source = "@Builder\nfunction f() { Column({ space: 8 }, 'label') { Text('a') } }";
     let calls = component_calls(source);
     assert_eq!(names(&calls), ["Column"]);
     let args = &calls[0].args;
@@ -118,7 +118,7 @@ fn component_arguments_keep_source_order_and_ranges() {
 
 #[test]
 fn nested_components_are_flat_in_source_order_and_nested_in_bodies() {
-    let source = "Column() { Row() { Text('a') } }";
+    let source = "@Builder\nfunction f() { Column() { Row() { Text('a') } } }";
     let calls = component_calls(source);
     assert_eq!(names(&calls), ["Column", "Row"]);
 
@@ -142,7 +142,7 @@ fn nested_components_are_flat_in_source_order_and_nested_in_bodies() {
 
 #[test]
 fn three_level_nesting_is_preserved() {
-    let source = "Column() { Row() { Stack() { Text('a') } } }";
+    let source = "@Builder\nfunction f() { Column() { Row() { Stack() { Text('a') } } } }";
     let calls = component_calls(source);
     assert_eq!(names(&calls), ["Column", "Row", "Stack"]);
     let row = calls[0]
@@ -167,7 +167,7 @@ fn three_level_nesting_is_preserved() {
 
 #[test]
 fn attributes_before_the_block_keep_source_order() {
-    let source = "function f() { Column().width(12).height(20) { Text('a') } }";
+    let source = "@Builder\nfunction f() { Column().width(12).height(20) { Text('a') } }";
     let calls = component_calls(source);
     assert_eq!(names(&calls), ["Column"]);
     let call = &calls[0];
@@ -207,7 +207,8 @@ fn attributes_before_the_block_keep_source_order() {
 
 #[test]
 fn attributes_after_the_block_keep_source_order() {
-    let source = "Column() { Text('a') }.height(20).backgroundColor(0xFFFFFF)";
+    let source =
+        "@Builder\nfunction f() { Column() { Text('a') }.height(20).backgroundColor(0xFFFFFF) }";
     let calls = component_calls(source);
     assert_eq!(names(&calls), ["Column"]);
     let call = &calls[0];
@@ -235,8 +236,7 @@ fn attributes_after_the_block_keep_source_order() {
 
 #[test]
 fn mixed_attribute_chains_stay_in_source_order() {
-    let source =
-        "function f() { Column().width(12) { Text('a') }.height(20).backgroundColor(0xFFFFFF) }";
+    let source = "@Builder\nfunction f() { Column().width(12) { Text('a') }.height(20).backgroundColor(0xFFFFFF) }";
     let calls = component_calls(source);
     assert_eq!(names(&calls), ["Column"]);
     let call = &calls[0];
@@ -261,7 +261,8 @@ fn mixed_attribute_chains_stay_in_source_order() {
 
 #[test]
 fn body_children_keep_statements_and_expressions_in_source_order() {
-    let source = "Column() { Text('a') if (flag) { Text('b') } Row() {} }";
+    let source =
+        "@Builder\nfunction f() { Column() { Text('a') if (flag) { Text('b') } Row() {} } }";
     let calls = component_calls(source);
     assert_eq!(names(&calls), ["Column", "Row"]);
     let body = calls[0].body.as_ref().expect("Column body");
@@ -291,7 +292,7 @@ fn multiple_top_level_components_follow_source_order() {
 
 #[test]
 fn empty_body_yields_a_body_with_no_children() {
-    let source = "Column() {}";
+    let source = "@Builder\nfunction f() { Column() {} }";
     let calls = component_calls(source);
     assert_eq!(names(&calls), ["Column"]);
     let body = calls[0].body.as_ref().expect("body");
@@ -316,7 +317,7 @@ fn call_without_a_trailing_block_is_not_a_component() {
 
 #[test]
 fn attributes_without_arguments_are_recorded_with_empty_args() {
-    let source = "Column() { Text('a') }.width().height";
+    let source = "@Builder\nfunction f() { Column() { Text('a') }.width().height }";
     let calls = component_calls(source);
     assert_eq!(names(&calls), ["Column"]);
     let attributes = &calls[0].attributes;
@@ -340,10 +341,10 @@ fn expression_position_components_stay_statement_scoped() {
     // assignment or conditional position never reaches that path, so these
     // calls stay ordinary expressions.
     for source in [
-        "function f() { return Column() { Text('a') } }",
-        "function f() { const x = Column() { Text('a') }; }",
-        "function f() { const b = flag ? Column() { Text('a') } : Row() { Text('b') }; }",
-        "function f() { g(Column()); }",
+        "@Builder\nfunction f() { return Column() { Text('a') } }",
+        "@Builder\nfunction f() { const x = Column() { Text('a') }; }",
+        "@Builder\nfunction f() { const b = flag ? Column() { Text('a') } : Row() { Text('b') }; }",
+        "@Builder\nfunction f() { g(Column()); }",
     ] {
         let calls = component_calls(source);
         assert!(calls.is_empty(), "{source}: {calls:?}");
@@ -353,7 +354,7 @@ fn expression_position_components_stay_statement_scoped() {
     // to the *outer* call (`g(...)`), which is the only structural reading
     // of the CST the parser produces; the HIR reports that faithfully and
     // never claims `Column` is a component here.
-    let source = "function f() { g(Column() { Text('a') }); }";
+    let source = "@Builder\nfunction f() { g(Column() { Text('a') }); }";
     let calls = component_calls(source);
     assert_eq!(names(&calls), ["g"]);
     let body = calls[0].body.as_ref().expect("body");
@@ -781,7 +782,7 @@ fn metadata_follows_source_order_across_declarations_and_namespaces() {
 
 #[test]
 fn lowering_requires_arkts_and_the_arkui_dsl_feature() {
-    let source = "function f() { Column() { Text('a') } }";
+    let source = "@Builder\nfunction f() { Column() { Text('a') } }";
     let parsed = parse(source);
     assert_eq!(
         ArkUiHir::lower(&parsed, ParseConfig::arkts())
@@ -900,7 +901,7 @@ fn snapshot_queries_read_a_file_and_are_deterministic() {
 
 #[test]
 fn component_at_finds_the_innermost_component() {
-    let source = "Column() { Row() { Stack() { Text('a') } } }";
+    let source = "@Builder\nfunction f() { Column() { Row() { Stack() { Text('a') } } } }";
     let hir = lower(source);
     let column_offset = source.find("Column").expect("needle") as u32 + 1;
     let row_offset = source.find("Row").expect("needle") as u32 + 1;

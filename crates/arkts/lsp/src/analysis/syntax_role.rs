@@ -1393,8 +1393,18 @@ mod tests {
             ("enum E { A = o.T }", "T", 0, SyntaxRole::Member),
             // The flat-run reads the highlight used to call undecidable.
             ("enum E { A = T }", "T", 0, SyntaxRole::Reference),
-            ("const o = { .width(T) };", "T", 0, SyntaxRole::Reference),
-            ("const o = { .width(1) };", "width", 0, SyntaxRole::Member),
+            (
+                "@Builder\nfunction f() { const o = { .width(T) }; }",
+                "T",
+                0,
+                SyntaxRole::Reference,
+            ),
+            (
+                "@Builder\nfunction f() { const o = { .width(1) }; }",
+                "width",
+                0,
+                SyntaxRole::Member,
+            ),
             (
                 "@Component struct X { build() { Column() { Text('a') }.width(T) } }",
                 "T",

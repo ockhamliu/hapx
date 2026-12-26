@@ -1866,11 +1866,11 @@ fn a_read_inside_an_object_literal_element_reads_its_binding() {
         // genuine reads, so the shared flat-run reader keeps them.
         (
             "arkui leading-dot attribute argument",
-            "const o = { .width(T) };",
+            "@Builder\nfunction f() { const o = { .width(T) }; }",
         ),
         (
             "arkui leading-dot argument beside an attribute",
-            "const o = { .width(1).onDraw(T) };",
+            "@Builder\nfunction f() { const o = { .width(1).onDraw(T) }; }",
         ),
         ("shorthand in a nested object", "const o = { a: { T } };"),
         ("arrow body", "const o = { a: () => { return T; } };"),
@@ -1925,10 +1925,13 @@ fn a_read_inside_an_object_literal_element_reads_its_binding() {
         // The leading-dot run's attribute *name* is a member position, so a
         // same-named import is not read — the argument rule must not leak into
         // the name.
-        ("arkui leading-dot attribute name", "const o = { .T(1) };"),
+        (
+            "arkui leading-dot attribute name",
+            "@Builder\nfunction f() { const o = { .T(1) }; }",
+        ),
         (
             "arkui leading-dot member argument",
-            "const o = { .width(other.T) };",
+            "@Builder\nfunction f() { const o = { .width(other.T) }; }",
         ),
         (
             "key in a local literal",
@@ -2036,7 +2039,10 @@ fn an_object_literal_member_name_does_not_read_a_same_named_import() {
         ("nested value member", "const o = { a: { b: other.T } };"),
         ("member in a call", "const o = { a: g(other.T) };"),
         ("member in an array", "const o = { a: [other.T] };"),
-        ("arkui leading-dot attribute", "const o = { .width(100) };"),
+        (
+            "arkui leading-dot attribute",
+            "@Builder\nfunction f() { const o = { .width(100) }; }",
+        ),
     ] {
         assert_reports(label, &format!("import {{ T }} from './m';\n{body}\n"));
     }

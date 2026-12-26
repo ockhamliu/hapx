@@ -2440,7 +2440,7 @@ mod tests {
     /// `foo` keeps lowering; a token in that body still does not.
     #[test]
     fn the_arkui_lowering_gate_keeps_malformed_component_heads() {
-        let chained = "function f() {\n  foo.bar() {\n    Text('a')\n  }\n}\n";
+        let chained = "@Builder\nfunction f() {\n  foo.bar() {\n    Text('a')\n  }\n}\n";
         assert!(
             candidate(chained, "foo", 0),
             "the malformed chain's first token is the component name"
@@ -2449,7 +2449,7 @@ mod tests {
             !candidate(chained, "Text", 0),
             "that component's body still does not lower"
         );
-        let asserted = "function f() {\n  Foo!() {\n    Text('a')\n  }\n}\n";
+        let asserted = "@Builder\nfunction f() {\n  Foo!() {\n    Text('a')\n  }\n}\n";
         assert!(
             candidate(asserted, "Foo", 0),
             "a non-null callee's first token is the component name"
@@ -2461,7 +2461,7 @@ mod tests {
     /// decomposition, so the gate over-approximates there (never a wrong answer).
     #[test]
     fn the_arkui_lowering_gate_keeps_head_call_arguments() {
-        let page = "function f() {\n  Column({ width: other.wide }) {\n  }\n}\n";
+        let page = "@Builder\nfunction f() {\n  Column({ width: other.wide }) {\n  }\n}\n";
         assert!(candidate(page, "wide", 0));
     }
 }

@@ -522,6 +522,7 @@ export struct Box {
     };
     update();
   }
+  @Builder
   view(): void {
     List({ scroller: this.scroller }) {
       Text(`${this.currYear}`)

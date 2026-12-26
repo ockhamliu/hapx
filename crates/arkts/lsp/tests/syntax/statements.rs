@@ -743,8 +743,7 @@ fn dynamic_import_and_local_declarations_remain_inside_function_bodies() {
 
 #[test]
 fn arkui_trailing_blocks_and_attribute_chains_are_feature_gated() {
-    let source =
-        "function build() { Column() { Text('value') }.width(100).onClick(() => { run(); }) }";
+    let source = "@Builder\nfunction build() { Column() { Text('value') }.width(100).onClick(() => { run(); }) }";
     assert_clean(source);
 
     let typescript = parse_with_config(source, ParseConfig::typescript());

@@ -243,7 +243,7 @@ impl State<'_> {
                 break;
             }
             let member_junk = match context {
-                ItemContext::Member if !self.at_member_item_start() => {
+                ItemContext::Member | ItemContext::StructMember if !self.at_member_item_start() => {
                     Some((SyntaxErrorKind::ClassMemberExpected, CLASS_MEMBER_EXPECTED))
                 }
                 ItemContext::TypeMember if !self.at_type_member_start() => Some((
@@ -592,7 +592,10 @@ impl State<'_> {
     /// than statements (class/struct and interface bodies). The dispatch
     /// below is member-only for these contexts.
     fn member_position(context: ItemContext) -> bool {
-        matches!(context, ItemContext::Member | ItemContext::TypeMember)
+        matches!(
+            context,
+            ItemContext::Member | ItemContext::StructMember | ItemContext::TypeMember
+        )
     }
 
     /// Parse one item/statement, one budget unit deeper.
@@ -749,7 +752,7 @@ impl State<'_> {
         } else if !Self::member_position(context) && matches!(self.current_text(), "let" | "var") {
             self.parse_variable(decorated_start, false)
         } else if !member_only && self.word("function") {
-            self.parse_function(decorated_start, None)
+            self.parse_function(decorated_start, None, &decorators, false)
         } else if let Some(kind) = self.declaration_kind().filter(|_| !member_only) {
             if kind == ItemKind::Struct {
                 self.require_feature(
@@ -774,7 +777,12 @@ impl State<'_> {
             // alias is re-parsed as a sibling, probed).
             self.parse_type_alias(decorated_start)
         } else if Self::member_position(context) && self.starts_method() {
-            self.parse_function(decorated_start, Some(ItemKind::Function))
+            self.parse_function(
+                decorated_start,
+                Some(ItemKind::Function),
+                &decorators,
+                context == ItemContext::StructMember,
+            )
         } else if Self::member_position(context) && self.is_call_or_construct_signature() {
             // `(value: string): number;` call signature / `new (...): T;`
             // construct signature member: the head group and optional
@@ -939,6 +947,44 @@ impl State<'_> {
             });
         }
         decorators
+    }
+
+    /// Whether any decorator in `decorators` enables ArkUI rendering syntax
+    /// on the decorated function or method.
+    ///
+    /// The enabled ArkUI shapes are bare `@Builder`, `@LocalBuilder` and
+    /// `@Styles`, and call-form `@Extend(...)` / `@AnimatableExtend(...)`. A
+    /// call-form `@Builder()` or bare `@Extend` remains an ordinary decorator
+    /// and does not open an ArkUI context.
+    fn decorators_enable_arkui_dsl(&self, decorators: &[Decorator]) -> bool {
+        decorators
+            .iter()
+            .any(|decorator| self.decorator_enables_arkui_dsl(decorator))
+    }
+
+    fn decorator_enables_arkui_dsl(&self, decorator: &Decorator) -> bool {
+        let at_index = self
+            .tokens
+            .partition_point(|token| token.range.end() <= decorator.range.start());
+        if self.tokens.get(at_index).is_none_or(|token| {
+            token.kind != TokenKind::At || token.range.start() != decorator.range.start()
+        }) {
+            return false;
+        }
+        let Some(name_token) = self.tokens.get(at_index + 1).filter(|token| {
+            token.kind == TokenKind::Ident && token.range.end() <= decorator.range.end()
+        }) else {
+            return false;
+        };
+        let is_call = self.tokens.get(at_index + 2).is_some_and(|token| {
+            token.kind == TokenKind::LParen && token.range.end() <= decorator.range.end()
+        });
+        let name = &self.source
+            [usize::from(name_token.range.start())..usize::from(name_token.range.end())];
+        matches!(
+            (name, is_call),
+            ("Builder" | "LocalBuilder" | "Styles", false) | ("Extend" | "AnimatableExtend", true)
+        )
     }
 
     fn parse_annotation_declaration(&mut self, start: TextSize) -> Option<Item> {
@@ -1851,7 +1897,13 @@ impl State<'_> {
         })
     }
 
-    fn parse_function(&mut self, start: TextSize, forced: Option<ItemKind>) -> Option<Item> {
+    fn parse_function(
+        &mut self,
+        start: TextSize,
+        forced: Option<ItemKind>,
+        decorators: &[Decorator],
+        allow_render_method: bool,
+    ) -> Option<Item> {
         if forced.is_none() {
             self.bump();
         }
@@ -1880,6 +1932,8 @@ impl State<'_> {
             self.bump();
         }
         let (name, name_range) = self.take_name(forced.is_some());
+        let arkui_render_body = self.decorators_enable_arkui_dsl(decorators)
+            || allow_render_method && matches!(name.as_deref(), Some("build" | "pageTransition"));
         if name_range.is_none() {
             // TS 1003 "Identifier expected." anchored on the token that
             // cannot start one (baseline `decl-function-missing-name`). A
@@ -2038,7 +2092,9 @@ impl State<'_> {
         let (body_range, members, end) = if self.at(TokenKind::LBrace) {
             let open = self.start();
             self.bump();
-            let members = self.parse_items(ItemContext::Block);
+            let members = self.with_arkui_dsl_function_context(arkui_render_body, |state| {
+                state.parse_items(ItemContext::Block)
+            });
             if self.at(TokenKind::RBrace) {
                 self.bump();
                 let end = self.previous_end();
@@ -3364,7 +3420,11 @@ impl State<'_> {
                 // module-like context instead of the member-only one.
                 self.parse_items(ItemContext::Namespace)
             } else {
-                self.parse_items(ItemContext::Member)
+                if kind == ItemKind::Struct {
+                    self.parse_items(ItemContext::StructMember)
+                } else {
+                    self.parse_items(ItemContext::Member)
+                }
             };
             if self.member_body_bailout {
                 // The member list ended on junk the reference leaves to the
@@ -3882,7 +3942,10 @@ impl State<'_> {
     /// `class A { protected\n x = 1 }` is `protected` [10,19) + `x` [21,26)),
     /// so excluding them would need the second word list this change avoids.
     fn current_is_modifier(&self, context: ItemContext) -> bool {
-        let member_context = matches!(context, ItemContext::Member | ItemContext::TypeMember);
+        let member_context = matches!(
+            context,
+            ItemContext::Member | ItemContext::StructMember | ItemContext::TypeMember
+        );
         if matches!(self.current_text(), "in" | "out") {
             // `in` is a modifier only inside a member body: at module level the
             // reference keeps it an expression operator (`in x = 1;` reports

@@ -585,7 +585,7 @@ mod tests {
 
     #[test]
     fn first_significant_token_skips_leading_trivia() {
-        let root = green("function build() { /* head */ Column({ space: 8 }) {} }");
+        let root = green("function build() { /* head */ Column({ space: 8 })\n{} }");
         let (call, call_range) =
             find_ranged(&root, SyntaxKind::CallExpression, TextPosition::new(0)).expect("call");
         let (token, range) =
