@@ -193,6 +193,27 @@ pub(crate) struct Caret {
 }
 
 impl Caret {
+    /// The decoded text before the caret inside the string it is in.
+    pub(crate) fn prefix(&self) -> &str {
+        &self.prefix
+    }
+
+    /// The byte range a completion would replace: exactly the string's content,
+    /// never its quotes.
+    pub(crate) fn replace(&self) -> TextRange {
+        self.replace
+    }
+
+    /// The quote character of the string the caret is inside, when it is.
+    pub(crate) fn quote(&self) -> Option<char> {
+        self.quote
+    }
+
+    /// The exact range of the token under the caret, for `Hover.range`.
+    pub(crate) fn hover_range(&self) -> TextRange {
+        self.hover_range
+    }
+
     /// Attribute one caret offset to the token it is in.
     ///
     /// # One contract for every spelling

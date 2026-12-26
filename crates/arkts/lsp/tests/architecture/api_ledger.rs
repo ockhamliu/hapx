@@ -192,6 +192,11 @@ const LEDGER: &[Entry] = &[
     },
     Entry {
         path: "src/analysis/host.rs",
+        item: "with_permission_catalog",
+        reason: "hermetic permission-catalog seam: the configuration test injects an unavailable catalog through the same load path the server uses; production publishes the bundled PermissionCatalog::bundled()",
+    },
+    Entry {
+        path: "src/analysis/host.rs",
         item: "with_sys_table_plan",
         reason: "hermetic loader seam (): the resource table loader's success path runs the real digest verification against a fixture's bytes through this builder; production always uses the verified built-in plan",
     },
@@ -476,7 +481,7 @@ const LEDGER: &[Entry] = &[
 /// documented move out of the scanned layer or an item that ceased to exist. The
 /// guard's observed count is the authority: re-derive the number from the scan
 /// rather than carrying an old one over.
-const LEDGER_LEN: usize = 67;
+const LEDGER_LEN: usize = 68;
 
 /// The pinned number of items the scan reads out of `src/analysis/**`.
 ///
@@ -492,7 +497,7 @@ const LEDGER_LEN: usize = 67;
 // Main's workspace-symbol surface, this branch's owner/member renderer
 // helpers, and the completion return-type renderer tests are deliberate
 // additions to the scanned surface.
-const SCANNED_ITEMS: usize = 3055;
+const SCANNED_ITEMS: usize = 3057;
 
 /// The top-level source roots the ledger scans, as directories directly under
 /// `src/` (`analysis` -> `src/analysis/**`). This constant is the one

@@ -95,9 +95,9 @@ use crate::base_db::{
 use crate::config_lang::schema::overlay_facts::build_sdk_facts;
 use crate::config_lang::{
     ConfigLayout, ConfigLimits, ConfigRole, FsSchemaReader, NameDocument, NameInputs, NameLimits,
-    NameModule, PathIndex, PathInputs, PathModule, ProjectNameIndex, RolePlan, RoleSchemaState,
-    SchemaMirror, SchemaReader, SchemaRegistry, adapter_plan, build_name_index, build_path_index,
-    detect_version, load_registry_with_mirror,
+    NameModule, PathIndex, PathInputs, PathModule, PermissionCatalog, ProjectNameIndex, RolePlan,
+    RoleSchemaState, SchemaMirror, SchemaReader, SchemaRegistry, adapter_plan, build_name_index,
+    build_path_index, detect_version, load_registry_with_mirror,
 };
 use crate::project::discover::is_project_manifest;
 use crate::project::model::ProjectModel;
@@ -576,6 +576,10 @@ pub struct AnalysisHost {
     /// ([`ConfigInputs`]): the schema registry and the role layout. Rebuilt by
     /// each project load on the state-owner thread, never per query.
     config: Arc<ConfigInputs>,
+    /// The versioned permission catalog the next load publishes into
+    /// [`ConfigInputs`]. Bundled by default; a hermetic test (or a future
+    /// catalog update) can replace it before a load.
+    permission_catalog: Arc<PermissionCatalog>,
     /// How many project models have been installed; part of the configuration
     /// fingerprint, not a `ModelVersion` axis.
     config_project_replacements: u64,
@@ -995,6 +999,7 @@ impl AnalysisHost {
             file_revisions: HashMap::new(),
             load_budget: LoadBudget::default(),
             config,
+            permission_catalog: PermissionCatalog::bundled(),
             config_project_replacements: 0,
             config_sdk_replacements: 0,
             config_fingerprint,
@@ -1224,6 +1229,16 @@ impl AnalysisHost {
         self
     }
 
+    /// Replace the versioned permission catalog the next load publishes.
+    ///
+    /// Production keeps [`PermissionCatalog::bundled`]; a hermetic test injects
+    /// an explicit catalog — including an unavailable one — through the same
+    /// load path the server uses.
+    pub fn with_permission_catalog(mut self, catalog: Arc<PermissionCatalog>) -> AnalysisHost {
+        self.permission_catalog = catalog;
+        self
+    }
+
     /// Drive the SDK system-resource table load with an explicit
     /// [`SysTablePlan`] instead of the verified built-in one.
     ///
@@ -1408,6 +1423,7 @@ impl AnalysisHost {
         self.config_warnings.extend(sdk.warnings.iter().cloned());
         ConfigInputs {
             registry: Arc::new(registry),
+            permissions: Arc::clone(&self.permission_catalog),
             layout,
             resources: Arc::new(resources),
             dependencies: Arc::new(dependencies),
@@ -1536,6 +1552,7 @@ impl AnalysisHost {
         self.replace_config(
             ConfigInputs {
                 registry: Arc::clone(&self.config.registry),
+                permissions: Arc::clone(&self.config.permissions),
                 layout: self.config.layout.clone(),
                 resources: Arc::new(resources),
                 dependencies: Arc::new(dependencies),
@@ -1571,6 +1588,7 @@ impl AnalysisHost {
         self.replace_config(
             ConfigInputs {
                 registry: Arc::clone(&self.config.registry),
+                permissions: Arc::clone(&self.config.permissions),
                 layout: self.config.layout.clone(),
                 resources: Arc::new(resources),
                 dependencies: Arc::new(dependencies),
@@ -4216,6 +4234,7 @@ impl AnalysisHost {
                 host.replace_config(
                     ConfigInputs {
                         registry: Arc::clone(&host.config.registry),
+                        permissions: Arc::clone(&host.config.permissions),
                         layout: host.config.layout.clone(),
                         resources: Arc::new(resources),
                         dependencies: Arc::new(dependencies),

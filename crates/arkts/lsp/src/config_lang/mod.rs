@@ -23,6 +23,7 @@
 pub mod model;
 pub mod names;
 pub mod paths;
+pub mod permission_catalog;
 pub mod roles;
 pub mod schema;
 // The grammar/CST and its shared vocabulary have one owner in `hapx-config`
@@ -46,6 +47,10 @@ pub use paths::{
     ConfigPathRef, PathIndex, PathInputs, PathModule, PathRuleFinding, build_path_index,
     path_completion, path_definitions, path_diagnostics, path_hover, path_references,
     path_rule_findings,
+};
+pub use permission_catalog::{
+    BUNDLED_CATALOG, CATALOG_SCHEMA_VERSION, CatalogError, CatalogMetadata, CatalogNote,
+    PermissionCatalog, PermissionEntry,
 };
 // The name module's protocol-facing surface: the four queries, the frozen
 // declaration universe the state owner publishes, the live per-document scan the

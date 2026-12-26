@@ -67,8 +67,8 @@ use crate::cancel::CancelToken;
 use crate::config_lang::schema::overlay::FrozenSdkFacts;
 use crate::config_lang::schema::overlay_facts::ModelVersionWindow;
 use crate::config_lang::{
-    ConfigLayout, NameInputs, PathIndex, PathInputs, ProjectNameIndex, SchemaRegistry,
-    build_name_index, build_path_index,
+    ConfigLayout, NameInputs, PathIndex, PathInputs, PermissionCatalog, ProjectNameIndex,
+    SchemaRegistry, build_name_index, build_path_index,
 };
 use crate::metrics::lifecycle::{LifecycleClass, LifecycleGuard};
 use crate::project::model::ProjectModel;
@@ -468,6 +468,11 @@ pub struct ConfigInputs {
     /// The schema registry every role is answered from. Built once per load;
     /// never searched at request time.
     pub registry: Arc<SchemaRegistry>,
+    /// The versioned permission catalog behind `module.json5`
+    /// `requestPermissions[].name` completion and hover. Bundled with the
+    /// server by default; a host may replace it with an explicit catalog (or an
+    /// unavailable one) before a load. Never read from disk by a query.
+    pub permissions: Arc<PermissionCatalog>,
     /// Which path plays which [`ConfigRole`](crate::config_lang::ConfigRole),
     /// from the project's root and module roots.
     pub layout: ConfigLayout,
@@ -530,6 +535,7 @@ pub struct ConfigInputs {
 impl ConfigInputs {
     pub(super) fn shares_reference_inputs(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.registry, &other.registry)
+            && Arc::ptr_eq(&self.permissions, &other.permissions)
             && self.layout == other.layout
             && Arc::ptr_eq(&self.resources, &other.resources)
             && self.dependencies == other.dependencies
@@ -547,6 +553,7 @@ impl Default for ConfigInputs {
     fn default() -> ConfigInputs {
         ConfigInputs {
             registry: Arc::new(SchemaRegistry::empty()),
+            permissions: PermissionCatalog::bundled(),
             layout: ConfigLayout::default(),
             resources: Arc::new(build_index(
                 &ResourceInputs::default(),
@@ -1177,6 +1184,7 @@ impl AnalysisSnapshot {
             let dependencies = plan.resource_dependencies();
             Arc::new(ConfigInputs {
                 registry: Arc::clone(&config.registry),
+                permissions: Arc::clone(&config.permissions),
                 layout: config.layout.clone(),
                 resources: Arc::clone(&config.resources),
                 dependencies: Arc::new(dependencies),

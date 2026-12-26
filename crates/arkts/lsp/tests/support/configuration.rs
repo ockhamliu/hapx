@@ -15,7 +15,8 @@ use std::sync::Arc;
 use arkts_lsp::analysis::host::AnalysisHost;
 use arkts_lsp::base_db::MemLoaderIo;
 use arkts_lsp::config_lang::{
-    ConfigRole, MemSchemaReader, RolePlan, SchemaDialect, SchemaProduct, SchemaTarget,
+    ConfigRole, MemSchemaReader, PermissionCatalog, RolePlan, SchemaDialect, SchemaProduct,
+    SchemaTarget,
 };
 use arkts_lsp::project::SdkVersions;
 use arkts_lsp::project::model::ProjectModel;
@@ -386,6 +387,18 @@ pub fn host_with_schema(io: Arc<MemLoaderIo>, module_schema: &str) -> AnalysisHo
     host
 }
 
+/// [`host`] with an explicit permission catalog, so a test can drive the
+/// unavailable-catalog path through the same load the server uses.
+pub fn host_with_permission_catalog(
+    io: Arc<MemLoaderIo>,
+    catalog: Arc<PermissionCatalog>,
+) -> AnalysisHost {
+    let mut host = AnalysisHost::with_loader_io(project(), Arc::new(SdkModel::empty()), io)
+        .with_permission_catalog(catalog);
+    host.preload_project();
+    host
+}
+
 /// The shared ZIP writer, so a test that drives the archive path builds its
 /// fixture with the same code — and therefore the same format subset — as the
 /// fixture's own archive below.
@@ -517,6 +530,8 @@ fn surface() {
         schema_reader_with_project_config as fn() -> MemSchemaReader,
         host as fn(Arc<MemLoaderIo>) -> AnalysisHost,
         host_with_schema as fn(Arc<MemLoaderIo>, &str) -> AnalysisHost,
+        host_with_permission_catalog
+            as fn(Arc<MemLoaderIo>, Arc<PermissionCatalog>) -> AnalysisHost,
         host_with_project_config as fn(Arc<MemLoaderIo>) -> AnalysisHost,
         host_without_deveco as fn(Arc<MemLoaderIo>) -> AnalysisHost,
     );

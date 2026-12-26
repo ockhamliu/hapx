@@ -192,6 +192,10 @@ pub enum Degraded {
     NoSchema { role: ConfigRole, reason: String },
     /// A schema was loaded but something about it was not fully understood.
     Schema { reason: String },
+    /// A versioned catalog was requested but could not be used. Completion
+    /// reports `Unavailable` rather than an empty list that would claim the
+    /// catalog has no candidates.
+    Catalog { reason: String },
     /// The document did not parse well enough to answer.
     Syntax { reason: String },
 }
@@ -206,6 +210,7 @@ impl Degraded {
                 format!("no schema for role {}: {reason}", role.name())
             }
             Degraded::Schema { reason } => format!("schema degraded: {reason}"),
+            Degraded::Catalog { reason } => format!("catalog degraded: {reason}"),
             Degraded::Syntax { reason } => format!("syntax degraded: {reason}"),
         }
     }
