@@ -489,10 +489,10 @@ const LEDGER_LEN: usize = 67;
 /// The per-change history of this number is not recorded here: [`LEDGER`] and
 /// [`DETECTOR_BLIND`] carry the per-item classification and reasons, and the
 /// guard's observed count is the authority when this file is edited.
-// Main's workspace-symbol surface, this branch's owner/member renderer
-// helpers, and the completion return-type renderer tests are deliberate
-// additions to the scanned surface.
-const SCANNED_ITEMS: usize = 3055;
+// The two-way-binding receiver helpers (`arkui::is_two_way_this`,
+// `arkui::is_this_receiver`), the `two_way_binding` module and its diagnostic
+// and "proved absent" entries are deliberate additions to the scanned surface.
+const SCANNED_ITEMS: usize = 3060;
 
 /// The top-level source roots the ledger scans, as directories directly under
 /// `src/` (`analysis` -> `src/analysis/**`). This constant is the one

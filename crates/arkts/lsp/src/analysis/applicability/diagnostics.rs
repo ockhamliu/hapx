@@ -320,7 +320,7 @@ fn sdk_call_chain_diagnostics(
         let Some(root_name) = inputs.text.get(range_usize(inputs.tokens[root].range)) else {
             continue;
         };
-        let likely_sdk_value = root_name == "this"
+        let likely_sdk_value = crate::analysis::arkui::is_this_receiver(root_name)
             || is_import_binding_at(inputs, root)
             || lookup_symbol(
                 inputs.scope,
@@ -345,7 +345,7 @@ fn sdk_call_chain_diagnostics(
         let Some(member_name) = inputs.text.get(range_usize(token.range)) else {
             continue;
         };
-        let member = (root_name == "this")
+        let member = crate::analysis::arkui::is_this_receiver(root_name)
             .then(|| this_field_member(session, inputs, root, receiver_end, member_name))
             .flatten()
             .or_else(|| local_declared_member(session, inputs, root, member_name))

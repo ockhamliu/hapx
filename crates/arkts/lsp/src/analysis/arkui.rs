@@ -74,6 +74,22 @@ pub(crate) const COMPONENT_STRUCT_DECORATORS: &[&str] =
 /// structs, which share the instance base but not the lifecycle surface.
 pub(crate) const COMPONENT_INSTANCE_BASE: &str = "BaseCustomComponent";
 
+/// Whether `text` is the ArkUI **two-way-binding receiver** `$$this`.
+///
+/// The ArkUI grammar spells the `$$` operator's receiver as one identifier
+/// token. It is the enclosing component instance — the same receiver `this`
+/// names — and never a lexical binding: every member model that resolves
+/// `this.field` resolves `$$this.field` through the same proof.
+pub(crate) fn is_two_way_this(text: &str) -> bool {
+    text == "$$this"
+}
+
+/// Whether a receiver token names the enclosing instance: `this`, or the
+/// two-way-binding receiver `$$this` ([`is_two_way_this`]).
+pub(crate) fn is_this_receiver(text: &str) -> bool {
+    text == "this" || is_two_way_this(text)
+}
+
 /// Whether `items` contain a struct decorated as a custom component (see
 /// [`COMPONENT_STRUCT_DECORATORS`]), or whether the struct named by
 /// `name_range` is one when the caller already knows the struct.

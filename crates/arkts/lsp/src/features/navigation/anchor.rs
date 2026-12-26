@@ -112,7 +112,7 @@ impl<'a> Navigation<'a> {
             return Some(anchor);
         }
         if let Some(identifier) = word_at(document, position)
-            && identifier.text == "this"
+            && crate::analysis::arkui::is_this_receiver(&identifier.text)
             && let Some(index) = token_index_at(&tokens, identifier.range.start())
             && tokens[index].range == identifier.range
             && let Some((body, _)) = self.this_type_body(&file, &tokens, index)
@@ -266,7 +266,7 @@ impl<'a> Navigation<'a> {
         name: &str,
         offset: TextPosition,
     ) -> Option<CaretTarget> {
-        if name == "this"
+        if crate::analysis::arkui::is_this_receiver(name)
             && let Some((body, _)) = self.this_type_body(file, tokens, index)
         {
             return Some((

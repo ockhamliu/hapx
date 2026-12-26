@@ -82,7 +82,7 @@ impl<'a> Navigation<'a> {
                 .is_some_and(|callee| self.chain_is_object_value(file, tokens, callee, depth)),
             Some(TokenKind::Ident) => {
                 let written = token_text(text, tokens[end].range);
-                match written == "this" {
+                match crate::analysis::arkui::is_this_receiver(written) {
                     true => self.this_is_object_value(file, tokens, end),
                     false => self.name_is_object_value(file, tokens, end, written, depth),
                 }
@@ -440,6 +440,6 @@ impl<'a> Navigation<'a> {
         let Some((start, _)) = identifier_chain(tokens, receiver_value_end(tokens, end)) else {
             return false;
         };
-        token_text(text, tokens[start].range) == "this"
+        crate::analysis::arkui::is_this_receiver(token_text(text, tokens[start].range))
     }
 }

@@ -241,6 +241,11 @@ pub(crate) fn diagnostics_with_shared_facts(
     let graph = semantics.graph();
     let mut reports = Vec::new();
     for_each_reference(&parsed.output.green, namespaces, |name, range| {
+        // `$$this` is the ArkUI two-way-binding spelling of `this`, not a
+        // lexical name this rule may accuse.
+        if crate::analysis::arkui::is_two_way_this(name) {
+            return;
+        }
         let position = TextPosition::from(u32::from(range.start()));
         let namespace = namespaces.namespace_at(position);
         if namespace == Namespace::Value && !values_complete

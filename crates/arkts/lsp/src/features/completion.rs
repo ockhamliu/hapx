@@ -4111,7 +4111,7 @@ fn receiver(text: &str, tokens: &[Token], dot_index: usize) -> Option<MemberTarg
                 // A single identifier receiver: `this` targets the enclosing
                 // type, anything else carries its own name.
                 let word = token_text(text, object)?;
-                if word == "this" {
+                if crate::analysis::arkui::is_this_receiver(word) {
                     return Some(MemberTarget::This);
                 }
             }
@@ -4125,7 +4125,10 @@ fn receiver(text: &str, tokens: &[Token], dot_index: usize) -> Option<MemberTarg
                 at += 2;
             }
             let head = name.split('.').next().unwrap_or(&name);
-            if let Some(chain) = name.strip_prefix("this.") {
+            if let Some(chain) = name
+                .strip_prefix("this.")
+                .or_else(|| name.strip_prefix("$$this."))
+            {
                 // `this.sampleItem`: the head is a receiver, not a lexical name,
                 // so the reserved-word filter below must not refuse it. The
                 // chain after `this` names a member of the enclosing type.

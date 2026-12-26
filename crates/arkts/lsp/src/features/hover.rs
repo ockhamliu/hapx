@@ -378,6 +378,16 @@ pub fn hover_as(
         return this_expression(&parsed.output.green, word.range)
             .then(|| markup_hover(doc, word.range, code_block("this: this", markup), markup));
     }
+    if let Some(identifier) = caret.identifier()
+        && crate::analysis::arkui::is_two_way_this(&identifier.text)
+    {
+        return Some(markup_hover(
+            doc,
+            identifier.range,
+            two_way_binding_documentation(markup),
+            markup,
+        ));
+    }
     let module_specifier = if caret.identifier().is_none()
         && caret.token().is_some_and(|token| {
             token.contains && caret.tokens()[token.index].kind == TokenKind::String
@@ -615,8 +625,8 @@ pub fn hover_as(
             .filter(|symbol| symbol.name == identifier.text)
             .count()
             > 1;
-    let resolved = if lexical.is_none()
-        && (ambiguous_member || needs_navigation(&in_file, &identifier.text))
+    let resolved = if ambiguous_member
+        || (lexical.is_none() && needs_navigation(&in_file, &identifier.text))
     {
         navigation_declaration(&context, uri, position)
     } else {
@@ -839,9 +849,17 @@ fn inline_call_contextual_member_value(
 /// the receiver is a wrapper the model does not project through
 /// ([`crate::analysis::receiver`]).
 ///
-/// Only a **wrapped** receiver is refused: an unqualified name, a receiver this
-/// layer cannot project, and a call result of its declared type keep the
-/// historical lookup.
+/// A **proved-absent two-way member** is refused for the same reason: when
+/// the receiver is `$$this` and the complete component instance surface does
+/// not carry the caret's name (and the name is not supplied by the implicit
+/// `Object` prototype), the read has no declaration to answer — the check
+/// reports TS 2339 and `definition` answers nothing — so a same-named
+/// declaration of the file must not be substituted. Every surface that cannot
+/// prove absence keeps the historical lookup.
+///
+/// Only the **wrapped** and **proved-absent two-way** receivers are refused:
+/// an unqualified name, a receiver this layer cannot project, and a call
+/// result of its declared type keep the historical lookup.
 fn lexical_member_fallback<'a>(
     semantics: &Semantics<'_, '_>,
     uri: &str,
@@ -851,7 +869,15 @@ fn lexical_member_fallback<'a>(
     in_file: &[&'a Symbol],
 ) -> Option<&'a Symbol> {
     if let Some(receiver_end) = member_receiver_end(tokens, identifier)
-        && wrapped_receiver(semantics, uri, tokens, text, receiver_end, in_file)
+        && (wrapped_receiver(semantics, uri, tokens, text, receiver_end, in_file)
+            || two_way_member_is_absent(
+                semantics,
+                uri,
+                tokens,
+                text,
+                receiver_end,
+                &identifier.text,
+            ))
     {
         return None;
     }
@@ -859,6 +885,44 @@ fn lexical_member_fallback<'a>(
         .iter()
         .copied()
         .find(|symbol| symbol.name == identifier.text)
+}
+
+/// Whether the `$$this` receiver ending at `tokens[receiver_end]` is a complete
+/// component instance surface that proves `member` absent.
+///
+/// A missing two-way member must not fall back to a same-named declaration of
+/// the file: the check ([`crate::analysis::two_way_binding`]) reports TS 2339
+/// for that read, and `definition` already answers nothing. `false` for every
+/// other receiver and for every surface that cannot prove absence, so the
+/// historical fallback is unchanged where the model is not certain.
+fn two_way_member_is_absent(
+    semantics: &Semantics<'_, '_>,
+    uri: &str,
+    tokens: &[Token],
+    text: &str,
+    receiver_end: usize,
+    member: &str,
+) -> bool {
+    let Some(receiver) = tokens
+        .get(receiver_end)
+        .map(|token| token_spelling(text, token.range))
+    else {
+        return false;
+    };
+    if !crate::analysis::arkui::is_two_way_this(receiver) {
+        return false;
+    }
+    let Some(main) = semantics.graph().load_uri(uri) else {
+        return false;
+    };
+    let Some(projection) =
+        semantics
+            .surface()
+            .project_expression(&main, text, tokens, receiver_end)
+    else {
+        return false;
+    };
+    crate::analysis::two_way_binding::proves_member_absent(&projection, member)
 }
 
 /// Whether the anchor file binds **the name the caret's answer would go
@@ -1980,6 +2044,20 @@ fn code_block(headline: &str, markup: DocMarkup) -> String {
         DocMarkup::Markdown => format!("```ets\n{headline}\n```"),
         DocMarkup::PlainText => headline.to_string(),
     }
+}
+
+/// The hover body of the ArkUI two-way-binding receiver `$$this`: the
+/// operator's own documentation, not a declaration (the operator declares no
+/// symbol). Clients get the operator's meaning followed by the `Two-way
+/// binding` topic name; Markdown clients see the fenced headline and plain-text
+/// clients the bare one.
+fn two_way_binding_documentation(markup: DocMarkup) -> String {
+    let prose = "The $$ operator passes a reference to a state variable of the enclosing \
+                 component and keeps it synchronized with the component's internal state.";
+    format!(
+        "{}\n\n{prose} See Two-way binding.",
+        code_block("(operator) $$this: this", markup)
+    )
 }
 
 /// One hover with contents covering `range`, in the markup `markup` names.

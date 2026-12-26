@@ -109,6 +109,11 @@ pub(crate) mod syntax_role;
 // consumer is the shared check pipeline in this crate, so the module stays
 // crate-private and its one entry is `pub(crate)`.
 mod missing_exports;
+// The ArkUI two-way-binding member check (`$$this.field`) and the shared
+// "proved absent" predicate hover's member fallback consults. The check
+// pipeline and the hover path are its only consumers, so it stays
+// crate-private.
+pub(crate) mod two_way_binding;
 pub mod ty;
 pub mod type_body;
 pub mod type_members;
