@@ -17,12 +17,28 @@ and has since been extensively reworked.
 
 ## Installation
 
+### Homebrew
+
+On Apple Silicon macOS or x86_64 Linux, install from the
+[hapx Homebrew tap](https://github.com/ockhamliu/homebrew-tap).
+
+```sh
+brew install ockhamliu/tap/hapx
+hapx --version
+```
+
+To upgrade, run `brew update && brew upgrade ockhamliu/tap/hapx`.
+
+### From source
+
 With Rustup installed, run these commands from the root of this repository:
 
 ```sh
 cargo install --locked --path crates/hapx
 hapx --version
 ```
+
+### DevEco toolchain
 
 Use the DevEco Studio or Command Line Tools version required by your project.
 Run `hapx toolchain current` to see the selected toolchain. If none is found,
