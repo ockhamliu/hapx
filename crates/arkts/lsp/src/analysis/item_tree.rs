@@ -492,6 +492,10 @@ pub struct ImportClause {
     /// Whether the clause carried the `type` modifier (`import type …`), which
     /// narrows every binding it produced to type space.
     pub type_only: bool,
+    /// Whether the clause carried the ArkTS `lazy` modifier
+    /// (`import lazy …`). It changes when the module loads, not the name,
+    /// space or resolution target of a binding.
+    pub lazy: bool,
     /// The bindings this clause produced, in source order: the same list
     /// [`ItemTree::imports`] holds for it.
     pub bindings: Vec<ImportBinding>,
@@ -1849,6 +1853,7 @@ pub(crate) fn import_clause(node: &GreenNode, start: TextPosition) -> Option<Imp
         brace_range: clause.brace_range(),
         default_binding_range: clause.default_binding_range(),
         namespace_binding_range: clause.namespace_binding_range(),
+        lazy: clause.is_lazy(),
         type_only: clause.is_type_only(),
         bindings,
     })

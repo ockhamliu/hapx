@@ -30,7 +30,9 @@ use crate::member_head::{
     is_class_member_modifier_keyword, is_member_modifier, is_member_modifier_keyword,
     modifier_survives_line_break, starts_member_head,
 };
-use crate::tree::{import_type_modifier, inline_type_modifier};
+use crate::tree::{
+    import_lazy_clause_rejected, import_lazy_modifier, import_type_modifier, inline_type_modifier,
+};
 
 /// TS 1068 member-start junk report, shared by every class/struct body.
 const CLASS_MEMBER_EXPECTED: &str =
@@ -982,6 +984,24 @@ impl State<'_> {
             && import_type_modifier(self.nth_kind(1).zip(self.nth_text(1)), can_start_binding)
     }
 
+    /// Whether the `lazy` token at the cursor is the ArkTS import modifier
+    /// (`import lazy X from …`, `import lazy { X } from …`,
+    /// `import lazy * as ns from …`) rather than a default binding named
+    /// `lazy`.
+    ///
+    /// The decision is shared with the typed import-clause reader through
+    /// [`import_lazy_modifier`]:
+    /// `import lazy from '…'` and `import lazy, { x } from '…'` leave `lazy`
+    /// in the binding slot. The modifier is an ArkTS construct only, so a
+    /// TypeScript or JavaScript parse keeps the baseline reading of the same
+    /// tokens.
+    fn at_import_lazy_modifier(&self) -> bool {
+        self.config.language_mode == LanguageMode::ArkTs
+            && self.at(TokenKind::Ident)
+            && self.current_text() == "lazy"
+            && import_lazy_modifier(self.nth_kind(1).zip(self.nth_text(1)), can_start_binding)
+    }
+
     /// Whether the `type` token at the cursor is one **named element's** inline
     /// type-only modifier (`import { type X }`, `export { X, type Y as Z }`)
     /// rather than the element's name `type`.
@@ -1028,68 +1048,89 @@ impl State<'_> {
             specifier = Some(self.string_value());
             self.bump();
         } else {
-            if self.at_import_type_modifier() {
+            let mut lazy_modifier = false;
+            if self.at_import_lazy_modifier() {
+                // The modifier binds nothing. Mark its token so the typed
+                // clause readers can tell `import lazy X` from a default
+                // binding named `lazy` without re-reading the parser config.
+                lazy_modifier = true;
+                self.bump_as(SyntaxKind::Token(TokenKind::LazyKeyword));
+            } else if self.at_import_type_modifier() {
                 // The modifier binds nothing: the clause's own default (or the
                 // named list, or the namespace binding) follows it.
                 self.bump();
             }
-            if self.at(TokenKind::Ident) {
-                name_range = Some(self.current().range);
-                names.push(self.current_text().to_string());
-                self.bump();
-                if self.at(TokenKind::Comma) {
+            let rejected_lazy_combination = lazy_modifier
+                && import_lazy_clause_rejected(
+                    |offset| self.nth_kind(offset).zip(self.nth_text(offset)),
+                    can_start_binding,
+                );
+            if rejected_lazy_combination {
+                // HAPX rejects a lazy namespace import and a lazy + `type`
+                // modifier combination. The names in those
+                // shapes are not bindings, so consume them for recovery without
+                // recording any import name.
+                malformed = true;
+                self.skip_rejected_lazy_bindings();
+            } else {
+                if self.at(TokenKind::Ident) {
+                    name_range = Some(self.current().range);
+                    names.push(self.current_text().to_string());
                     self.bump();
-                }
-            }
-            if self.at(TokenKind::Star) {
-                self.bump();
-                if self.word("as") {
-                    self.bump();
-                    if self.at(TokenKind::Ident) {
-                        names.push(self.current_text().to_string());
-                        self.bump();
-                    } else {
-                        malformed = true;
-                    }
-                } else {
-                    malformed = true;
-                }
-            } else if self.at(TokenKind::LBrace) {
-                self.bump();
-                while !self.at(TokenKind::RBrace) && !self.at(TokenKind::Eof) {
-                    // An inline `type` narrows this element alone, so it is
-                    // consumed here: it is never a binding name and never a
-                    // malformed-import report (the reference accepts
-                    // `import { type X }` with no diagnostic).
-                    if self.at_inline_type_modifier() {
+                    if self.at(TokenKind::Comma) {
                         self.bump();
                     }
-                    if self.at(TokenKind::Ident) {
-                        names.push(self.current_text().to_string());
+                }
+                if self.at(TokenKind::Star) {
+                    self.bump();
+                    if self.word("as") {
                         self.bump();
-                        if self.word("as") {
+                        if self.at(TokenKind::Ident) {
+                            names.push(self.current_text().to_string());
                             self.bump();
-                            if self.at(TokenKind::Ident) {
-                                names.push(self.current_text().to_string());
-                                self.bump();
-                            } else {
-                                malformed = true;
-                            }
+                        } else {
+                            malformed = true;
                         }
                     } else {
                         malformed = true;
-                        self.bump();
                     }
-                    if self.at(TokenKind::Comma) {
+                } else if self.at(TokenKind::LBrace) {
+                    self.bump();
+                    while !self.at(TokenKind::RBrace) && !self.at(TokenKind::Eof) {
+                        // An inline `type` narrows this element alone, so it is
+                        // consumed here: it is never a binding name and never a
+                        // malformed-import report (`import { type X }` is
+                        // accepted with no diagnostic).
+                        if self.at_inline_type_modifier() {
+                            self.bump();
+                        }
+                        if self.at(TokenKind::Ident) {
+                            names.push(self.current_text().to_string());
+                            self.bump();
+                            if self.word("as") {
+                                self.bump();
+                                if self.at(TokenKind::Ident) {
+                                    names.push(self.current_text().to_string());
+                                    self.bump();
+                                } else {
+                                    malformed = true;
+                                }
+                            }
+                        } else {
+                            malformed = true;
+                            self.bump();
+                        }
+                        if self.at(TokenKind::Comma) {
+                            self.bump();
+                        } else if !self.at(TokenKind::RBrace) {
+                            malformed = true;
+                        }
+                    }
+                    if self.at(TokenKind::RBrace) {
                         self.bump();
-                    } else if !self.at(TokenKind::RBrace) {
+                    } else {
                         malformed = true;
                     }
-                }
-                if self.at(TokenKind::RBrace) {
-                    self.bump();
-                } else {
-                    malformed = true;
                 }
             }
             if self.word("from") {
@@ -1126,6 +1167,45 @@ impl State<'_> {
             module_specifier: specifier,
             signature: None,
         })
+    }
+
+    /// Consume the binding group of the lazy shapes HAPX rejects —
+    /// namespace (with or without a default binding) and lazy + `type` —
+    /// without recording a name.
+    ///
+    /// The normal `from '…'` reader runs after this, so the clause still reaches
+    /// its specifier and the statement keeps the ordinary recovery boundary. A
+    /// shape this helper cannot finish leaves its tokens to
+    /// [`State::finish_statement`].
+    fn skip_rejected_lazy_bindings(&mut self) {
+        if self.word("type") {
+            self.bump();
+        }
+        if self.at(TokenKind::Ident) {
+            self.bump();
+        }
+        if self.at(TokenKind::Comma) {
+            self.bump();
+        }
+        if self.at(TokenKind::Star) {
+            self.bump();
+            if self.word("as") {
+                self.bump();
+                if self.at(TokenKind::Ident) {
+                    self.bump();
+                }
+            }
+            return;
+        }
+        if self.at(TokenKind::LBrace) {
+            self.bump();
+            while !self.at(TokenKind::RBrace) && !self.at(TokenKind::Eof) {
+                self.bump();
+            }
+            if self.at(TokenKind::RBrace) {
+                self.bump();
+            }
+        }
     }
 
     fn parse_export(&mut self, start: TextSize) -> Item {

@@ -13,9 +13,10 @@
 //!
 //! # Shapes and their facts
 //!
-//! * [`ImportDeclaration::clause`] — one `import` clause: the optional `type`
-//!   modifier, the default/namespace/named bindings (each with the space its
-//!   own element occupies), the module specifier token, and the `{ … }` span a
+//! * [`ImportDeclaration::clause`] — one `import` clause: the optional ArkTS
+//!   `lazy` modifier, the optional `type` modifier, the
+//!   default/namespace/named bindings (each with the space its own element
+//!   occupies), the module specifier token, and the `{ … }` span a
 //!   position-based consumer edits.
 //! * [`ExportClause::cast`] — one `export { … } [from '…']` /
 //!   `export * [as ns] from '…'` / `export type …` clause: the named entries,
@@ -35,19 +36,21 @@
 //! contract the lowering had while it read tokens directly; the difference is
 //! that both the typed view and the lowering now read it in one place.
 //!
-//! # Why `type` is decided here
+//! # Why the modifiers are decided here
 //!
-//! `import type X` versus a default binding named `type`, and `{ type X }`
-//! versus a name `type` aliased to `X`, are the two places the reference's
-//! disambiguation is easy to get wrong. Both decisions come from
-//! [`import_type_modifier`] / [`inline_type_modifier`]
-//! ([`crate::tree`]), the functions the parser itself uses, so this view can
-//! only agree with the parser and the outline.
+//! `import type X` versus a default binding named `type`, `import lazy X`
+//! versus a default binding named `lazy`, and `{ type X }` versus a name
+//! `type` aliased to `X`, are the ambiguous modifier spellings. The parser
+//! decides them with [`import_type_modifier`] /
+//! [`crate::tree::import_lazy_modifier`] / [`inline_type_modifier`]
+//! ([`crate::tree`]). For `lazy` it also marks the consumed modifier token as
+//! [`TokenKind::LazyKeyword`], so the view reads the parser's decision rather
+//! than the token text (and only an ArkTS parse can carry that marker).
 
 use super::declarations::{ElementSpan, NodeRef, TokenRef};
 use crate::keyword::can_start_binding;
 use crate::text::TextRange;
-use crate::tree::{import_type_modifier, inline_type_modifier};
+use crate::tree::{import_lazy_clause_rejected, import_type_modifier, inline_type_modifier};
 use crate::{SyntaxKind, TokenKind};
 
 /// One `import …;` declaration node.
@@ -82,6 +85,13 @@ impl ImportDeclaration {
         self.clause().is_some_and(|clause| clause.is_type_only())
     }
 
+    /// Whether the clause carried the ArkTS `lazy` modifier
+    /// (`import lazy …`). The modifier changes loading, not the name or space
+    /// a binding occupies.
+    pub fn is_lazy(&self) -> bool {
+        self.clause().is_some_and(|clause| clause.is_lazy())
+    }
+
     /// The declaration's module specifier token (quotes included), when one is
     /// spelled.
     pub fn specifier(&self) -> Option<TokenRef> {
@@ -103,6 +113,7 @@ pub struct ImportClause {
     brace_range: Option<TextRange>,
     default_binding_range: Option<TextRange>,
     namespace_binding_range: Option<TextRange>,
+    lazy: bool,
     type_only: bool,
     bindings: Vec<ImportBinding>,
 }
@@ -138,6 +149,11 @@ impl ImportClause {
     /// Whether the clause header carried the `type` modifier.
     pub fn is_type_only(&self) -> bool {
         self.type_only
+    }
+
+    /// Whether the clause header carried the ArkTS `lazy` modifier.
+    pub fn is_lazy(&self) -> bool {
+        self.lazy
     }
 
     pub fn bindings(&self) -> &[ImportBinding] {
@@ -190,6 +206,38 @@ fn read_import_clause(node: &NodeRef) -> Option<ImportClause> {
     } else {
         return None;
     };
+    // The parser marks a consumed `lazy` modifier as `LazyKeyword`; an
+    // unmarked `lazy` stays a default binding (`import lazy from …`).
+    let lazy = clause.lazy_modifier_at(index);
+    if lazy {
+        // HAPX rejects a lazy namespace binding (including after a default
+        // binding) and a lazy + `type` modifier combination. The parser marks
+        // the modifier and recovers the clause but records no binding for
+        // those names, so the typed view reads the same shared shape decision
+        // and returns the same empty binding list. `type` after `lazy` remains
+        // an ordinary default-binding name when it is followed by `from` or a
+        // named list (`import lazy type, { X } from …`).
+        let rejected = import_lazy_clause_rejected(
+            |offset| {
+                clause
+                    .kind(index + 1 + offset)
+                    .zip(clause.text_of(index + 1 + offset))
+            },
+            can_start_binding,
+        );
+        if rejected {
+            return Some(ImportClause {
+                specifier: clause.string_token_from(0),
+                brace_range: None,
+                default_binding_range: None,
+                namespace_binding_range: None,
+                lazy,
+                type_only: false,
+                bindings: Vec::new(),
+            });
+        }
+        index += 1;
+    }
     // `import type X from …` / `import type { … }` / `import type * as ns`:
     // the modifier binds nothing and narrows the whole clause.
     let type_only = clause.type_modifier_at(index);
@@ -299,6 +347,7 @@ fn read_import_clause(node: &NodeRef) -> Option<ImportClause> {
         brace_range,
         default_binding_range,
         namespace_binding_range,
+        lazy,
         type_only,
         bindings,
     })
@@ -721,6 +770,12 @@ impl Clause {
                 self.kind(index + 1).zip(self.text_of(index + 1)),
                 can_start_binding,
             )
+    }
+
+    /// Whether the token at `index` is the parser-marked ArkTS `lazy` import
+    /// modifier.
+    fn lazy_modifier_at(&self, index: usize) -> bool {
+        self.kind(index) == Some(TokenKind::LazyKeyword)
     }
 
     /// Whether the `type` token at `index` is one named element's **inline**
