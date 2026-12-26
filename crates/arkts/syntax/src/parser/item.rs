@@ -695,6 +695,23 @@ impl State<'_> {
         // the member chain below owns.
         let member_only = Self::member_position(context);
         let item = if !member_only
+            && decorators.is_empty()
+            && self.at(TokenKind::At)
+            && self.nth_word(1, "interface")
+        {
+            // The statement-leading `@interface` is dispatched before the
+            // decorator scan; `export @interface` and `export declare
+            // @interface` only reach the declaration keyword after the export
+            // modifier loop consumed `export`/`declare`. The modifier path
+            // dispatches the same declaration as the leading form. A decorator
+            // before `@interface` leaves `decorators` non-empty and keeps the
+            // existing statement recovery.
+            self.require_feature(
+                SyntaxFeature::AnnotationDeclaration,
+                "annotation declarations require the ArkTS syntax feature",
+            );
+            self.parse_annotation_declaration(decorated_start)
+        } else if !member_only
             && self.word("import")
             && !matches!(self.nth_kind(1), Some(TokenKind::LParen | TokenKind::Dot))
         {

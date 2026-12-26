@@ -262,7 +262,16 @@ impl Printer {
 
     fn plan_inline(&mut self, node: &GreenNode, ctx: Ctx) {
         let elems = significant(node);
-        self.push_all(inline_tasks(&elems, ctx));
+        // Only a definite type-parameter/type-argument node gets generic
+        // closer tracking. Expression nodes keep ordinary operator spacing.
+        if matches!(
+            node.kind(),
+            SyntaxKind::TypeParameterList | SyntaxKind::TypeArguments | SyntaxKind::GenericType
+        ) {
+            self.push_all(inline_type_tasks(&elems, ctx));
+        } else {
+            self.push_all(inline_tasks(&elems, ctx));
+        }
     }
 
     fn plan_source(&mut self, node: &GreenNode) {
@@ -459,7 +468,8 @@ impl Printer {
 
     fn plan_function(&mut self, node: &GreenNode) {
         let raw = raw_children(node);
-        let header: Vec<Elem> = match brace_bounds(&raw) {
+        let body = declaration_brace_bounds(&raw);
+        let header: Vec<Elem> = match body {
             Some((open, _)) => raw[..open]
                 .iter()
                 .filter(|child| !is_whitespace(&child.elem))
@@ -473,8 +483,8 @@ impl Printer {
             tasks.extend(inline_tasks(decorator, Ctx::Normal));
             tasks.push(Task::HardLine);
         }
-        tasks.extend(inline_tasks(&header[rest..], Ctx::Normal));
-        if let Some((open, close)) = brace_bounds(&raw) {
+        tasks.extend(declaration_header_tasks(&header[rest..], Ctx::Normal));
+        if let Some((open, close)) = body {
             tasks.push(Task::Space);
             tasks.extend(braced_body_tasks(&raw, open, close, BodyKind::Block));
         }
@@ -483,7 +493,7 @@ impl Printer {
 
     fn plan_braced_declaration(&mut self, node: &GreenNode, body_kind: BodyKind) {
         let raw = raw_children(node);
-        let Some((open, close)) = brace_bounds(&raw) else {
+        let Some((open, close)) = declaration_brace_bounds(&raw) else {
             self.push_all(vec![Task::Verbatim(node.text())]);
             return;
         };
@@ -492,21 +502,39 @@ impl Printer {
             .filter(|child| !is_whitespace(&child.elem))
             .map(|child| child.elem.clone())
             .collect();
-        let (decorators, rest) = split_decorators(&header);
+        // `@interface` is the annotation declaration's own keyword, not a
+        // decorator on a following declaration. A decorator scan here used to
+        // split the keyword from its name and print `@interface\nName`.
+        let (decorators, rest) = if node.kind() == SyntaxKind::AnnotationDeclaration {
+            (Vec::new(), 0)
+        } else {
+            split_decorators(&header)
+        };
         let mut tasks = Vec::new();
         for decorator in &decorators {
             tasks.extend(inline_tasks(decorator, Ctx::Normal));
             tasks.push(Task::HardLine);
         }
-        tasks.extend(inline_tasks(&header[rest..], Ctx::Normal));
+        tasks.extend(declaration_header_tasks(&header[rest..], Ctx::Normal));
         tasks.push(Task::Space);
-        tasks.extend(braced_body_tasks(&raw, open, close, body_kind));
+        // An empty annotation body prints on one line (`@interface Empty {}`);
+        // a comment-only body still goes through the braced path so the
+        // comment keeps its owner.
+        if node.kind() == SyntaxKind::AnnotationDeclaration
+            && raw[open + 1..close]
+                .iter()
+                .all(|child| is_whitespace(&child.elem))
+        {
+            tasks.push(Task::Raw("{}"));
+        } else {
+            tasks.extend(braced_body_tasks(&raw, open, close, body_kind));
+        }
         self.push_all(tasks);
     }
 
     fn plan_interface(&mut self, node: &GreenNode) {
         let raw = raw_children(node);
-        let Some((open, close)) = brace_bounds(&raw) else {
+        let Some((open, close)) = declaration_brace_bounds(&raw) else {
             self.push_all(vec![Task::Verbatim(node.text())]);
             return;
         };
@@ -521,7 +549,7 @@ impl Printer {
             tasks.extend(inline_tasks(decorator, Ctx::Normal));
             tasks.push(Task::HardLine);
         }
-        tasks.extend(inline_tasks(&header[rest..], Ctx::Normal));
+        tasks.extend(declaration_header_tasks(&header[rest..], Ctx::Normal));
         tasks.push(Task::Space);
 
         let body = &raw[open + 1..close];
@@ -529,7 +557,10 @@ impl Printer {
         let member_count = items.iter().filter(|item| item.node.is_some()).count();
         let only_simple =
             items.len() == 1 && items[0].leading.is_empty() && items[0].trailing.is_empty();
-        if member_count == 0 {
+        // `member_count == 0` also covers a comment-only body: only a truly
+        // empty body may collapse to `{}`, or the comment would be dropped and
+        // the fingerprint check would reject the candidate.
+        if items.is_empty() {
             tasks.push(Task::Raw("{}"));
         } else if member_count == 1 && only_simple {
             let open_token = token_at(&raw, open).expect("brace token");
@@ -552,7 +583,7 @@ impl Printer {
 
     fn plan_namespace(&mut self, node: &GreenNode) {
         let raw = raw_children(node);
-        let Some((open, close)) = brace_bounds(&raw) else {
+        let Some((open, close)) = declaration_brace_bounds(&raw) else {
             self.push_all(vec![Task::Verbatim(node.text())]);
             return;
         };
@@ -569,7 +600,7 @@ impl Printer {
 
     fn plan_enum(&mut self, node: &GreenNode) {
         let raw = raw_children(node);
-        let Some((open, close)) = brace_bounds(&raw) else {
+        let Some((open, close)) = declaration_brace_bounds(&raw) else {
             self.push_all(vec![Task::Verbatim(node.text())]);
             return;
         };
@@ -898,6 +929,39 @@ fn brace_bounds(children: &[RawChild]) -> Option<(usize, usize)> {
         return None;
     }
     Some((open, close))
+}
+
+/// The body-brace pair of a declaration or function: the last significant
+/// child is `}` and its matching `{`, found by brace depth backwards, opens the
+/// body.
+///
+/// `brace_bounds` above takes the first `{` in the direct-child list. That is
+/// right for the expression containers it serves, whose braces are the node's
+/// own, but declaration headers (class/struct/interface) are a flat token run:
+/// a generic constraint `{ x: number }` or a decorator argument `{ a: 1 }`
+/// put a balanced brace pair *before* the body. The first brace then stood in
+/// for the body, so the real body and everything between it and the header
+/// literal were emitted as header text. Matching the final closer backwards
+/// skips every earlier balanced pair, whatever kind of bracket encloses it.
+fn declaration_brace_bounds(children: &[RawChild]) -> Option<(usize, usize)> {
+    let close = children
+        .iter()
+        .rposition(|child| !is_whitespace(&child.elem))?;
+    if !is_text(&children[close].elem, "}") {
+        return None;
+    }
+    let mut depth = 0usize;
+    for index in (0..=close).rev() {
+        if is_text(&children[index].elem, "}") {
+            depth += 1;
+        } else if is_text(&children[index].elem, "{") {
+            depth = depth.saturating_sub(1);
+            if depth == 0 {
+                return Some((index, close));
+            }
+        }
+    }
+    None
 }
 
 fn bracket_bounds(children: &[RawChild]) -> Option<(usize, usize)> {
@@ -1537,10 +1601,41 @@ fn split_decorators(elems: &[Elem]) -> (Vec<Vec<Elem>>, usize) {
 }
 
 fn inline_tasks(elems: &[Elem], ctx: Ctx) -> Vec<Task> {
+    inline_tasks_with_generic_closers(elems, ctx, &[])
+}
+
+/// [`inline_tasks`] for a whole type-parameter/type-argument node.
+///
+/// The node is type syntax end to end, so every angle run in it is a generic
+/// run and its closers glue left (`Array<Array<T>>`, never
+/// `Array<Array<T >>`).
+fn inline_type_tasks(elems: &[Elem], ctx: Ctx) -> Vec<Task> {
+    let closers = type_run_generic_closers(elems);
+    inline_tasks_with_generic_closers(elems, ctx, &closers)
+}
+
+/// [`inline_tasks`] for a declaration header (class/struct/interface/function/
+/// annotation).
+///
+/// Headers are flat token runs, so an angle pair in a decorator argument or a
+/// heritage expression is ordinary comparison/shift syntax. Only the runs the
+/// declaration grammar makes type syntax — the type-parameter list and a
+/// heritage entry's type arguments at parenthesis depth zero — are marked as
+/// generic.
+fn declaration_header_tasks(elems: &[Elem], ctx: Ctx) -> Vec<Task> {
+    let closers = declaration_header_generic_closers(elems);
+    inline_tasks_with_generic_closers(elems, ctx, &closers)
+}
+
+fn inline_tasks_with_generic_closers(
+    elems: &[Elem],
+    ctx: Ctx,
+    generic_closers: &[bool],
+) -> Vec<Task> {
     let mut tasks = Vec::new();
     let mut previous: Option<Elem> = None;
     let mut line_start = true;
-    for elem in elems {
+    for (index, elem) in elems.iter().enumerate() {
         if is_comment(elem) {
             if !line_start
                 && let Some(previous) = &previous
@@ -1559,8 +1654,10 @@ fn inline_tasks(elems: &[Elem], ctx: Ctx) -> Vec<Task> {
             }
             continue;
         }
+        let closes_generic = generic_closers.get(index).copied().unwrap_or(false);
         if !line_start
             && let Some(previous) = &previous
+            && !closes_generic
             && space_between(previous, elem)
         {
             tasks.push(Task::Space);
@@ -1570,6 +1667,207 @@ fn inline_tasks(elems: &[Elem], ctx: Ctx) -> Vec<Task> {
         line_start = false;
     }
     tasks
+}
+
+/// The `>>`/`>>>`/`>` token indices that close an angle run in a type-only
+/// node, in source order.
+fn type_run_generic_closers(elems: &[Elem]) -> Vec<bool> {
+    let mut closers = vec![false; elems.len()];
+    let mut angles = 0usize;
+    for (index, elem) in elems.iter().enumerate() {
+        let Some(text) = elem.text() else { continue };
+        if angles > 0 && is_angle_closer(text) {
+            closers[index] = true;
+        }
+        match text {
+            "<" => angles += 1,
+            ">" => angles = angles.saturating_sub(1),
+            ">>" => angles = angles.saturating_sub(2),
+            ">>>" => angles = angles.saturating_sub(3),
+            _ => {}
+        }
+    }
+    closers
+}
+
+/// Mark the closers of the type-parameter list and of parenthesis-depth-zero
+/// heritage type arguments in a flat declaration header.
+fn declaration_header_generic_closers(elems: &[Elem]) -> Vec<bool> {
+    let mut closers = vec![false; elems.len()];
+    let mut parens = 0usize;
+    let mut brackets = 0usize;
+    let mut braces = 0usize;
+    let mut index = 0;
+    while index < elems.len() {
+        let Some(text) = elems[index].text() else {
+            index += 1;
+            continue;
+        };
+        match text {
+            "(" => parens += 1,
+            ")" => parens = parens.saturating_sub(1),
+            "[" => brackets += 1,
+            "]" => brackets = brackets.saturating_sub(1),
+            "{" => braces += 1,
+            "}" => braces = braces.saturating_sub(1),
+            "<" if parens == 0 && brackets == 0 && braces == 0 => {
+                if let Some(close) = matching_angle_close(elems, index)
+                    && follows_type_name(elems, index)
+                    && type_continuation_after(elems, close)
+                {
+                    mark_type_run(elems, index, close, &mut closers);
+                    index = close + 1;
+                    continue;
+                }
+            }
+            _ => {}
+        }
+        index += 1;
+    }
+    closers
+}
+
+/// The index of the token closing the `<` at `open`, counting `>>`/`>>>` as
+/// two/three closers. The scan is bounded by the header slice.
+fn matching_angle_close(elems: &[Elem], open: usize) -> Option<usize> {
+    let mut angles = 0i32;
+    for (index, elem) in elems.iter().enumerate().skip(open) {
+        let Some(text) = elem.text() else { continue };
+        match text {
+            "<" => angles += 1,
+            ">" => angles -= 1,
+            ">>" => angles -= 2,
+            ">>>" => angles -= 3,
+            _ => {}
+        }
+        if angles <= 0 {
+            return (index > open && is_angle_closer(text)).then_some(index);
+        }
+    }
+    None
+}
+
+/// A `<` opens a generic run only after a type name: an identifier or the
+/// closer of an inner type-argument group.
+fn follows_type_name(elems: &[Elem], open: usize) -> bool {
+    let Some(previous) = previous_significant(elems, open) else {
+        return false;
+    };
+    match previous {
+        Elem::Token(token) => {
+            matches!(
+                token.kind(),
+                SyntaxKind::Token(TokenKind::Ident | TokenKind::PrivateIdent)
+            ) || is_angle_closer(token.text())
+        }
+        Elem::Node(_) => false,
+    }
+}
+
+/// Whether what follows `close` can continue after a type-argument group.
+///
+/// In particular a following ordinary identifier is the comparison/shift
+/// operand (`a < b >> c`), not type syntax, so the `>>` keeps its operator
+/// space. Keywords that continue a declaration/type (`extends`, `implements`,
+/// `as`, `is`, …) and punctuation are accepted.
+fn type_continuation_after(elems: &[Elem], close: usize) -> bool {
+    let Some(next) = next_significant(elems, close) else {
+        return true;
+    };
+    match next {
+        Elem::Token(token) => matches!(
+            token.text(),
+            "extends"
+                | "implements"
+                | "is"
+                | "as"
+                | "keyof"
+                | "typeof"
+                | "in"
+                | "infer"
+                | "readonly"
+                | "unique"
+                | ","
+                | ";"
+                | ")"
+                | "]"
+                | "}"
+                | "{"
+                | ">"
+                | ">>"
+                | ">>>"
+                | "?"
+                | ":"
+                | "="
+                | "|"
+                | "&"
+                | "."
+                | "["
+                | "("
+                | "=>"
+                | "..."
+        ),
+        Elem::Node(node) => matches!(
+            node.kind(),
+            SyntaxKind::TypeAnnotation
+                | SyntaxKind::TypeParameterList
+                | SyntaxKind::TypeReference
+                | SyntaxKind::QualifiedType
+                | SyntaxKind::GenericType
+                | SyntaxKind::ArrayType
+                | SyntaxKind::IndexedAccessType
+                | SyntaxKind::TupleType
+                | SyntaxKind::UnionType
+                | SyntaxKind::IntersectionType
+                | SyntaxKind::FunctionType
+                | SyntaxKind::ConstructorType
+                | SyntaxKind::TypePredicate
+                | SyntaxKind::ThisType
+                | SyntaxKind::ParenthesizedType
+                | SyntaxKind::LiteralType
+                | SyntaxKind::TemplateLiteralType
+                | SyntaxKind::TypeLiteral
+                | SyntaxKind::ConditionalType
+                | SyntaxKind::MappedType
+                | SyntaxKind::ImportType
+                | SyntaxKind::InferType
+                | SyntaxKind::TypeOperator
+                | SyntaxKind::TypeArguments
+        ),
+    }
+}
+
+fn mark_type_run(elems: &[Elem], open: usize, close: usize, closers: &mut [bool]) {
+    let mut angles = 0usize;
+    for (index, elem) in elems.iter().enumerate().take(close + 1).skip(open) {
+        let Some(text) = elem.text() else { continue };
+        match text {
+            "<" => angles += 1,
+            _ if is_angle_closer(text) => {
+                if angles > 0 {
+                    closers[index] = true;
+                }
+                angles = angles.saturating_sub(angle_closer_count(text));
+            }
+            _ => {}
+        }
+    }
+}
+
+fn previous_significant(elems: &[Elem], index: usize) -> Option<&Elem> {
+    elems[..index].iter().rev().find(|elem| !is_comment(elem))
+}
+
+fn next_significant(elems: &[Elem], index: usize) -> Option<&Elem> {
+    elems[index + 1..].iter().find(|elem| !is_comment(elem))
+}
+
+fn is_angle_closer(text: &str) -> bool {
+    !text.is_empty() && text.bytes().all(|byte| byte == b'>')
+}
+
+fn angle_closer_count(text: &str) -> usize {
+    text.bytes().filter(|byte| *byte == b'>').count()
 }
 
 fn space_between(previous: &Elem, next: &Elem) -> bool {
@@ -1585,6 +1883,12 @@ fn space_between(previous: &Elem, next: &Elem) -> bool {
         return true;
     }
     if next_text == Some("{") && matches!(previous_text, Some("import" | "export")) {
+        return true;
+    }
+    // Declaration headers are flat token runs, so `extends { … }` and
+    // `T extends { … }` reach this function as two tokens rather than as a
+    // TypeLiteral child. A word never glues to the object/type literal brace.
+    if next_text == Some("{") && previous_text.is_some() && wordish_end(previous) {
         return true;
     }
     if next_text == Some("@") {
@@ -1603,6 +1907,13 @@ fn space_between(previous: &Elem, next: &Elem) -> bool {
     }
     if is_comment(previous) {
         return !next_text.is_some_and(|text| matches!(text, ")" | "]" | "}" | "," | ";" | "."));
+    }
+
+    // A declaration header keeps its type parameters as flat tokens rather
+    // than a TypeParameterList node (`struct S<T> extends Base<T>`), so the
+    // generic closer must not glue itself to the following heritage keyword.
+    if previous_text == Some(">") && wordish_start(next) {
+        return true;
     }
 
     if let Some(text) = previous_text {
@@ -1724,6 +2035,8 @@ fn keyword_before_paren(previous: Option<&str>, next: Option<&str>) -> bool {
                     | "await"
                     | "new"
                     | "function"
+                    | "extends"
+                    | "implements"
             )
         );
     }
@@ -1742,6 +2055,8 @@ fn keyword_before_paren(previous: Option<&str>, next: Option<&str>) -> bool {
                 | "delete"
                 | "await"
                 | "function"
+                | "extends"
+                | "implements"
         )
     )
 }
