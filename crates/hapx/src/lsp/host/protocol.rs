@@ -266,6 +266,11 @@ impl WorkspaceFacts {
 /// `workspace` describes the bases this connection just attached. Standard LSP
 /// has no other place to state project-load completeness, and a client that
 /// reuses the host must be able to tell a complete answer from a bounded one.
+///
+/// This preview host serves no file operations: it advertises no
+/// `workspace.fileOperations` capability and refuses `workspace/willRenameFiles`
+/// with `MethodNotFound`. That method belongs to the native stdio server (which
+/// serves it after client opt-in, guarded by its own test suites).
 pub fn initialize_result(
     features: ClientFeatures,
     position_encoding: PositionEncodingKind,

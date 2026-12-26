@@ -993,9 +993,19 @@ mod tests {
     #[test]
     fn protocol_coverage_audit_is_clean() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-        let advertised = capabilities::advertised_request_methods(capabilities::capabilities(
-            &lsp_types::ClientCapabilities::default(),
-        ));
+        // A client that opted into file operations sees the negotiated
+        // `workspace/willRenameFiles` advertisement; the catalog, handler
+        // table, advertised set and test evidence must agree over that view.
+        let mut client = lsp_types::ClientCapabilities::default();
+        client.workspace = Some(lsp_types::WorkspaceClientCapabilities {
+            file_operations: Some(lsp_types::WorkspaceFileOperationsClientCapabilities {
+                will_rename: Some(true),
+                ..lsp_types::WorkspaceFileOperationsClientCapabilities::default()
+            }),
+            ..lsp_types::WorkspaceClientCapabilities::default()
+        });
+        let advertised =
+            capabilities::advertised_request_methods(capabilities::capabilities(&client));
         let handlers = dispatch::handled_request_methods();
         let resolution = resolve_evidence(root, catalog::TEST_EVIDENCE);
         let findings = audit(&Facts {

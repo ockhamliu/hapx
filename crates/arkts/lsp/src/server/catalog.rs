@@ -970,10 +970,10 @@ pub const METHODS: &[MethodEntry] = &[
         Section::Workspace,
         "workspace/willRenameFiles",
         C2S_REQUEST,
-        DEFERRED,
-        Entry::Absent,
-        None,
-        "File-operation registration is not advertised; the watched-file route covers deletions and creations.",
+        SUPPORTED,
+        Entry::RequestTable("workspace/willRenameFiles"),
+        Some("workspace.fileOperations.willRename"),
+        "Answered for the files the snapshot's whole project table holds: every static relative import/re-export clause whose target or importer is renamed is rewritten from the old path table, with extension/index elision preserved and every candidate re-resolved against the post-rename path set. The static `workspace.fileOperations.willRename` filter is advertised only to a client that announced the client capability; the request itself is served either way, so a direct protocol call still gets the edit. A target the file table does not know answers `null`; a table that is not proven whole refuses rather than returning a partial edit set.",
     ),
     entry(
         Section::Workspace,
@@ -1462,6 +1462,11 @@ pub const TEST_EVIDENCE: &[(&str, TestEvidence)] = &[
         "workspace/symbol",
         "tests/features/workspace_symbol.rs",
         "workspace/symbol",
+    ),
+    test(
+        "workspace/willRenameFiles",
+        "tests/protocol/file_rename.rs",
+        "workspace/willRenameFiles",
     ),
     test(
         "workspaceSymbol/resolve",
