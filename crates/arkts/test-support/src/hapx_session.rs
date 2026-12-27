@@ -224,7 +224,7 @@ impl HapxSession {
         project_root: &Path,
         extra_args: &[&str],
     ) -> Command {
-        let mut command = Command::new(binary);
+        let mut command = self.environment_command(binary);
         command
             .arg("serve")
             .arg("lsp")
@@ -234,8 +234,23 @@ impl HapxSession {
         for argument in extra_args {
             command.arg(argument);
         }
+        command.current_dir(project_root);
         command
-            .current_dir(project_root)
+    }
+
+    /// This session's environment with **no arguments**: the caller owns the
+    /// subcommand and every flag.
+    ///
+    /// [`command`](Self::command) and [`command_for_project`](Self::command_for_project)
+    /// are the two shapes the native server's own tests use. The shared host is
+    /// a different subcommand (`serve lsp-host`), and the bridge deliberately
+    /// names no `--project-path`, so this is the one place their environment —
+    /// toolchain store, cache, state, and the removal of the developer's own
+    /// overrides — is spelled.
+    pub fn environment_command(&self, binary: &Path) -> Command {
+        let mut command = Command::new(binary);
+        command
+            .current_dir(&self.project_root)
             .env("HAPX_DATA_DIR", &self.data_dir)
             .env("HAPX_CACHE_DIR", &self.cache_root)
             .env("HAPX_STATE_DIR", &self.state_dir)
