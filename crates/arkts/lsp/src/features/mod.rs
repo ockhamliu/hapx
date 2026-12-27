@@ -21,6 +21,7 @@ pub(crate) mod diagnostic_quickfix;
 pub mod diagnostics;
 pub mod document_link;
 pub mod document_symbol;
+pub mod file_rename;
 pub mod folding;
 pub mod format;
 pub mod highlight;
