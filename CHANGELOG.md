@@ -1,11 +1,13 @@
 # Changelog
 
-## v0.0.1-alpha.2
+## v0.0.1
 
-### CLI
+### Formatting
 
-- Report unavailable device and emulator state with actionable access errors instead of empty results. ([#5](https://github.com/ockhamliu/hapx/pull/5))
+- Format @interface declarations and generic struct heritage without splitting the keyword or losing the declaration body. ([#17](https://github.com/ockhamliu/hapx/pull/17))
 
-### Zed Extension
+### ArkTS LSP
 
-- Let the Zed extension auto-discover HarmonyOS projects from the opened workspace instead of requiring the opened folder to be the project root. ([#6](https://github.com/ockhamliu/hapx/pull/6))
+- Support ArkTS `import lazy` in parsing, module resolution, references and rename. ([#18](https://github.com/ockhamliu/hapx/pull/18))
+- Restrict ArkUI component and leading-dot syntax to verified rendering contexts and preserve following declarations when closing delimiters are missing. ([#19](https://github.com/ockhamliu/hapx/pull/19))
+- Resolve exported annotation declarations across files and keep semicolon component-child separators out of child ranges. ([#17](https://github.com/ockhamliu/hapx/pull/17))
