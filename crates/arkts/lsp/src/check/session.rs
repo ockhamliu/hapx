@@ -21,6 +21,7 @@ use crate::check::observer::{
 use crate::check::schedule::{self, ScheduleGroup};
 use crate::project::model::{ProjectModel, ProjectSeverity};
 use crate::resolution::sdk::SdkModel;
+use crate::syntax::LanguageMode;
 
 /// The incompleteness reason a session gives when its host's last publication
 /// step did not commit and it therefore refuses to take a snapshot.
@@ -1015,6 +1016,35 @@ impl CheckSession {
         selection: hapx_project::config::SelectionRequest,
     ) -> CheckSession {
         self.selection = selection;
+        self
+    }
+
+    /// Apply an explicit session-wide `.ets` grammar selection.
+    ///
+    /// `None` keeps the project's own `arkTSVersion` decision. A value is the
+    /// operator's explicit CLI override (`arkts` or `ets-static`) and replaces
+    /// the source-root configuration the session discovered. Every later
+    /// snapshot the session takes derives its `ParseConfig` from that one
+    /// source root, so this is also what gives the two modes distinct parse
+    /// cache identities for identical text.
+    ///
+    /// Call this immediately after construction, before the session loads or
+    /// queries. Replacing a project on a host that already retired a generation
+    /// is refused by the host; this method treats that as an internal invariant
+    /// violation and panics rather than silently keeping the old mode.
+    pub fn with_language_mode_override(mut self, mode: Option<LanguageMode>) -> CheckSession {
+        let Some(mode) = mode else {
+            return self;
+        };
+        let project = Arc::new(
+            self.host
+                .project()
+                .clone()
+                .with_language_mode_override(Some(mode)),
+        );
+        self.host
+            .set_project(project)
+            .expect("a newly constructed check host has no retired generation to admit");
         self
     }
 
@@ -3826,6 +3856,39 @@ mod tests {
             observer.events.lock().unwrap().len(),
             1,
             "the coordinator kept draining after the panic and delivered the summary"
+        );
+    }
+
+    /// The checker's explicit CLI grammar override reaches the published
+    /// source-root configuration, so the snapshot the check diagnoses with is
+    /// the same `ParseConfig` the language server would use for that selection.
+    #[test]
+    fn a_session_language_mode_override_reaches_the_snapshot_parse_config() {
+        let page = PathBuf::from(format!("{LOAD_ETS}/page.ets"));
+        let session = CheckSession::with_model(
+            project_model(LOAD_ROOT, LOAD_ETS, "check-language-mode"),
+            Arc::new(SdkModel::empty()),
+            CheckProfile::SyntaxOnly,
+            LoadBudget::default(),
+        );
+        assert_eq!(
+            session
+                .snapshot()
+                .parse_config_for_path(&page)
+                .expect("the page has a parse config")
+                .language_mode,
+            LanguageMode::ArkTs,
+            "without an override the ordinary ArkTS 1.1 mode remains"
+        );
+        let forced = session.with_language_mode_override(Some(LanguageMode::EtsStatic));
+        assert_eq!(
+            forced
+                .snapshot()
+                .parse_config_for_path(&page)
+                .expect("the page has a parse config")
+                .language_mode,
+            LanguageMode::EtsStatic,
+            "the explicit override is the mode the check snapshot derives"
         );
     }
 }

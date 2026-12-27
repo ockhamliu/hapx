@@ -206,6 +206,8 @@ pub(crate) struct CheckRequest {
     pub cwd: PathBuf,
     /// Global `--toolchain` override, if any.
     pub requested_toolchain: Option<String>,
+    /// Global `--lang`, the explicit `.ets` grammar for this run.
+    pub language_mode: Option<arkts_lsp::syntax::LanguageMode>,
     /// The shared product/module/build-mode selection.
     pub selection: SelectionArgs,
     pub format: Format,
@@ -351,6 +353,8 @@ pub(crate) struct CheckPlan {
     /// re-reading the files.
     pub selection_generation: String,
     pub sdk: SdkPlan,
+    /// Global `--lang`, the explicit `.ets` grammar for this run.
+    pub language_mode: Option<arkts_lsp::syntax::LanguageMode>,
     pub selection: ProjectSelection,
     /// Selected modules plus their local dependency closure; the analysis
     /// target set and module-level configuration are scoped to this list.
@@ -752,6 +756,7 @@ pub(crate) fn build_plan(
         environment,
         selection_generation,
         sdk: discovered.sdk,
+        language_mode: request.language_mode,
         selection,
         analysis_modules: closure.modules,
         unresolved_dependencies: closure.unresolved,
@@ -1195,6 +1200,7 @@ impl AnalysisRunner for NativeAnalysis {
                 ));
             }
         };
+        session = session.with_language_mode_override(plan.language_mode);
         if let Some(toolchain) = plan.sdk.toolchain() {
             // The schema adapter reads the selected DevEco installation's verified
             // schemas; an explicit `--sdk-root` has no toolchain to derive it from,
@@ -1503,6 +1509,7 @@ pub(crate) fn run(
         sdk_root: args.sdk_root,
         cwd: context.cwd.clone(),
         requested_toolchain: context.requested_toolchain.clone(),
+        language_mode: context.language_mode,
         selection: args.selection,
         format,
         jq: args.json.jq.clone(),
@@ -2027,6 +2034,7 @@ fn workspace_config(plan: &CheckPlan) -> CheckWorkspaceConfig {
             sdk: String::new(),
             schema: String::new(),
         },
+        language_mode: plan.language_mode,
     }
 }
 
@@ -2270,6 +2278,7 @@ mod tests {
             sdk_root: None,
             cwd: project.to_path_buf(),
             requested_toolchain: None,
+            language_mode: None,
             selection: SelectionArgs {
                 product: Some(product.to_owned()),
                 modules: modules.iter().map(|value| (*value).to_owned()).collect(),
@@ -2754,6 +2763,7 @@ mod tests {
             cwd: cwd.to_path_buf(),
             proxy: Default::default(),
             http: Default::default(),
+            language_mode: None,
         }
     }
 

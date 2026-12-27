@@ -44,6 +44,7 @@ pub(super) fn context() -> Context {
         cwd: PathBuf::from("/workspace"),
         proxy: Default::default(),
         http: Default::default(),
+        language_mode: None,
     }
 }
 

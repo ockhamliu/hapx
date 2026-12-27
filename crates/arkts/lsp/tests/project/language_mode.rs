@@ -1785,3 +1785,144 @@ fn a_declaration_is_reapplied_within_and_across_transactions() {
     host.apply(reappear);
     assert_eq!(mode(&host.snapshot(), MODEL), LanguageMode::ArkTs);
 }
+
+// ------------------------------------------- static ETS project opt-in
+
+/// Write one throw-away HarmonyOS project whose product either declares
+/// `arkTSVersion: "1.2"` or declares nothing, and return the directory guard.
+fn static_ets_project(ark_ts_version: Option<&str>, page_text: &str) -> tempfile::TempDir {
+    let temp = tempfile::tempdir().expect("tempdir");
+    let root = temp.path();
+    let product = match ark_ts_version {
+        Some(version) => {
+            format!("{{ name: 'default', modules: ['entry'], arkTSVersion: '{version}' }}")
+        }
+        None => "{ name: 'default', modules: ['entry'] }".to_string(),
+    };
+    std::fs::write(
+        root.join("build-profile.json5"),
+        format!(
+            "{{\n  \"modules\": [\n    {{ \"name\": \"entry\", \"srcPath\": \"./entry\", \
+             \"targets\": [{{ \"name\": \"default\" }}] }}\n  ],\n  \"products\": [{product}]\n}}\n"
+        ),
+    )
+    .expect("build profile");
+    let source = root.join("entry/src/main/ets");
+    std::fs::create_dir_all(&source).expect("source root");
+    std::fs::write(source.join("page.ets"), page_text).expect("page source");
+    std::fs::write(source.join("model.ts"), "export const value: number = 1;\n")
+        .expect("model source");
+    std::fs::write(
+        source.join("types.d.ets"),
+        "export declare class Model {}\n",
+    )
+    .expect("declaration source");
+    temp
+}
+
+fn host_for_project(root: &Path, override_mode: Option<LanguageMode>) -> AnalysisHost {
+    let mut project =
+        ProjectModel::discover_with_error(root).expect("the temp tree is a HarmonyOS project");
+    if override_mode.is_some() {
+        project = project.with_language_mode_override(override_mode);
+    }
+    AnalysisHost::new(Arc::new(project), Arc::new(SdkModel::empty()))
+}
+
+fn path_text(path: &Path) -> String {
+    path.to_string_lossy().into_owned()
+}
+
+#[test]
+fn a_project_declaring_ark_ts_1_2_parses_only_its_ets_sources_as_static_ets() {
+    // `struct` is an ArkTS 1.1 declaration: under static ETS (which inherits no
+    // ArkTS 1.1 feature) its bytes are a syntax error. That makes the config
+    // move observable in the parse the snapshot actually serves.
+    const STRUCT_PAGE: &str = "struct Page { build() { } }\n";
+    let temp = static_ets_project(Some("1.2"), STRUCT_PAGE);
+    let root = temp.path();
+    let mut host = host_for_project(root, None);
+    host.preload_project();
+    let snapshot = host.snapshot();
+    let page = path_text(&root.join("entry/src/main/ets/page.ets"));
+    let model = path_text(&root.join("entry/src/main/ets/model.ts"));
+    let decl = path_text(&root.join("entry/src/main/ets/types.d.ets"));
+
+    let config = snapshot
+        .parse_config_for_path(Path::new(&page))
+        .expect("the page has a parse config");
+    assert_eq!(config.language_mode, LanguageMode::EtsStatic);
+    assert_eq!(config.features, arkts_lsp::syntax::SyntaxFeatureSet::NONE);
+    assert_eq!(
+        snapshot
+            .parse_config_for_path(Path::new(&decl))
+            .expect("the declaration has a parse config")
+            .language_mode,
+        LanguageMode::EtsStatic,
+        "`.d.ets` shares the `.ets` root's explicit selection"
+    );
+    assert_eq!(
+        snapshot
+            .parse_config_for_path(Path::new(&model))
+            .expect("the model has a parse config")
+            .language_mode,
+        LanguageMode::TypeScript,
+        "a `.ts` source in the same root keeps its own grammar"
+    );
+
+    let parsed = snapshot
+        .parse_file(Path::new(&page))
+        .expect("the page parses");
+    assert!(
+        !parsed.output.errors.is_empty(),
+        "the static parse is the one served: ArkTS 1.1's struct is not a static declaration"
+    );
+
+    // Open and closed files share the one derivation: declaring the editor
+    // language cannot move the root's explicit static mode back to ArkTS 1.1.
+    did_open(&mut host, &page, "arkts");
+    let open = host.snapshot();
+    assert_eq!(mode(&open, &page), LanguageMode::EtsStatic);
+    host.close(&uri(&page));
+    assert_eq!(mode(&host.snapshot(), &page), LanguageMode::EtsStatic);
+
+    // The same project bytes without the declaration stay on ordinary ArkTS.
+    let ordinary = static_ets_project(None, STRUCT_PAGE);
+    let mut host = host_for_project(ordinary.path(), None);
+    host.preload_project();
+    let snapshot = host.snapshot();
+    let page = path_text(&ordinary.path().join("entry/src/main/ets/page.ets"));
+    let config = snapshot
+        .parse_config_for_path(Path::new(&page))
+        .expect("the page has a parse config");
+    assert_eq!(config.language_mode, LanguageMode::ArkTs);
+    assert_eq!(
+        config.features,
+        arkts_lsp::syntax::SyntaxFeatureSet::ARKTS_DEFAULT
+    );
+    let parsed = snapshot
+        .parse_file(Path::new(&page))
+        .expect("the page parses");
+    assert!(
+        parsed.output.errors.is_empty(),
+        "the default `.ets` path keeps the ArkTS 1.1 grammar unchanged"
+    );
+
+    // An explicit session choice overrides the project declaration both ways.
+    let static_temp = static_ets_project(Some("1.2"), STRUCT_PAGE);
+    let static_page = path_text(&static_temp.path().join("entry/src/main/ets/page.ets"));
+    let forced = host_for_project(static_temp.path(), Some(LanguageMode::ArkTs));
+    assert_eq!(
+        mode(&forced.snapshot(), &static_page),
+        LanguageMode::ArkTs,
+        "an explicit arkts selection wins over a static project declaration"
+    );
+    let ordinary_temp = static_ets_project(None, STRUCT_PAGE);
+    let ordinary_page = path_text(&ordinary_temp.path().join("entry/src/main/ets/page.ets"));
+    let forced = host_for_project(ordinary_temp.path(), Some(LanguageMode::EtsStatic));
+    assert_eq!(
+        mode(&forced.snapshot(), &ordinary_page),
+        LanguageMode::EtsStatic,
+        "an explicit ets-static selection wins over an ordinary project"
+    );
+}

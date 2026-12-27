@@ -162,6 +162,7 @@ mod tests {
             cwd: PathBuf::from("/workspace"),
             proxy: Default::default(),
             http: Default::default(),
+            language_mode: None,
         }
     }
 

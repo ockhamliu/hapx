@@ -335,6 +335,7 @@ mod tests {
             cwd: project.to_path_buf(),
             proxy: Default::default(),
             http: Default::default(),
+            language_mode: None,
         };
 
         save_selection(&context, SaveScope::ProjectShared, Some("api-6.0")).unwrap();

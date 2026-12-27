@@ -77,7 +77,12 @@ pub(crate) fn serve_shared(args: &LspArgs, context: &Context) -> Result<()> {
     let client = HostClient::connect(&endpoint.resolved.endpoint).map_err(|error| {
         missing_host_diagnosis(&endpoint.resolved, &endpoint.paths.runtime, &error)
     })?;
-    pump(client, preferences, &endpoint.resolved)
+    pump(
+        client,
+        preferences,
+        context.language_mode,
+        &endpoint.resolved,
+    )
 }
 
 /// The one object this command line adds to the host session.
@@ -194,6 +199,7 @@ enum BridgeEnd {
 fn pump(
     client: HostClient,
     preferences: DiscoveryPreferences,
+    language_mode: Option<arkts_lsp::syntax::LanguageMode>,
     resolved: &ResolvedHost,
 ) -> Result<()> {
     let (sender, receiver) = mpsc::channel::<BridgeEnd>();
@@ -219,6 +225,7 @@ fn pump(
                 BufReader::new(std::io::stdin()),
                 writer,
                 preferences,
+                language_mode,
                 client_sender,
                 client_closed,
             )
@@ -276,6 +283,7 @@ fn client_to_host(
     mut stdin: BufReader<std::io::Stdin>,
     mut writer: HostWriter,
     preferences: DiscoveryPreferences,
+    language_mode: Option<arkts_lsp::syntax::LanguageMode>,
     sender: Sender<BridgeEnd>,
     client_closed: Arc<AtomicBool>,
 ) {
@@ -289,7 +297,11 @@ fn client_to_host(
                     match message {
                         Message::Request(request) if request.method == "initialize" => {
                             translated = true;
-                            Message::Request(translate_initialize(request, &preferences))
+                            Message::Request(translate_initialize(
+                                request,
+                                &preferences,
+                                language_mode,
+                            ))
                         }
                         other => other,
                     }
@@ -427,17 +439,26 @@ fn classify_first_frame(message: &Message) -> FirstFrame {
 /// client `initializationOptions` shape the host would reject is also left
 /// untouched: rewriting it would mask the client's typo instead of letting the
 /// host report it.
-fn translate_initialize(request: Request, preferences: &DiscoveryPreferences) -> Request {
-    if preferences.is_empty() {
+fn translate_initialize(
+    request: Request,
+    preferences: &DiscoveryPreferences,
+    language_mode: Option<arkts_lsp::syntax::LanguageMode>,
+) -> Request {
+    if preferences.is_empty() && language_mode.is_none() {
         return request;
     }
-    let Some(params) = rewrite_initialize_params(&request.params, preferences) else {
+    let Some(params) = rewrite_initialize_params(&request.params, preferences, language_mode)
+    else {
         return request;
     };
     Request { params, ..request }
 }
 
-fn rewrite_initialize_params(params: &Value, preferences: &DiscoveryPreferences) -> Option<Value> {
+fn rewrite_initialize_params(
+    params: &Value,
+    preferences: &DiscoveryPreferences,
+    language_mode: Option<arkts_lsp::syntax::LanguageMode>,
+) -> Option<Value> {
     let client =
         DiscoveryPreferences::from_initialize_options(params.get("initializationOptions")).ok()?;
     let merged = client.over(preferences.clone());
@@ -465,6 +486,9 @@ fn rewrite_initialize_params(params: &Value, preferences: &DiscoveryPreferences)
         discovery.insert("maxProjects".to_owned(), json!(max));
     }
     hapx.insert("discovery".to_owned(), Value::Object(discovery));
+    if let Some(mode) = language_mode {
+        hapx.insert("languageMode".to_owned(), json!(mode.name()));
+    }
     Some(Value::Object(params))
 }
 
@@ -567,6 +591,7 @@ mod tests {
                 }
             })),
             &preferences,
+            None,
         );
         assert_eq!(
             discovery_of(&translated),
@@ -582,7 +607,8 @@ mod tests {
             "capabilities": {},
             "initializationOptions": { "hapx": { "discovery": { "mode": "explicit" } } }
         }));
-        let translated = translate_initialize(original.clone(), &DiscoveryPreferences::default());
+        let translated =
+            translate_initialize(original.clone(), &DiscoveryPreferences::default(), None);
         assert_eq!(translated.params, original.params);
     }
 
@@ -597,7 +623,7 @@ mod tests {
         }));
         let preferences =
             DiscoveryPreferences::new(Some(DiscoveryMode::Explicit), None, None).unwrap();
-        let translated = translate_initialize(original.clone(), &preferences);
+        let translated = translate_initialize(original.clone(), &preferences, None);
         assert_eq!(translated.params, original.params);
     }
 
@@ -610,6 +636,7 @@ mod tests {
                 "initializationOptions": { "hapx": { "other": true }, "editor": "x" }
             })),
             &preferences,
+            None,
         );
         assert_eq!(translated.params["initializationOptions"]["editor"], "x");
         assert_eq!(
@@ -623,8 +650,11 @@ mod tests {
     fn command_line_preferences_are_injected_into_an_empty_initialize() {
         let preferences =
             DiscoveryPreferences::new(Some(DiscoveryMode::Explicit), None, Some(3)).unwrap();
-        let translated =
-            translate_initialize(initialize(json!({ "capabilities": {} })), &preferences);
+        let translated = translate_initialize(
+            initialize(json!({ "capabilities": {} })),
+            &preferences,
+            None,
+        );
         assert_eq!(
             discovery_of(&translated),
             json!({ "mode": "explicit", "maxProjects": 3 })
@@ -662,5 +692,35 @@ mod tests {
             start_host_command(&configured),
             "hapx serve lsp-host --endpoint unix:/tmp/y.sock"
         );
+    }
+
+    /// A CLI `--lang` is carried to the shared host even when the bridge names
+    /// no discovery preference, and it replaces a conflicting client value so
+    /// the command line keeps its documented precedence.
+    #[test]
+    fn command_line_language_mode_is_forwarded_and_wins_over_the_client() {
+        let original = initialize(json!({
+            "capabilities": {},
+            "initializationOptions": {
+                "hapx": { "languageMode": "arkts" }
+            }
+        }));
+        let translated = translate_initialize(
+            original,
+            &DiscoveryPreferences::default(),
+            Some(arkts_lsp::syntax::LanguageMode::EtsStatic),
+        );
+        assert_eq!(
+            translated.params["initializationOptions"]["hapx"]["languageMode"],
+            "ets-static"
+        );
+
+        let untouched = initialize(json!({
+            "capabilities": {},
+            "initializationOptions": { "hapx": { "languageMode": "arkts" } }
+        }));
+        let translated =
+            translate_initialize(untouched.clone(), &DiscoveryPreferences::default(), None);
+        assert_eq!(translated.params, untouched.params);
     }
 }

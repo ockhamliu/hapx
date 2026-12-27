@@ -52,7 +52,7 @@ pub use ast::{
     Binding, BindingKind, Decorator, DynamicImport, DynamicImportSpecifier, FunctionSignature,
     Item, ItemKind, Module, Parameter, ParameterVisibility,
 };
-pub use config::{LanguageMode, ParseConfig, SyntaxFeature, SyntaxFeatureSet};
+pub use config::{LanguageMode, LanguageModeError, ParseConfig, SyntaxFeature, SyntaxFeatureSet};
 pub use declaration_head::{ends_declaration, starts_declaration};
 pub use error::SyntaxError;
 pub use green::{Children, ChildrenIter, GreenChild, GreenElement, GreenNode, GreenToken};

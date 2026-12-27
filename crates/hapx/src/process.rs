@@ -1352,6 +1352,7 @@ mod tests {
             cwd: PathBuf::from("/"),
             proxy: Default::default(),
             http: Default::default(),
+            language_mode: None,
         }
     }
 
@@ -1815,6 +1816,7 @@ mod tests {
             cwd: PathBuf::from("/"),
             proxy: Default::default(),
             http: Default::default(),
+            language_mode: None,
         };
         let args = vec![
             OsString::from("-c"),
@@ -2118,6 +2120,7 @@ mod tests {
             cwd: PathBuf::from("/"),
             proxy: Default::default(),
             http: Default::default(),
+            language_mode: None,
         };
         let stderr = spawn_background_with_grace(
             &context,
@@ -2143,6 +2146,7 @@ mod tests {
             cwd: PathBuf::from("/"),
             proxy: Default::default(),
             http: Default::default(),
+            language_mode: None,
         };
 
         let error = spawn_background_with_grace(

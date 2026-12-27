@@ -93,7 +93,8 @@ pub(crate) fn run(
     }
     let cancel = interrupt::token();
     let project = ProjectModel::discover_with_error(&project_root)
-        .map_err(|error| UsageError(format!("{error:#}")))?;
+        .map_err(|error| UsageError(format!("{error:#}")))?
+        .with_language_mode_override(request.language_mode);
     let sdk = match &sdk_root {
         Some(root) => SdkModel::load(&FsLoaderIo, root.clone()),
         None => SdkModel::empty(),

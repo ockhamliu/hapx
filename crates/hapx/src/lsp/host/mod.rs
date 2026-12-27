@@ -571,6 +571,7 @@ pub(crate) fn serve(args: &LspHostArgs, context: &Context) -> Result<()> {
             paths.clone(),
             context.requested_toolchain.clone(),
             context.verbose,
+            context.language_mode,
         )));
     if !context.quiet {
         eprintln!(

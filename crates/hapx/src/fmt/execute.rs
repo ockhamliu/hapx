@@ -287,6 +287,7 @@ fn format_source(
         .map_err(|error| format!("source is not valid UTF-8 at byte {}", error.valid_up_to()))?;
     let config = match kind {
         DocumentKind::ArkTs => arkts_syntax::ParseConfig::arkts(),
+        DocumentKind::EtsStatic => arkts_syntax::ParseConfig::ets_static(),
         DocumentKind::TypeScript => arkts_syntax::ParseConfig::typescript(),
         DocumentKind::JavaScript => arkts_syntax::ParseConfig::javascript(),
         _ => return Err("not a source document".to_owned()),

@@ -10,7 +10,6 @@
 
 use std::{
     collections::BTreeMap,
-    ffi::OsStr,
     io,
     path::{Component, Path, PathBuf},
 };
@@ -67,6 +66,11 @@ pub(super) struct Planner<'a> {
     bytes_read: u64,
     ignore_cache: BTreeMap<PathBuf, Option<Gitignore>>,
     documents: BTreeMap<PathBuf, FormatDocument>,
+    /// The explicit `.ets` grammar from `hapx --lang`, when one was named.
+    language_mode: Option<arkts_lsp::syntax::LanguageMode>,
+    /// Module directories whose `build-profile.json5` opts into static ETS.
+    /// The explicit `language_mode` above overrides them when it is set.
+    static_ets_directories: Vec<PathBuf>,
 }
 
 impl<'a> Planner<'a> {
@@ -75,6 +79,8 @@ impl<'a> Planner<'a> {
         filesystem: &'a dyn PlanFileSystem,
         limits: PlanLimits,
         cancelled: &'a dyn Fn() -> bool,
+        language_mode: Option<arkts_lsp::syntax::LanguageMode>,
+        static_ets_directories: Vec<PathBuf>,
     ) -> Self {
         Self {
             root,
@@ -85,7 +91,30 @@ impl<'a> Planner<'a> {
             bytes_read: 0,
             ignore_cache: BTreeMap::new(),
             documents: BTreeMap::new(),
+            language_mode,
+            static_ets_directories,
         }
+    }
+
+    /// Classify a path with the explicit `.ets` grammar applied.
+    ///
+    /// `hapx --lang` wins when it names a mode. Without it, a path inside a
+    /// module the build profile opts into static ETS gets the static grammar;
+    /// everything else keeps its extension-derived document kind.
+    fn classify(&self, path: &Path) -> Option<DocumentKind> {
+        let kind = DocumentKind::from_file_name(path.file_name()?)?;
+        let mode = match self.language_mode {
+            Some(mode) => Some(mode),
+            None if self
+                .static_ets_directories
+                .iter()
+                .any(|directory| path.starts_with(directory)) =>
+            {
+                Some(arkts_lsp::syntax::LanguageMode::EtsStatic)
+            }
+            None => None,
+        };
+        Some(kind.in_language_mode(mode))
     }
 
     pub(super) fn finish(self) -> FormatPlan {
@@ -190,7 +219,7 @@ impl<'a> Planner<'a> {
             if metadata.file_type != PlanFileType::File {
                 continue;
             }
-            let Some(kind) = DocumentKind::from_file_name(OsStr::new(name)) else {
+            let Some(kind) = self.classify(&path) else {
                 continue;
             };
             if self.is_ignored(&path, false, &stack) {
@@ -288,15 +317,12 @@ impl<'a> Planner<'a> {
         }
         match metadata.file_type {
             PlanFileType::File => {
-                let kind = canonical
-                    .file_name()
-                    .and_then(DocumentKind::from_file_name)
-                    .with_context(|| {
-                        format!(
-                            "unsupported file type selected as PATH: {}",
-                            requested.display()
-                        )
-                    })?;
+                let kind = self.classify(&canonical).with_context(|| {
+                    format!(
+                        "unsupported file type selected as PATH: {}",
+                        requested.display()
+                    )
+                })?;
                 self.add_document(&canonical, kind)
             }
             PlanFileType::Directory => self.walk(&canonical, 0, &mut stack),
@@ -357,7 +383,7 @@ impl<'a> Planner<'a> {
                     self.walk(&path, depth + 1, stack)?;
                 }
                 PlanFileType::File => {
-                    let Some(kind) = DocumentKind::from_file_name(&entry.name) else {
+                    let Some(kind) = self.classify(&path) else {
                         continue;
                     };
                     if self.is_ignored(&path, false, stack) {

@@ -21,6 +21,44 @@ use crate::config::ServerConfig;
 use crate::project::model::ProjectModel;
 use crate::project::scope::canonical_identity;
 use crate::resolution::sdk::SdkModel;
+use crate::syntax::LanguageMode;
+
+/// A stable, orderable spelling of an explicit grammar selection.
+///
+/// The identity types derive `Ord`/`Hash`; [`LanguageMode`] itself derives
+/// neither ordering nor a stable representation, so the identities store this
+/// rank. Only explicit overrides take part: project inference is already folded
+/// into the manifest digest.
+fn language_mode_rank(mode: Option<LanguageMode>) -> u8 {
+    match mode {
+        None => 0,
+        Some(LanguageMode::ArkTs) => 1,
+        Some(LanguageMode::EtsStatic) => 2,
+        Some(LanguageMode::TypeScript) => 3,
+        Some(LanguageMode::JavaScript) => 4,
+    }
+}
+
+/// The explicit mode a base is loaded with: the project override wins, and a
+/// scoped configuration's own choice fills the case before the override is
+/// applied.
+fn effective_language_mode(config: &ServerConfig, project: &ProjectModel) -> Option<LanguageMode> {
+    project
+        .effective
+        .language_mode_override
+        .or(config.language_mode())
+}
+
+fn language_mode_from_rank(rank: u8) -> Option<LanguageMode> {
+    match rank {
+        0 => None,
+        1 => Some(LanguageMode::ArkTs),
+        2 => Some(LanguageMode::EtsStatic),
+        3 => Some(LanguageMode::TypeScript),
+        4 => Some(LanguageMode::JavaScript),
+        _ => None,
+    }
+}
 
 /// Identity of one reusable project base view.
 ///
@@ -37,6 +75,10 @@ pub struct ProjectContextIdentity {
     project_digest: String,
     sdk_generation: String,
     dependency_generation: String,
+    /// Stable orderable rank of the explicit grammar selection. `None` is
+    /// project inference; a forced mode is a different base even under the
+    /// same manifest.
+    language_mode: u8,
 }
 
 impl ProjectContextIdentity {
@@ -58,6 +100,7 @@ impl ProjectContextIdentity {
             project_digest: project.config_digest.clone(),
             sdk_generation: sdk.identity().to_owned(),
             dependency_generation: plan.generation().as_str().to_owned(),
+            language_mode: language_mode_rank(effective_language_mode(config, project)),
         }
     }
 
@@ -92,6 +135,11 @@ impl ProjectContextIdentity {
         &self.dependency_generation
     }
 
+    /// The explicit grammar selection this base was loaded with, if any.
+    pub fn language_mode(&self) -> Option<LanguageMode> {
+        language_mode_from_rank(self.language_mode)
+    }
+
     /// The cheap pre-load key a host consults before it reads a project.
     ///
     /// Every field here is available from the scoped configuration and a
@@ -104,13 +152,14 @@ impl ProjectContextIdentity {
             sdk_root: self.sdk_root.clone(),
             deveco_root: self.deveco_root.clone(),
             project_digest: self.project_digest.clone(),
+            language_mode: self.language_mode,
         }
     }
 
     /// One-line stable summary for `arkts/workspaceStatus`.
     pub fn summary(&self) -> String {
         format!(
-            "root={} | sdk-root={} | deveco-root={} | project={} | sdk={} | dependencies={}",
+            "root={} | sdk-root={} | deveco-root={} | project={} | mode={} | sdk={} | dependencies={}",
             self.root.display(),
             self.sdk_root.display(),
             self.deveco_root
@@ -118,6 +167,7 @@ impl ProjectContextIdentity {
                 .map(|root| root.display().to_string())
                 .unwrap_or_else(|| "-".to_string()),
             self.project_digest,
+            self.language_mode().map(LanguageMode::name).unwrap_or("-"),
             self.sdk_generation,
             self.dependency_generation,
         )
@@ -136,6 +186,7 @@ pub struct ProjectProbeKey {
     sdk_root: PathBuf,
     deveco_root: Option<PathBuf>,
     project_digest: String,
+    language_mode: u8,
 }
 
 impl ProjectProbeKey {
@@ -147,6 +198,7 @@ impl ProjectProbeKey {
             sdk_root: canonical_identity(&config.sdk_root),
             deveco_root: config.deveco_root().map(canonical_identity),
             project_digest: project.config_digest.clone(),
+            language_mode: language_mode_rank(effective_language_mode(config, project)),
         }
     }
 
@@ -196,6 +248,7 @@ mod tests {
             project_digest: digest.to_string(),
             sdk_generation: sdk_generation.to_string(),
             dependency_generation: dependency_generation.to_string(),
+            language_mode: 0,
         }
     }
 
@@ -258,6 +311,23 @@ mod tests {
                 ..base()
             }
         );
+    }
+
+    #[test]
+    fn an_explicit_language_mode_is_a_different_context_and_probe() {
+        let static_identity = ProjectContextIdentity {
+            language_mode: language_mode_rank(Some(LanguageMode::EtsStatic)),
+            ..base()
+        };
+        assert_ne!(base(), static_identity);
+        assert_ne!(base().probe(), static_identity.probe());
+        assert_eq!(base().language_mode(), None);
+        assert_eq!(
+            static_identity.language_mode(),
+            Some(LanguageMode::EtsStatic)
+        );
+        assert!(base().summary().contains("mode=-"));
+        assert!(static_identity.summary().contains("mode=ets-static"));
     }
 
     #[test]

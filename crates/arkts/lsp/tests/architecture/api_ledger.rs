@@ -147,11 +147,6 @@ const LEDGER: &[Entry] = &[
     },
     Entry {
         path: "src/analysis/host.rs",
-        item: "set_project",
-        reason: "hermetic host entry used by project-generation fixtures to exercise admission refusal and retry",
-    },
-    Entry {
-        path: "src/analysis/host.rs",
         item: "open_document",
         reason: "source-compatible document entry retained for hermetic fixture migration; production uses try_open_document",
     },
@@ -476,7 +471,7 @@ const LEDGER: &[Entry] = &[
 /// documented move out of the scanned layer or an item that ceased to exist. The
 /// guard's observed count is the authority: re-derive the number from the scan
 /// rather than carrying an old one over.
-const LEDGER_LEN: usize = 67;
+const LEDGER_LEN: usize = 66;
 
 /// The pinned number of items the scan reads out of `src/analysis/**`.
 ///

@@ -5,11 +5,71 @@
 //! project layer can resolve a concrete feature set before parsing.
 
 /// Base language grammar selected for a source file.
+///
+/// Static ETS (ArkTS 1.2) shares the `.ets` extension with ArkTS 1.1, so it is
+/// never inferred from a path: a caller opts in explicitly through
+/// [`LanguageMode::EtsStatic`] / [`ParseConfig::ets_static`]. The ordinary
+/// `.ets` path keeps [`LanguageMode::ArkTs`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum LanguageMode {
     ArkTs,
     TypeScript,
     JavaScript,
+    /// Static ETS / ArkTS 1.2, selected explicitly.
+    ///
+    /// This is a distinct grammar from [`LanguageMode::ArkTs`]: features that
+    /// only ArkTS 1.1 admits must not leak into it, and vice versa. The
+    /// static-specific lexical and declaration forms arrive through the
+    /// explicit static mode rather than through a `.ets` file extension.
+    EtsStatic,
+}
+
+impl LanguageMode {
+    /// The stable command-line and configuration spelling.
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::ArkTs => "arkts",
+            Self::TypeScript => "typescript",
+            Self::JavaScript => "javascript",
+            Self::EtsStatic => "ets-static",
+        }
+    }
+}
+
+/// Why a [`LanguageMode`] spelling could not be read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LanguageModeError {
+    value: String,
+}
+
+impl std::fmt::Display for LanguageModeError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            formatter,
+            "`{}` is not a language mode; expected one of arkts, ets-static, typescript, javascript",
+            self.value
+        )
+    }
+}
+
+impl std::error::Error for LanguageModeError {}
+
+impl std::str::FromStr for LanguageMode {
+    type Err = LanguageModeError;
+
+    /// Read the mode's command-line spelling. `ets-static` is the only
+    /// spelling that selects static ETS; no path is ever inspected here.
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        match value {
+            "arkts" => Ok(Self::ArkTs),
+            "ets-static" => Ok(Self::EtsStatic),
+            "typescript" => Ok(Self::TypeScript),
+            "javascript" => Ok(Self::JavaScript),
+            other => Err(LanguageModeError {
+                value: other.to_string(),
+            }),
+        }
+    }
 }
 
 /// A grammar capability that can be enabled independently of an API level.
@@ -90,6 +150,19 @@ impl ParseConfig {
     pub const fn javascript() -> Self {
         Self {
             language_mode: LanguageMode::JavaScript,
+            api_level: None,
+            features: SyntaxFeatureSet::NONE,
+        }
+    }
+
+    /// The explicitly selected static ETS (ArkTS 1.2) grammar.
+    ///
+    /// No `.ets` path selects this: callers opt in by asking for this
+    /// configuration. The ArkTS 1.1 capability set is deliberately not
+    /// inherited; static-specific capabilities are named separately.
+    pub const fn ets_static() -> Self {
+        Self {
+            language_mode: LanguageMode::EtsStatic,
             api_level: None,
             features: SyntaxFeatureSet::NONE,
         }

@@ -36,7 +36,11 @@ impl ProjectSourceRoots {
         for module in &project.modules {
             configs.insert(
                 module.source_root.clone(),
-                config_for_language(module.language, module.sdk.as_ref().unwrap_or(&project.sdk)),
+                config_for_language(
+                    module.language,
+                    module.sdk.as_ref().unwrap_or(&project.sdk),
+                    module_uses_static_ets(project, &module.name),
+                ),
             );
         }
 
@@ -91,9 +95,19 @@ impl ProjectSourceRoots {
     }
 }
 
-fn config_for_language(language: LanguageKind, sdk: &SdkVersions) -> SourceRootConfig {
+fn config_for_language(
+    language: LanguageKind,
+    sdk: &SdkVersions,
+    ets_static: bool,
+) -> SourceRootConfig {
     let mut config = match language {
-        LanguageKind::ArkTs | LanguageKind::DeclarationArkTs => SourceRootConfig::arkts(),
+        LanguageKind::ArkTs | LanguageKind::DeclarationArkTs => {
+            if ets_static {
+                SourceRootConfig::ets_static()
+            } else {
+                SourceRootConfig::arkts()
+            }
+        }
         LanguageKind::TypeScript | LanguageKind::DeclarationTypeScript => {
             SourceRootConfig::typescript()
         }
@@ -104,6 +118,25 @@ fn config_for_language(language: LanguageKind, sdk: &SdkVersions) -> SourceRootC
     // from it until a verified ArkTS compatibility table exists.
     config.api_level = sdk.compile.as_deref().and_then(parse_api_level);
     config
+}
+
+/// Whether a module's `.ets` sources explicitly use the static ETS grammar.
+///
+/// The session's explicit CLI/initialize choice wins. Without one, the project
+/// opts in through `products[].arkTSVersion: "1.2"`; the decision is
+/// conservative per module and shared with every other project consumer.
+fn module_uses_static_ets(project: &ProjectModel, module: &str) -> bool {
+    match project.effective.language_mode_override {
+        Some(crate::syntax::LanguageMode::EtsStatic) => return true,
+        Some(crate::syntax::LanguageMode::ArkTs) => return false,
+        Some(_) => return false,
+        None => {}
+    }
+    let products = project.products.iter().filter_map(|product| {
+        let facts = project.effective.products.get(&product.name)?;
+        Some((product.modules.as_slice(), facts.ark_ts_version.as_deref()))
+    });
+    crate::project::manifest::module_opts_into_static_ets(products, module)
 }
 
 /// Accept only the documented HarmonyOS version spelling `x.y.z(API)` (or a
@@ -136,6 +169,7 @@ mod tests {
     use std::collections::BTreeMap;
 
     use crate::project::model::ModuleModel;
+    use crate::syntax::{LanguageMode, SyntaxFeatureSet};
 
     use super::*;
 
@@ -246,11 +280,139 @@ mod tests {
                 compile: Some("5.0.0(12)".to_string()),
                 ..SdkVersions::default()
             },
+            false,
         );
         assert_eq!(config.api_level, Some(12));
         assert_eq!(
             config.syntax_features,
             SourceRootConfig::arkts().syntax_features
+        );
+    }
+
+    #[test]
+    fn a_matching_ark_ts_version_opts_a_module_into_static_ets() {
+        let mut model = project(vec![
+            module(
+                "entry",
+                "/workspace/entry/src/main/ets",
+                LanguageKind::ArkTs,
+            ),
+            module(
+                "plain",
+                "/workspace/plain/src/main/ets",
+                LanguageKind::ArkTs,
+            ),
+            module(
+                "typed",
+                "/workspace/typed/src/main/ts",
+                LanguageKind::TypeScript,
+            ),
+        ]);
+        model.products = vec![
+            crate::project::model::ProductModel {
+                name: "default".to_string(),
+                modules: vec!["entry".to_string(), "typed".to_string()],
+            },
+            crate::project::model::ProductModel {
+                name: "plain".to_string(),
+                modules: vec!["plain".to_string()],
+            },
+        ];
+        model.effective.products.insert(
+            "default".to_string(),
+            crate::project::model::ProductEffectiveContext {
+                ark_ts_version: Some("1.2".to_string()),
+                ..Default::default()
+            },
+        );
+        model.effective.products.insert(
+            "plain".to_string(),
+            crate::project::model::ProductEffectiveContext {
+                ark_ts_version: Some("1.1".to_string()),
+                ..Default::default()
+            },
+        );
+
+        let roots = ProjectSourceRoots::from_project(&model);
+        let entry = roots
+            .root_for_path(Path::new("/workspace/entry/src/main/ets/page.ets"))
+            .expect("entry root");
+        let config = roots.registry().config(entry).expect("entry config");
+        assert_eq!(config.default_language_mode, LanguageMode::EtsStatic);
+        assert_eq!(config.api_level, Some(12));
+        assert_eq!(config.syntax_features, SyntaxFeatureSet::NONE);
+
+        let plain = roots
+            .root_for_path(Path::new("/workspace/plain/src/main/ets/page.ets"))
+            .expect("plain root");
+        let config = roots.registry().config(plain).expect("plain config");
+        assert_eq!(config.default_language_mode, LanguageMode::ArkTs);
+        assert_eq!(config.syntax_features, SyntaxFeatureSet::ARKTS_DEFAULT);
+
+        let typed = roots
+            .root_for_path(Path::new("/workspace/typed/src/main/ts/model.ts"))
+            .expect("typed root");
+        let config = roots.registry().config(typed).expect("typed config");
+        assert_eq!(config.default_language_mode, LanguageMode::TypeScript);
+        assert_eq!(config.syntax_features, SyntaxFeatureSet::NONE);
+    }
+
+    #[test]
+    fn an_explicit_language_mode_override_wins_over_the_project_declaration() {
+        let mut model = project(vec![module(
+            "entry",
+            "/workspace/entry/src/main/ets",
+            LanguageKind::ArkTs,
+        )]);
+        model.products = vec![crate::project::model::ProductModel {
+            name: "default".to_string(),
+            modules: vec!["entry".to_string()],
+        }];
+        model.effective.products.insert(
+            "default".to_string(),
+            crate::project::model::ProductEffectiveContext {
+                ark_ts_version: Some("1.2".to_string()),
+                ..Default::default()
+            },
+        );
+
+        let forced_arkts = ProjectSourceRoots::from_project(
+            &model
+                .clone()
+                .with_language_mode_override(Some(LanguageMode::ArkTs)),
+        );
+        let entry = forced_arkts
+            .root_for_path(Path::new("/workspace/entry/src/main/ets/page.ets"))
+            .expect("entry root");
+        assert_eq!(
+            forced_arkts
+                .registry()
+                .config(entry)
+                .expect("entry config")
+                .default_language_mode,
+            LanguageMode::ArkTs,
+            "an explicit arkts selection overrides a static project opt-in"
+        );
+
+        let mut ordinary = model.clone();
+        ordinary.effective.products.insert(
+            "default".to_string(),
+            crate::project::model::ProductEffectiveContext::default(),
+        );
+        let forced_static = ProjectSourceRoots::from_project(
+            &ordinary.with_language_mode_override(Some(LanguageMode::EtsStatic)),
+        );
+        let entry = forced_static
+            .root_for_path(Path::new("/workspace/entry/src/main/ets/page.ets"))
+            .expect("entry root");
+        assert_eq!(
+            forced_static
+                .registry()
+                .config(entry)
+                .expect("entry config")
+                .default_language_mode,
+            LanguageMode::EtsStatic,
+            "an explicit ets-static selection overrides an ordinary project"
         );
     }
 }

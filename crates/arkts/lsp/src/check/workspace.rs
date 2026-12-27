@@ -373,6 +373,9 @@ pub struct CheckWorkspaceConfig {
     pub selection_files: Vec<PathBuf>,
     /// Content digest of the SDK, schema and selection inputs.
     pub environment: EnvironmentIdentity,
+    /// Explicit `.ets` grammar override for this workspace; `None` lets each
+    /// project's `arkTSVersion` declaration decide.
+    pub language_mode: Option<crate::syntax::LanguageMode>,
 }
 
 /// What one observed batch forces the next round to redo.
@@ -552,7 +555,8 @@ impl CheckWorkspace {
             cancel.clone(),
         )?
         // A watch is the one caller with a next round to carry into.
-        .with_answer_carrying();
+        .with_answer_carrying()
+        .with_language_mode_override(config.language_mode);
         if let Some(schema_root) = &config.schema_root {
             session = session.with_schema_root(Some(schema_root.clone()));
         }
@@ -1025,6 +1029,7 @@ mod tests {
             budget: LoadBudget::default(),
             selection_files: Vec::new(),
             environment: EnvironmentIdentity::default(),
+            language_mode: None,
         }
     }
 
@@ -1125,6 +1130,7 @@ mod tests {
                 budget: LoadBudget::default(),
                 selection_files: Vec::new(),
                 environment: EnvironmentIdentity::default(),
+                language_mode: None,
             }
         }
 
@@ -1148,7 +1154,8 @@ mod tests {
                 config.analysis_modules.clone(),
                 CancelToken::new(),
             )
-            .unwrap();
+            .unwrap()
+            .with_language_mode_override(config.language_mode);
             if let Some(root) = &config.schema_root {
                 session = session.with_schema_root(Some(root.clone()));
             }
@@ -2550,6 +2557,62 @@ mod tests {
             assert_eq!(outcome.report.targets(), corpus.targets());
             assert!(outcome.report.is_complete());
         }
+    }
+
+    /// A manifest round rediscovery must keep the workspace's explicit
+    /// grammar override; otherwise `hapx check --watch --lang ets-static`
+    /// would silently fall back to ArkTS 1.1 after any build-profile edit.
+    #[test]
+    fn a_manifest_round_keeps_the_workspace_language_mode_override() {
+        let corpus = CheckWatchCorpus::new();
+        let mut config = corpus_config(&corpus);
+        config.language_mode = Some(crate::syntax::LanguageMode::EtsStatic);
+        let mut workspace =
+            CheckWorkspace::open(config, CancelToken::new()).expect("the corpus opens");
+        let page = corpus.index();
+        assert_eq!(
+            workspace
+                .session()
+                .snapshot()
+                .parse_config_for_path(&page)
+                .expect("the edited target has a parse config")
+                .language_mode,
+            crate::syntax::LanguageMode::EtsStatic,
+            "the explicit workspace mode starts selected"
+        );
+
+        let profile = corpus.root().join("build-profile.json5");
+        fs::write(
+            &profile,
+            r#"{
+                app: {
+                    products: [{ name: 'default' }, { name: 'variant' }],
+                    buildModeSet: [{ name: 'debug' }],
+                },
+                modules: [{ name: 'entry', srcPath: './entry' }],
+            }"#,
+        )
+        .expect("rewrite the build profile");
+        let batch = ChangeBatch::new(
+            vec![WatchedChange::new(profile, WatchedChangeKind::Changed)],
+            false,
+            false,
+        );
+        let round = workspace.run_changes(&batch);
+        assert!(
+            round.report.is_complete(),
+            "the manifest round enumerates the corpus: {round:?}"
+        );
+        assert_eq!(
+            workspace
+                .session()
+                .snapshot()
+                .parse_config_for_path(&page)
+                .expect("the edited target has a parse config")
+                .language_mode,
+            crate::syntax::LanguageMode::EtsStatic,
+            "a manifest round must not drop the workspace's explicit mode"
+        );
     }
 
     /// A same-path SDK content change is an environment event: the old

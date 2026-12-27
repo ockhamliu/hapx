@@ -98,6 +98,7 @@ mod tests {
                 cwd: PathBuf::from("/project"),
                 proxy: Default::default(),
                 http: Default::default(),
+                language_mode: None,
             };
             let toolchain = Toolchain {
                 kind: "ide".into(),

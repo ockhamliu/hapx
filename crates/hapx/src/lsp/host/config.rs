@@ -76,14 +76,21 @@ pub(crate) struct FilesystemSessionConfig {
     paths: AppPaths,
     requested_toolchain: Option<String>,
     verbose: bool,
+    language_mode: Option<arkts_lsp::syntax::LanguageMode>,
 }
 
 impl FilesystemSessionConfig {
-    pub(crate) fn new(paths: AppPaths, requested_toolchain: Option<String>, verbose: bool) -> Self {
+    pub(crate) fn new(
+        paths: AppPaths,
+        requested_toolchain: Option<String>,
+        verbose: bool,
+        language_mode: Option<arkts_lsp::syntax::LanguageMode>,
+    ) -> Self {
         Self {
             paths,
             requested_toolchain,
             verbose,
+            language_mode,
         }
     }
 }
@@ -102,6 +109,7 @@ impl SessionConfigFactory for FilesystemSessionConfig {
             // The shared host owns memory in BaseStore and its overlay budget.
             // This per-connection config must not install another private cache set.
             None,
+            self.language_mode,
         )
         .with_context(|| {
             format!(

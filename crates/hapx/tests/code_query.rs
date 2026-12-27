@@ -375,6 +375,54 @@ fn native_definition_resolves_cross_file_and_reports_the_content_digest() {
     assert_eq!(locations[0]["range"]["start"]["column"], 14);
 }
 
+/// The default DevEco backend cannot apply `--lang`; the refusal is a usage
+/// error that names the native opt-in instead of silently ignoring the flag.
+#[test]
+fn explicit_language_mode_requires_the_native_code_backend() {
+    let fixture = Fixture::new("code-normal", false);
+    let page = fixture.page().display().to_string();
+    let output = fixture.run(&["--lang", "ets-static", "code", "symbols", &page, "--json"]);
+    assert_eq!(output.status.code(), Some(2), "{}", stderr(&output));
+    assert!(
+        stderr(&output).contains("DevEco language server"),
+        "{}",
+        stderr(&output)
+    );
+    assert!(
+        stderr(&output).contains("--experimental"),
+        "the refusal names the native opt-in: {}",
+        stderr(&output)
+    );
+    assert!(
+        output.stdout.is_empty(),
+        "a usage error writes no result document: {}",
+        String::from_utf8_lossy(&output.stdout)
+    );
+}
+
+/// The native backend accepts the explicit grammar and still answers a symbol
+/// query; the mode is forwarded to its shared-host initialize rather than
+/// rejected with the DevEco backend.
+#[test]
+fn explicit_language_mode_is_accepted_by_the_native_code_backend() {
+    let fixture = Fixture::new("code-normal", false);
+    let output = fixture.run(&[
+        "--lang",
+        "ets-static",
+        "code",
+        "symbols",
+        &fixture.page().display().to_string(),
+        "--experimental",
+        "--sdk-root",
+        &fixture.sdk.display().to_string(),
+        "--json",
+    ]);
+    assert_eq!(output.status.code(), Some(0), "{}", stderr(&output));
+    let document = json(&output);
+    assert_eq!(document["status"], "ok");
+    assert_eq!(document["result"]["type"], "symbols");
+}
+
 #[test]
 fn native_hover_and_symbols_use_the_shared_query_contract() {
     let fixture = Fixture::new("code-normal", false);

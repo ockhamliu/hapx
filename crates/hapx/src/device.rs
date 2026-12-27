@@ -49,6 +49,7 @@ pub fn completion_targets() -> Vec<String> {
         cwd,
         proxy: Default::default(),
         http: Default::default(),
+        language_mode: None,
     };
     completion_targets_with_executor(&context, &hdc, &process::SystemCommandExecutor)
         .unwrap_or_default()
@@ -516,6 +517,7 @@ mod tests {
             cwd: PathBuf::from("/project"),
             proxy: Default::default(),
             http: Default::default(),
+            language_mode: None,
         }
     }
 

@@ -29,6 +29,20 @@ impl SourceRootConfig {
         }
     }
 
+    /// A root whose `.ets` files opt in to the explicit static ETS grammar.
+    ///
+    /// Only an explicit project or CLI declaration produces this value; no
+    /// path-derived configuration constructs it. `syntax_features` is the
+    /// static capability set, which starts empty and is extended only by the
+    /// static-mode syntax work.
+    pub const fn ets_static() -> Self {
+        Self {
+            default_language_mode: LanguageMode::EtsStatic,
+            api_level: None,
+            syntax_features: SyntaxFeatureSet::NONE,
+        }
+    }
+
     pub const fn typescript() -> Self {
         Self {
             default_language_mode: LanguageMode::TypeScript,
@@ -59,16 +73,31 @@ impl Default for SourceRootConfig {
 /// the language its path spells, and both take API level and ArkTS feature
 /// capability from the same [`SourceRootConfig`]. The file's open/closed state
 /// therefore cannot change how it parses while the root stays the same.
+///
+/// The root may also opt a `.ets` source in to static ETS. That opt-in is the
+/// root's explicit `default_language_mode` value (never the path): an ArkTS
+/// language kind owned by a static root parses as
+/// [`ParseConfig::ets_static`], while TypeScript and JavaScript files in the
+/// same root keep their own grammar and the ordinary ArkTS default is
+/// unchanged.
 pub fn parse_config_for(language: LanguageKind, root: Option<SourceRootConfig>) -> ParseConfig {
     let base = match language {
-        LanguageKind::ArkTs | LanguageKind::DeclarationArkTs => ParseConfig::arkts(),
+        LanguageKind::ArkTs | LanguageKind::DeclarationArkTs => {
+            match root.map(|root| root.default_language_mode) {
+                Some(LanguageMode::EtsStatic) => ParseConfig::ets_static(),
+                _ => ParseConfig::arkts(),
+            }
+        }
         LanguageKind::TypeScript | LanguageKind::DeclarationTypeScript => ParseConfig::typescript(),
         LanguageKind::JavaScript => ParseConfig::javascript(),
     };
     let Some(root) = root else {
         return base;
     };
-    let features = if base.language_mode == LanguageMode::ArkTs {
+    let features = if matches!(
+        base.language_mode,
+        LanguageMode::ArkTs | LanguageMode::EtsStatic
+    ) {
         root.syntax_features
     } else {
         SyntaxFeatureSet::NONE
@@ -183,6 +212,7 @@ impl SourceRootRegistry {
                 LanguageMode::ArkTs => [0],
                 LanguageMode::TypeScript => [1],
                 LanguageMode::JavaScript => [2],
+                LanguageMode::EtsStatic => [3],
             });
             hash.update([u8::from(config.api_level.is_some())]);
             hash.update(config.api_level.unwrap_or(0).to_le_bytes());
@@ -382,5 +412,71 @@ mod tests {
             parse_config_for(LanguageKind::JavaScript, None),
             ParseConfig::javascript()
         );
+    }
+
+    #[test]
+    fn a_static_root_opts_only_its_ets_sources_into_the_static_grammar() {
+        let root = SourceRootConfig {
+            api_level: Some(20),
+            ..SourceRootConfig::ets_static()
+        };
+        let expected = ParseConfig {
+            language_mode: LanguageMode::EtsStatic,
+            api_level: Some(20),
+            features: SyntaxFeatureSet::NONE,
+        };
+        assert_eq!(
+            parse_config_for(LanguageKind::ArkTs, Some(root)),
+            expected,
+            "an ArkTS source in a static root explicitly selects the static grammar"
+        );
+        assert_eq!(
+            parse_config_for(LanguageKind::DeclarationArkTs, Some(root)),
+            expected,
+            "the `.d.ets` spelling shares its `.ets` root's explicit selection"
+        );
+        assert_eq!(
+            parse_config_for(LanguageKind::TypeScript, Some(root)),
+            ParseConfig {
+                api_level: Some(20),
+                ..ParseConfig::typescript()
+            },
+            "a TypeScript source in the same root keeps the TypeScript grammar"
+        );
+        assert_eq!(
+            parse_config_for(LanguageKind::JavaScript, Some(root)),
+            ParseConfig {
+                api_level: Some(20),
+                ..ParseConfig::javascript()
+            }
+        );
+        assert_eq!(
+            parse_config_for(LanguageKind::ArkTs, Some(SourceRootConfig::arkts())),
+            ParseConfig::arkts(),
+            "the default root remains ArkTS 1.1: static is never inferred from `.ets`"
+        );
+    }
+
+    #[test]
+    fn a_static_root_has_its_own_semantic_identity() {
+        let root = SourceRootId::from_raw(3);
+        let file = FileId::from_raw(8);
+        let mut arkts = SourceRootRegistry::new();
+        arkts.set_config(root, SourceRootConfig::arkts());
+        arkts.set_root_path(root, "/workspace/entry/src/main/ets");
+        arkts.set_file_root(file, root);
+
+        let mut static_ets = SourceRootRegistry::new();
+        static_ets.set_config(root, SourceRootConfig::ets_static());
+        static_ets.set_root_path(root, "/workspace/entry/src/main/ets");
+        static_ets.set_file_root(file, root);
+
+        assert_ne!(
+            arkts.semantic_identity(),
+            static_ets.semantic_identity(),
+            "the same text and path in two grammars are two parse identities"
+        );
+        static_ets.set_config(root, SourceRootConfig::arkts());
+        assert_eq!(arkts.semantic_identity(), static_ets.semantic_identity());
     }
 }

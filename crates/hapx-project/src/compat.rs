@@ -24,7 +24,7 @@
 //! this crate is what makes the difference explicit instead of leaving a
 //! second copy of the document vocabulary in the CLI project module.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
 use serde_json::Value;
@@ -219,6 +219,62 @@ pub fn product_names(profile: &Value) -> Vec<String> {
         .into_iter()
         .flatten()
         .filter_map(|item| item.get("name")?.as_str().map(str::to_owned))
+        .collect()
+}
+
+/// The modules whose `build-profile.json5` product declaration opts in to
+/// static ETS (`arkTSVersion: "1.2"`).
+///
+/// This is the CLI's lenient projection of the same shared rule the strict
+/// project model applies ([`crate::manifest::module_opts_into_static_ets`]):
+/// a product covers a module when its `modules` list names it or is empty, and
+/// every product covering a module must declare `arkTSVersion: "1.2"`.
+/// Products are read with the strict model's preference — top-level `products`
+/// wins over `app.products` — while every other field keeps the CLI's tolerant
+/// shape handling. An unknown version is not an opt-in.
+pub fn static_ets_modules(profile: &Value) -> BTreeSet<String> {
+    let section = profile
+        .get("products")
+        .filter(|value| value.is_array())
+        .or_else(|| profile.get("app").and_then(|app| app.get("products")));
+    let products: Vec<(Vec<String>, Option<String>)> = section
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|product| {
+            // Absent `modules` and an empty array both cover every module.
+            // A present non-array, or an array containing a non-string, is
+            // malformed coverage: skip the product instead of reading it as
+            // "empty" and silently opting every module into static ETS.
+            let modules = match product.get("modules") {
+                None => Vec::new(),
+                Some(Value::Array(items)) => {
+                    let mut names = Vec::with_capacity(items.len());
+                    for item in items {
+                        names.push(item.as_str()?.to_owned());
+                    }
+                    names
+                }
+                Some(_) => return None,
+            };
+            let version = product
+                .get("arkTSVersion")
+                .and_then(Value::as_str)
+                .map(str::to_owned);
+            Some((modules, version))
+        })
+        .collect();
+    build_profile_modules(profile)
+        .into_iter()
+        .filter(|module| {
+            crate::manifest::module_opts_into_static_ets(
+                products
+                    .iter()
+                    .map(|(modules, version)| (modules.as_slice(), version.as_deref())),
+                &module.name,
+            )
+        })
+        .map(|module| module.name)
         .collect()
 }
 
@@ -456,5 +512,81 @@ mod tests {
         assert!(has_modules_array(&json!({ "modules": [] })));
         assert!(!has_modules_array(&json!({ "modules": {} })));
         assert!(!has_modules_array(&json!({ "products": [] })));
+    }
+
+    #[test]
+    fn static_ets_modules_follow_the_strict_product_coverage_rule() {
+        let profile = json!({
+            "modules": [
+                { "name": "entry", "srcPath": "./entry" },
+                { "name": "shared", "srcPath": "./shared" }
+            ],
+            "products": [
+                { "name": "default", "modules": ["entry"], "arkTSVersion": "1.2" },
+                { "name": "all", "modules": [], "arkTSVersion": "1.2" }
+            ]
+        });
+        assert_eq!(
+            static_ets_modules(&profile),
+            ["entry", "shared"].into_iter().map(str::to_owned).collect()
+        );
+
+        // An empty `modules` list covers every module, and every covering
+        // product must declare the static version.
+        let missing_version = json!({
+            "modules": [{ "name": "entry" }, { "name": "shared" }],
+            "products": [
+                { "name": "entry-only", "modules": ["entry"], "arkTSVersion": "1.2" },
+                { "name": "all", "modules": [] }
+            ]
+        });
+        assert!(static_ets_modules(&missing_version).is_empty());
+
+        let nested = json!({
+            "modules": [{ "name": "entry" }],
+            "app": { "products": [{ "name": "default", "arkTSVersion": "1.2" }] }
+        });
+        assert_eq!(
+            static_ets_modules(&nested),
+            ["entry"].into_iter().map(str::to_owned).collect()
+        );
+
+        let unsupported = json!({
+            "modules": [{ "name": "entry" }],
+            "products": [{ "name": "default", "arkTSVersion": "1.1" }]
+        });
+        assert!(static_ets_modules(&unsupported).is_empty());
+    }
+
+    #[test]
+    fn malformed_product_modules_do_not_cover_every_module() {
+        for modules in [json!("entry"), json!([{ "name": "entry" }])] {
+            let profile = json!({
+                "modules": [{ "name": "entry" }, { "name": "shared" }],
+                "products": [{
+                    "name": "default",
+                    "modules": modules.clone(),
+                    "arkTSVersion": "1.2"
+                }]
+            });
+            assert!(
+                static_ets_modules(&profile).is_empty(),
+                "a malformed modules field is not covers-all: {modules}"
+            );
+        }
+
+        // A valid product can still opt a module in explicitly; skipping the
+        // malformed product must not poison the valid product's coverage.
+        let mixed = json!({
+            "modules": [{ "name": "entry" }],
+            "products": [
+                { "name": "valid", "modules": ["entry"], "arkTSVersion": "1.2" },
+                { "name": "bad", "modules": "entry", "arkTSVersion": "1.2" }
+            ]
+        });
+        assert_eq!(
+            static_ets_modules(&mixed),
+            ["entry"].into_iter().map(str::to_owned).collect()
+        );
     }
 }

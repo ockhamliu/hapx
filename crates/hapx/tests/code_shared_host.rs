@@ -458,11 +458,16 @@ fn serve_fake(
                 "response".to_owned()
             }
         };
+        let params = match &message {
+            Message::Request(request) => Some(request.params.clone()),
+            Message::Notification(notification) => Some(notification.params.clone()),
+            Message::Response(_) => None,
+        };
         recorded
             .frames
             .lock()
             .unwrap()
-            .push(json!({ "method": method }));
+            .push(json!({ "method": method, "params": params }));
         match message {
             Message::Request(request) if request.method == "initialize" => {
                 if matches!(script, Script::IgnoreInitialize) {
@@ -1057,6 +1062,44 @@ fn an_incompatible_backend_falls_back_to_standalone_with_a_diagnosis() {
 
     let recorded = fake.finish();
     assert_eq!(recorded.count("textDocument/definition"), 0);
+}
+
+/// The native shared-host initialize carries the CLI's explicit grammar, so a
+/// `hapx code --lang` query does not fall back to the host's default silently.
+#[test]
+fn code_forwards_language_mode_to_the_shared_host_initialize() {
+    let env = Env::new(false, true);
+    let project = env.add_project("app");
+    let fake = FakeHost::start(&env, Script::IgnoreDefinition, project.clone());
+    let output = env.run(
+        &[
+            "code",
+            "definition",
+            &project.join(PAGE).display().to_string(),
+            "--at",
+            "2:15",
+            "--experimental",
+            "--lang",
+            "ets-static",
+            "--timeout-ms",
+            "300",
+            "--initialize-timeout-ms",
+            "10000",
+            "--json",
+        ],
+        None,
+    );
+    assert_eq!(output.status.code(), Some(3), "{}", stderr(&output));
+    let recorded = fake.finish();
+    let frames = recorded.frames.lock().unwrap();
+    let initialize = frames
+        .iter()
+        .find(|frame| frame["method"] == "initialize")
+        .expect("the native initialize frame was recorded");
+    assert_eq!(
+        initialize["params"]["initializationOptions"]["hapx"]["languageMode"], "ets-static",
+        "the CLI mode reaches the shared-host initialize"
+    );
 }
 
 #[test]

@@ -34,13 +34,16 @@ pub enum FormatBackend {
 
 /// A supported document type.
 ///
-/// The declaration-file forms do not need separate variants: both `.d.ets` and
-/// `.ets` are [`DocumentKind::ArkTs`], and both `.d.ts` and `.ts` are
-/// [`DocumentKind::TypeScript`].
+/// The declaration-file forms do not need separate variants: `.d.ets` shares
+/// its source form's kind ([`DocumentKind::ArkTs`] or
+/// [`DocumentKind::EtsStatic`]), and `.d.ts` shares [`DocumentKind::TypeScript`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum DocumentKind {
     /// HarmonyOS ArkTS source (`.ets`, `.d.ets`).
     ArkTs,
+    /// Static ETS source (`.ets`, `.d.ets`) explicitly selected by `--lang ets-static`
+    /// or by the project's `arkTSVersion: "1.2"` declaration.
+    EtsStatic,
     /// TypeScript source (`.ts`, `.d.ts`).
     TypeScript,
     /// JavaScript source (`.js`).
@@ -73,10 +76,26 @@ impl DocumentKind {
         }
     }
 
+    /// The document kind after an explicit `.ets` grammar selection.
+    ///
+    /// Only an ArkTS document moves: `ets-static` selects the explicit static
+    /// ETS format mode, and `arkts` forces ordinary ArkTS 1.1. TypeScript and
+    /// JavaScript keep their own grammar whatever the flag says. `None` keeps
+    /// the existing extension-derived result, which is ArkTS 1.1 for `.ets`.
+    pub fn in_language_mode(self, mode: Option<arkts_lsp::syntax::LanguageMode>) -> Self {
+        match (self, mode) {
+            (Self::ArkTs, Some(arkts_lsp::syntax::LanguageMode::EtsStatic)) => Self::EtsStatic,
+            (Self::EtsStatic, Some(arkts_lsp::syntax::LanguageMode::ArkTs)) => Self::ArkTs,
+            _ => self,
+        }
+    }
+
     /// The backend that owns this document kind.
     pub fn backend(self) -> FormatBackend {
         match self {
-            Self::ArkTs | Self::TypeScript | Self::JavaScript => FormatBackend::Source,
+            Self::ArkTs | Self::EtsStatic | Self::TypeScript | Self::JavaScript => {
+                FormatBackend::Source
+            }
             Self::Json | Self::Json5 | Self::Jsonc => FormatBackend::Configuration,
             Self::Xml => FormatBackend::Xml,
         }
@@ -85,7 +104,7 @@ impl DocumentKind {
     /// The stable, lowercase file-extension spelling used in messages.
     pub fn extension(self) -> &'static str {
         match self {
-            Self::ArkTs => "ets",
+            Self::ArkTs | Self::EtsStatic => "ets",
             Self::TypeScript => "ts",
             Self::JavaScript => "js",
             Self::Json => "json",
@@ -105,7 +124,9 @@ impl DocumentKind {
 /// indentation or line width values.
 pub fn default_format_options(kind: DocumentKind) -> FormatOptions {
     match kind {
-        DocumentKind::ArkTs | DocumentKind::TypeScript => arkts_format::default_options(),
+        DocumentKind::ArkTs | DocumentKind::EtsStatic | DocumentKind::TypeScript => {
+            arkts_format::default_options()
+        }
         // `arkts-format` documents that JavaScript callers pass four spaces;
         // the committed corpus records the same value.
         DocumentKind::JavaScript => FormatOptions {

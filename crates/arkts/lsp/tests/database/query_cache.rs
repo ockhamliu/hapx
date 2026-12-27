@@ -3443,3 +3443,79 @@ fn a_check_session_leaves_one_entry_per_target_and_replays_as_hits() {
         "the replay of the check half is all hits"
     );
 }
+
+/// The same path and the same bytes parsed under ArkTS 1.1 and under the
+/// explicit static ETS grammar are two parse identities. A source-root config
+/// move selects the static mode; the parse cache must not serve the ArkTS
+/// parse for it, and the answer itself changes (the page's `struct` is an
+/// ArkTS 1.1 capability that static ETS does not enable).
+#[test]
+fn identical_text_in_arkts_and_static_ets_has_distinct_parse_identities() {
+    let io = Arc::new(MemLoaderIo::new());
+    io.add_file(PAGE, PAGE_TEXT);
+    let mut host = host_with(project(), io);
+    host.open_document(Document::from_path(
+        uri(PAGE),
+        Path::new(PAGE),
+        1,
+        PAGE_TEXT,
+    ));
+    let before = host.snapshot();
+    let root = before
+        .source_root_for_path(Path::new(PAGE))
+        .expect("the page has a source root");
+    let file_id = before.file_id(&uri(PAGE)).expect("the page is interned");
+    let arkts = before
+        .parse_id(file_id)
+        .expect("the page parses under ArkTS");
+    assert_eq!(arkts.key.config, ParseConfig::arkts());
+    assert!(arkts.output.errors.is_empty(), "{:?}", arkts.output.errors);
+    assert_eq!(
+        stat(&before, QueryKind::Parse),
+        QueryStat::new(1, 0),
+        "the ArkTS parse is one execution on one key"
+    );
+
+    host.set_source_root_config(root, SourceRootConfig::ets_static());
+    let after = host.snapshot();
+    assert_eq!(
+        after.input_revision(Path::new(PAGE)),
+        before.input_revision(Path::new(PAGE)),
+        "the configuration move leaves the published text revision alone"
+    );
+    assert_eq!(
+        after.file_revision(file_id),
+        before.file_revision(file_id),
+        "and leaves the open document's revision alone"
+    );
+    let static_ets = after
+        .parse_id(file_id)
+        .expect("the same page parses under static ETS");
+    assert_eq!(static_ets.key.config, ParseConfig::ets_static());
+    assert_eq!(
+        &*static_ets.text, &*arkts.text,
+        "the text bytes are identical"
+    );
+    assert_ne!(
+        arkts.key, static_ets.key,
+        "identical text in two modes is two cache identities"
+    );
+    assert_eq!(
+        stat(&after, QueryKind::Parse),
+        QueryStat::new(1, 0),
+        "the moved configuration parses again instead of hitting the ArkTS entry"
+    );
+    assert!(
+        !static_ets.output.errors.is_empty(),
+        "the static mode's parser is the one that answered, not the ArkTS one"
+    );
+    let repeated = after
+        .parse_id(file_id)
+        .expect("the static parse is now the resident entry");
+    assert!(Arc::ptr_eq(&repeated, &static_ets));
+    assert_eq!(
+        stat(&after, QueryKind::Parse),
+        QueryStat::new(1, 1),
+        "the static key then hits its own entry"
+    );
+}

@@ -22,6 +22,7 @@ use std::path::PathBuf;
 use arkts_lsp::{
     DiscoveryPreferences,
     analysis::{MemberCandidateStats, SharedInputStats, SharedSdkStats},
+    config::language_mode_from_initialize_options,
     project::scope::{WorkspaceSource, normalize_roots},
     shared_host::{
         BaseStatus, EditPosition, HostStatus, ProjectContextIdentity, SessionEdit, SessionStatus,
@@ -65,6 +66,11 @@ pub struct Initialize {
     /// encoding list without UTF-16 is refused rather than answered in an
     /// encoding it did not declare.
     pub position_encoding: PositionEncodingKind,
+    /// The client's optional explicit `.ets` grammar selection.
+    ///
+    /// The host command line's `--lang` has precedence; this value fills the
+    /// session only when the host left the choice unset.
+    pub language_mode: Option<arkts_lsp::syntax::LanguageMode>,
 }
 
 /// Parse and validate `initialize` params.
@@ -87,6 +93,8 @@ pub fn parse_initialize(params: &Value) -> Result<Initialize, String> {
             Err(error) => return Err(error.to_string()),
         };
     let position_encoding = negotiate_position_encoding(&params.capabilities)?;
+    let language_mode =
+        language_mode_from_initialize_options(params.initialization_options.as_ref())?;
     let (roots, source) = workspace_roots(&params);
     Ok(Initialize {
         roots,
@@ -94,6 +102,7 @@ pub fn parse_initialize(params: &Value) -> Result<Initialize, String> {
         discovery,
         client,
         position_encoding,
+        language_mode,
     })
 }
 
@@ -794,6 +803,29 @@ mod tests {
                 "evictions": 7,
                 "rejectedAdmissions": 8,
             })
+        );
+    }
+
+    #[test]
+    fn initialize_reads_the_optional_language_mode_and_refuses_an_unknown_one() {
+        let init = parse_initialize(&json!({
+            "capabilities": {},
+            "initializationOptions": { "hapx": { "languageMode": "ets-static" } }
+        }))
+        .expect("initialize parses");
+        assert_eq!(
+            init.language_mode,
+            Some(arkts_lsp::syntax::LanguageMode::EtsStatic)
+        );
+
+        let error = parse_initialize(&json!({
+            "capabilities": {},
+            "initializationOptions": { "hapx": { "languageMode": "ets" } }
+        }))
+        .expect_err("an unknown mode is refused");
+        assert!(
+            error.contains("initializationOptions.hapx.languageMode"),
+            "{error}"
         );
     }
 }

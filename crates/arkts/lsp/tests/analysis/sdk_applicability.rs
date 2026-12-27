@@ -197,6 +197,7 @@ impl ProjectFacts {
             bundle_type: self.bundle.clone(),
             runtime_os: self.runtime.clone(),
             compatible_stage: None,
+            ark_ts_version: None,
         }
     }
 
@@ -251,6 +252,7 @@ impl ProjectFacts {
                 products,
                 app: AppEffectiveContext::default(),
                 build_modes: Vec::new(),
+                language_mode_override: None,
             },
             sdk: project_sdk,
             issues: Vec::new(),
@@ -746,6 +748,7 @@ fn switching_product_or_target_moves_the_answer_and_context() {
             bundle_type: Some("app".to_owned()),
             runtime_os: Some("HarmonyOS".to_owned()),
             compatible_stage: None,
+            ark_ts_version: None,
         },
     );
     let mut product_selection = selection();

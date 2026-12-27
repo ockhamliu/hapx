@@ -53,6 +53,7 @@ pub(super) fn load_snapshot(
     sdk_root: Option<std::path::PathBuf>,
     sdk_warning: Option<String>,
     document: Option<Document>,
+    language_mode: Option<arkts_lsp::syntax::LanguageMode>,
     cancel: &CancelToken,
 ) -> std::result::Result<LoadedSnapshot, (Vec<Warning>, String)> {
     let mut warnings = Vec::new();
@@ -60,7 +61,7 @@ pub(super) fn load_snapshot(
         convert::push_warning(&mut warnings, "sdk-unavailable", message);
     }
     let project = match ProjectModel::discover_with_error(project_root) {
-        Ok(project) => project,
+        Ok(project) => project.with_language_mode_override(language_mode),
         Err(error) => {
             return Err((
                 warnings,
@@ -143,6 +144,7 @@ pub(crate) fn execute(plan: &QueryPlan, cancel: CancelToken) -> QueryResult {
         sdk_root,
         sdk_warning,
         Some(document),
+        plan.language_mode,
         &cancel,
     ) {
         Ok(loaded) => loaded,
@@ -563,6 +565,59 @@ mod tests {
                 line: 0,
                 character: 2
             }
+        );
+    }
+
+    /// The native code snapshot is built from the same `ProjectModel` and
+    /// applies the CLI's explicit grammar before the host derives its source
+    /// roots, so `hapx code --lang ets-static` reads the static `ParseConfig`.
+    #[test]
+    fn load_snapshot_applies_the_explicit_language_mode_to_ets_sources() {
+        use arkts_lsp::syntax::LanguageMode;
+
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        std::fs::write(
+            root.join("build-profile.json5"),
+            "{ modules: [ { name: 'entry', srcPath: './entry', targets: [ { name: 'default' } ] } ] }\n",
+        )
+        .unwrap();
+        let source = root.join("entry/src/main/ets");
+        std::fs::create_dir_all(&source).unwrap();
+        let page = source.join("page.ets");
+        std::fs::write(&page, "struct Page {}\n").unwrap();
+
+        let plain = load_snapshot(root, None, None, None, None, &CancelToken::new())
+            .map_err(|(_, message)| message)
+            .expect("the fixture project loads");
+        assert_eq!(
+            plain
+                .snapshot
+                .parse_config_for_path(&page)
+                .expect("the page has a parse config")
+                .language_mode,
+            LanguageMode::ArkTs,
+            "the default code query path keeps ArkTS 1.1"
+        );
+
+        let forced = load_snapshot(
+            root,
+            None,
+            None,
+            None,
+            Some(LanguageMode::EtsStatic),
+            &CancelToken::new(),
+        )
+        .map_err(|(_, message)| message)
+        .expect("the fixture project loads with the override");
+        assert_eq!(
+            forced
+                .snapshot
+                .parse_config_for_path(&page)
+                .expect("the page has a parse config")
+                .language_mode,
+            LanguageMode::EtsStatic,
+            "the explicit code query mode reaches the snapshot's parse config"
         );
     }
 }

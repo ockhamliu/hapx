@@ -354,7 +354,7 @@ impl Session {
             .file_name()
             .map(|name| name.to_string_lossy().into_owned())
             .unwrap_or_else(|| "project".to_owned());
-        let params = json!({
+        let mut params = json!({
             "processId": std::process::id(),
             "clientInfo": { "name": "hapx", "version": env!("CARGO_PKG_VERSION") },
             "rootUri": root_uri,
@@ -362,6 +362,10 @@ impl Session {
             "capabilities": { "general": { "positionEncodings": ["utf-16"] } },
             "trace": "off",
         });
+        if let Some(language_mode) = plan.language_mode {
+            params["initializationOptions"] =
+                json!({ "hapx": { "languageMode": language_mode.name() } });
+        }
         let id = self.take_id();
         let response =
             match self.exchange(id, "initialize", params, plan.initialize_timeout, cancel) {

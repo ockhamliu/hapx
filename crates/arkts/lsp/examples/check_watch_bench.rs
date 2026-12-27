@@ -293,6 +293,7 @@ fn config(fixture: &CheckWatchCorpus) -> CheckWorkspaceConfig {
         budget: LoadBudget::default(),
         selection_files: Vec::new(),
         environment: EnvironmentIdentity::default(),
+        language_mode: None,
     }
 }
 

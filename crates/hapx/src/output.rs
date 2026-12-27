@@ -1158,6 +1158,7 @@ mod tests {
             cwd: std::env::current_dir().unwrap(),
             proxy: Default::default(),
             http: Default::default(),
+            language_mode: None,
         };
         let progress = Progress::spinner(&context, ProgressStatus::Waiting, "for work");
 
@@ -1177,6 +1178,7 @@ mod tests {
                 cwd: std::env::current_dir().unwrap(),
                 proxy: Default::default(),
                 http: Default::default(),
+                language_mode: None,
             },
             ProgressStatus::Fetching,
             "image",

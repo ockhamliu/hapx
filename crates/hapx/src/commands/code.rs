@@ -28,7 +28,8 @@ use crate::{
 };
 
 pub(crate) fn handle(args: CodeArgs, context: &Context) -> Result<()> {
-    let (request, json_args) = args.into_request()?;
+    let (mut request, json_args) = args.into_request()?;
+    request.language_mode = context.language_mode;
     let json = JsonOutput::new(
         code::JSON_FIELDS,
         json_args.json,
@@ -169,6 +170,7 @@ impl CommonArgs {
             initialize_timeout: Duration::from_millis(self.initialize_timeout_ms),
             include_declaration,
             new_name: None,
+            language_mode: None,
         };
         (request, self.json)
     }
@@ -511,6 +513,7 @@ impl SymbolArgs {
             initialize_timeout: Duration::from_millis(60_000),
             include_declaration: false,
             new_name: None,
+            language_mode: None,
         };
         (request, self.json)
     }
