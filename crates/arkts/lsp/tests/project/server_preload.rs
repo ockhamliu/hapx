@@ -911,6 +911,7 @@ fn render_load_op(op: &LoadOp) -> String {
     match op {
         LoadOp::ReadDir { path, .. } => format!("dir:{}", path.display()),
         LoadOp::ReadText { path, .. } => format!("text:{}", path.display()),
+        LoadOp::ReadBytes { path, .. } => format!("bytes:{}", path.display()),
     }
 }
 

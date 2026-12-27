@@ -57,7 +57,7 @@
 //! never withdrawn by the transaction it feeds.
 
 use std::cell::Cell;
-use std::collections::{BTreeSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fmt::{Debug, Display};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -710,6 +710,12 @@ pub struct ProjectLoader<'a, 'm> {
     resource_stack: Vec<(PathBuf, bool)>,
     resource_visited: BTreeSet<PathBuf>,
     resource_files: Vec<PathBuf>,
+    /// Bounded preview bytes for every previewable image the resource walk
+    /// visited. A `None` value is a **visited but not previewable** result
+    /// (over the read bound, unreadable, vanished): it is published as an
+    /// explicit removal so a hover cannot keep displaying bytes from a
+    /// previous generation.
+    previews: BTreeMap<PathBuf, Option<Arc<[u8]>>>,
     /// The batch accounting: the memo counters at the batch's start and whether
     /// the batch has done any provider read at all. A batch with no progress
     /// never suspends, so a zero batch limit still makes progress (one unit per
@@ -812,6 +818,7 @@ impl<'a, 'm> ProjectLoader<'a, 'm> {
             resource_stack: Vec::new(),
             resource_visited: BTreeSet::new(),
             resource_files: Vec::new(),
+            previews: BTreeMap::new(),
             batch_files_base: 0,
             batch_dirs_base: 0,
             batch_bytes_base: 0,
@@ -1249,6 +1256,31 @@ impl<'a, 'm> ProjectLoader<'a, 'm> {
     pub fn load_resource_targets(&mut self) -> LoadReport {
         self.begin_resources_cursor();
         self.run_project().report
+    }
+
+    /// Read one previewable image's bounded preview bytes for a watcher event,
+    /// without re-walking the resource tree.
+    ///
+    /// A media file is not text and is not a source module, so the ordinary
+    /// watched-file path (which reads text and its import closure) cannot
+    /// refresh it. `true` when the path names a previewable image and the read
+    /// was attempted — the bytes (or their absence) are published by the
+    /// loader's ordinary [`transaction`](Self::transaction).
+    pub fn load_media_preview(&mut self, path: &Path) -> bool {
+        if crate::resources::preview::image_mime(path).is_none() {
+            return false;
+        }
+        let file = path_key(path);
+        let preview = self
+            .io
+            .read_bytes(&file, crate::resources::preview::MAX_PREVIEW_BYTES)
+            .ok();
+        self.seam
+            .memo()
+            .note_preview_read(preview.as_ref().map_or(0, |bytes| bytes.len()));
+        self.previews.insert(file, preview);
+        self.batch_progress = true;
+        true
     }
 
     /// This project's resource roots, dependency roots included, read through
@@ -2115,12 +2147,36 @@ impl<'a, 'm> ProjectLoader<'a, 'm> {
                     // and the walk went on to the next file. Preserve that — a
                     // spent file budget must not abort the resource listings.
                     self.truncated = true;
+                    // A refused preview read is an explicit "no preview", not
+                    // a reason to keep showing the previous generation's bytes.
+                    if crate::resources::preview::image_mime(&file).is_some() {
+                        self.previews.insert(file, None);
+                    }
                     continue;
                 }
-                // A configuration file's text; a binary media file is
-                // deliberately **not** read (the index needs its name, not its
-                // bytes). A failed read is ignored, exactly as the pre-
-                // resource walk ignored it: the listing is the existence proof.
+                // A configuration file's text; a failed read is ignored,
+                // exactly as the pre-resource walk ignored it: the listing is
+                // the existence proof. A previewable image additionally gets
+                // one bounded binary read (its bytes are not UTF-8 text), so
+                // a media hover can embed the image without opening a file.
+                if crate::resources::preview::image_mime(&file).is_some() {
+                    // A previewable image is read as bytes, never as text: its
+                    // content is not UTF-8 and the index only needs the bytes
+                    // for a hover. The read still spends the loader's file and
+                    // byte budgets (see `SeamMemo::note_preview_read`). A
+                    // failed read is recorded as an explicit absence so the
+                    // published transaction withdraws any previous preview.
+                    let preview = self
+                        .io
+                        .read_bytes(&file, crate::resources::preview::MAX_PREVIEW_BYTES)
+                        .ok();
+                    self.seam
+                        .memo()
+                        .note_preview_read(preview.as_ref().map_or(0, |bytes| bytes.len()));
+                    self.previews.insert(file, preview);
+                    self.batch_progress = true;
+                    continue;
+                }
                 let _ = self.seam.memo().read_file_text(self.io.as_ref(), &file);
                 self.batch_progress = true;
                 continue;
@@ -2218,7 +2274,12 @@ impl<'a, 'm> ProjectLoader<'a, 'm> {
     fn consume_resource_page(&mut self, listing: DirListing) {
         for file in &listing.files {
             let file = path_key(file);
-            if DocumentKind::from_path(&file).is_config() {
+            // Configuration files are read for their text. A previewable image
+            // is queued too so its bounded bytes can be read for a hover; every
+            // other resource (audio, video, models) stays listing-only.
+            if DocumentKind::from_path(&file).is_config()
+                || crate::resources::preview::image_mime(&file).is_some()
+            {
                 self.resource_files.push(file);
             }
         }
@@ -2242,6 +2303,9 @@ impl<'a, 'm> ProjectLoader<'a, 'm> {
         for (path, listing) in self.seam.memo().dirs() {
             transaction.set_dir(path, listing);
         }
+        for (path, preview) in &self.previews {
+            transaction.set_file_preview(path.clone(), preview.clone());
+        }
         // Absence is knowledge too: every path the walk probed and did not
         // find, plus the negative probes the resolver's candidate ladders made
         // (they are in the memo), is published so a query answers without
@@ -2257,6 +2321,10 @@ impl<'a, 'm> ProjectLoader<'a, 'm> {
             .into_iter()
             .map(|(path, _)| path)
             .chain(self.document_files.iter().cloned())
+            // A visited preview is an observation of that path too: its
+            // successful bytes or explicit absence must not be contradicted
+            // by a stale negative probe in the same transaction.
+            .chain(self.previews.keys().cloned())
             .collect();
         for path in self.removed.iter().chain(&self.absent_candidates) {
             if present.contains(&path_key(path)) {

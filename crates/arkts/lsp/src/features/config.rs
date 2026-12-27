@@ -642,6 +642,22 @@ pub fn config_hover(
     uri: &str,
     position: lsp_types::Position,
 ) -> Option<lsp_types::Hover> {
+    config_hover_as(snapshot, uri, position, lsp_types::MarkupKind::Markdown)
+}
+
+/// [`config_hover`] for the markup kind the client negotiated.
+///
+/// The `$media:`/`$string:`/`$profile:` value hover is rendered by the same
+/// resource renderer as the ETS `$r` hover; when the client asked for
+/// `PlainText` that projection removes the Markdown syntax and the embedded
+/// image payload, leaving the encoded `file:` URI as the preview fallback.
+/// Other configuration hovers keep their existing Markdown rendering.
+pub fn config_hover_as(
+    snapshot: &AnalysisSnapshot,
+    uri: &str,
+    position: lsp_types::Position,
+    markup: lsp_types::MarkupKind,
+) -> Option<lsp_types::Hover> {
     let query = query(snapshot, uri)?;
     let parsed = parsed(&query);
     let offset = offset_at(&query.document, position);
@@ -672,7 +688,10 @@ pub fn config_hover(
     // the config reference as a call). It never claims which qualifier a device
     // would pick.
     if let Some(hover) = resource_reference_hover(snapshot, &query, &parsed, offset) {
-        return Some(merged(hover));
+        // The resource answer and the overlay's `**rule**` block are one
+        // hover. Project the merged result, not the resource half: projecting
+        // first would leave the overlay's Markdown in a PlainText answer.
+        return Some(super::resource::project_hover_markup(merged(hover), markup));
     }
     // A path-valued field's useful hover is its target, not the schema's
     // description of a string.

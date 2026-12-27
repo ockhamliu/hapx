@@ -802,8 +802,9 @@ pub fn document_type_hierarchy_subtypes(
 /// the answer, and the resource hover is asked only when the navigation core
 /// has none. That ordering is the pre-slice behavior and is load-bearing — one
 /// caret is either a source symbol or a resource reference, and the first
-/// owner that can speak for it wins. Both owners stamp the markup kind they
-/// actually render, so the negotiated `markup` belongs to the source half only.
+/// owner that can speak for it wins. Both owners stamp the negotiated markup
+/// kind: a `PlainText` client receives the resource facts without Markdown
+/// syntax or embedded image previews.
 pub fn document_hover(
     snapshot: &AnalysisSnapshot,
     params: &HoverParams,
@@ -817,12 +818,14 @@ pub fn document_hover(
     let position = params.text_document_position_params.position;
     match HOVER.answer(document_route(uri)) {
         Answer::Source(closed) if source_buffer_is_answerable(snapshot, uri, closed) => {
-            hover::hover_as(snapshot, uri, position, markup)
-                .or_else(|| resource::resource_hover(snapshot, uri, position))
+            hover::hover_as(snapshot, uri, position, markup.clone())
+                .or_else(|| resource::resource_hover_as(snapshot, uri, position, markup))
         }
-        // The configuration and resource pipelines render their own Markdown;
-        // the negotiated kind belongs to the ArkTS hover.
-        Answer::Configuration => config::config_hover(snapshot, uri, position),
+        // The configuration pipeline renders its own Markdown, but its
+        // resource-value answer shares the resource renderer and therefore
+        // honors the negotiated kind; the source and ETS resource hovers do
+        // the same.
+        Answer::Configuration => config::config_hover_as(snapshot, uri, position, markup),
         Answer::Source(_) | Answer::Nothing => None,
     }
 }

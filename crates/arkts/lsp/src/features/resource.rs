@@ -279,6 +279,13 @@ fn resource_trace_enabled() -> bool {
 /// from [`rawfile_hover`]. The three answers share [`RHoverOutcome`]
 /// ([`crate::resources::RHoverOutcome`]), so the projection below — and the
 /// editor's rendering — cannot diverge between the families.
+///
+/// A media identity's answer also carries the previews `r_hover` rendered from
+/// the loader-published bytes: a `data:` image per visible declaration (the
+/// only image source the hover client's Markdown renders) with this crate's encoded
+/// `file:` URI beside it. The metadata stays first; a media file without
+/// loaded bytes — not an image, over the preview bound, unreadable — keeps
+/// that textual metadata and names the unavailable preview instead.
 pub fn resource_hover(
     snapshot: &AnalysisSnapshot,
     uri: &str,
@@ -305,6 +312,112 @@ pub fn resource_hover(
             hover.range,
         )),
     })
+}
+
+/// [`resource_hover`] rendered for the hover markup the client negotiated.
+///
+/// A Markdown client receives the previews unchanged. A client that negotiated
+/// `PlainText` receives the same resource facts with the Markdown syntax and
+/// the embedded image payload removed: the preview falls back to its
+/// percent-encoded `file:` URI, which a plain-text hover can still show (and a
+/// terminal can still open). The metadata, completeness notes and the
+/// "Preview unavailable" reason survive this projection word for word.
+pub fn resource_hover_as(
+    snapshot: &AnalysisSnapshot,
+    uri: &str,
+    position: lsp_types::Position,
+    markup: lsp_types::MarkupKind,
+) -> Option<lsp_types::Hover> {
+    Some(project_hover_markup(
+        resource_hover(snapshot, uri, position)?,
+        markup,
+    ))
+}
+
+/// Project one already-rendered Markdown hover onto the negotiated markup.
+///
+/// The configuration `$media:` hover shares its renderer with the ETS `$r`
+/// hover, so it needs the exact same PlainText fallback without a second text
+/// renderer. A Markdown client gets the hover untouched; a `PlainText` client
+/// gets [`plain_text_hover`]'s syntax-free form and the file URI in place of
+/// the embedded image.
+pub(crate) fn project_hover_markup(
+    mut hover: lsp_types::Hover,
+    markup: lsp_types::MarkupKind,
+) -> lsp_types::Hover {
+    if markup == lsp_types::MarkupKind::PlainText
+        && let lsp_types::HoverContents::Markup(contents) = &mut hover.contents
+    {
+        contents.kind = lsp_types::MarkupKind::PlainText;
+        contents.value = plain_text_hover(&contents.value);
+    }
+    hover
+}
+
+/// The resource answers are one fixed Markdown subset (headings, bullets,
+/// backticked facts, one inline link per preview, and the image line). This
+/// removes that syntax for a plain-text hover without parsing Markdown: image
+/// lines are dropped (their link line above already names the file), heading
+/// markers, emphasis and code ticks disappear, and `[label](<uri>)` becomes
+/// `label (uri)`.
+fn plain_text_hover(markdown: &str) -> String {
+    let mut lines = Vec::new();
+    for line in markdown.lines() {
+        // An image line is rendering-only: the data payload is not text a
+        // reader can use, while the link line before it carries the file URI.
+        if line.starts_with("![") {
+            continue;
+        }
+        let line = line.trim_start_matches('#').trim_start();
+        let line = line.replace("**", "").replace('`', "");
+        lines.push(unwrap_markdown_link(&line));
+    }
+    lines.join("\n")
+}
+
+/// Turn every `[label](<destination>)` in `line` into `label (destination)`.
+///
+/// The loop only commits a replacement when the whole link spelling is there;
+/// otherwise the rest is copied verbatim, so a resource name containing `[`
+/// can never make the projection lose text.
+fn unwrap_markdown_link(line: &str) -> String {
+    let mut out = String::with_capacity(line.len());
+    let mut rest = line;
+    while let Some(open) = rest.find('[') {
+        let after = &rest[open + 1..];
+        let Some(close) = after.find("](") else {
+            out.push_str(rest);
+            return out;
+        };
+        let after_destination = &after[close + 2..];
+        // An angle-bracketed destination may itself contain `)`, so find the
+        // closing `>` first; only a bare destination ends at the first `)`.
+        let (destination, next) = if let Some(inner) = after_destination.strip_prefix('<') {
+            let Some(close_angle) = inner.find('>') else {
+                out.push_str(rest);
+                return out;
+            };
+            if !inner[close_angle + 1..].starts_with(')') {
+                out.push_str(rest);
+                return out;
+            }
+            (&inner[..close_angle], close_angle + 3)
+        } else {
+            let Some(end) = after_destination.find(')') else {
+                out.push_str(rest);
+                return out;
+            };
+            (&after_destination[..end], end + 1)
+        };
+        out.push_str(&rest[..open]);
+        out.push_str(&after[..close]);
+        out.push_str(" (");
+        out.push_str(destination);
+        out.push(')');
+        rest = &after_destination[next..];
+    }
+    out.push_str(rest);
+    out
 }
 
 /// `$r(...)`/`$rawfile(...)` definition: every declaration of the reference,
@@ -979,6 +1092,15 @@ pub fn is_resource_caret(
 
 #[cfg(test)]
 mod tests {
+    use super::unwrap_markdown_link;
+
+    #[test]
+    fn link_unwrapping_keeps_parentheses_inside_an_angle_destination() {
+        assert_eq!(
+            unwrap_markdown_link("[icon.png](<file:///a(b).png>)"),
+            "icon.png (file:///a(b).png)"
+        );
+    }
     use super::*;
 
     #[test]

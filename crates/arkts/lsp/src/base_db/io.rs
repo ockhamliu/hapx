@@ -1245,6 +1245,33 @@ pub trait LoaderIo: Debug + Send + Sync {
 
     fn read_text(&self, file: &Path) -> Result<Arc<str>, InputError>;
 
+    /// A **bounded binary read** of `file`: at most `limit` bytes, returned
+    /// without a UTF-8 requirement.
+    ///
+    /// This is the one read a media-resource preview needs — an image is not
+    /// text — and like every other content read it happens at the loader
+    /// boundary, never inside a query. The caller passes its own bound so a
+    /// huge file is refused before its content is materialised.
+    ///
+    /// The default is honest for a text-only provider: it reads the text and
+    /// answers its bytes, refusing a text past `limit`. [`FsLoaderIo`]
+    /// overrides it with a real binary read (`std::fs::File::take`); a provider
+    /// that only has text still serves SVG previews through this default,
+    /// while a raster image fails the UTF-8 read and simply has no preview.
+    ///
+    /// `Err(InputError::Unreadable)` for a file that exists but is larger than
+    /// `limit`; `Err(InputError::NotFound)` when the provider has no such file.
+    fn read_bytes(&self, file: &Path, limit: usize) -> Result<Arc<[u8]>, InputError> {
+        let text = self.read_text(file)?;
+        if text.len() > limit {
+            return Err(InputError::unreadable(
+                file,
+                format!("{} bytes exceeds the {limit}-byte read bound", text.len()),
+            ));
+        }
+        Ok(Arc::from(text.as_bytes()))
+    }
+
     /// The target of a symbolic link at `path`, when `path` is one.
     ///
     /// A loader-boundary capability, like [`file_size`](Self::file_size) and
@@ -1472,6 +1499,10 @@ impl<T: LoaderIo + ?Sized> LoaderIo for Arc<T> {
         self.as_ref().read_text(file)
     }
 
+    fn read_bytes(&self, file: &Path, limit: usize) -> Result<Arc<[u8]>, InputError> {
+        self.as_ref().read_bytes(file, limit)
+    }
+
     fn read_file_text(&self, file: &Path) -> Result<FileText, InputError> {
         self.as_ref().read_file_text(file)
     }
@@ -1556,6 +1587,34 @@ impl LoaderIo for FsLoaderIo {
         let text = String::from_utf8(bytes)
             .map_err(|err| InputError::unreadable(file, format!("not valid UTF-8: {err}")))?;
         Ok(Arc::from(text))
+    }
+
+    fn read_bytes(&self, file: &Path, limit: usize) -> Result<Arc<[u8]>, InputError> {
+        use std::io::Read;
+
+        // Ask the metadata question first: an oversized file costs no content
+        // bytes, exactly like [`read_bytes_within_limit`]'s early refusal.
+        if let Some(size) = FsPathSize::of(file)
+            && size > limit as u64
+        {
+            return Err(InputError::unreadable(
+                file,
+                format!("{size} bytes exceeds the {limit}-byte read bound"),
+            ));
+        }
+        let handle = std::fs::File::open(file).map_err(|err| fs_error(file, err))?;
+        let mut bytes = Vec::new();
+        handle
+            .take(limit as u64 + 1)
+            .read_to_end(&mut bytes)
+            .map_err(|err| fs_error(file, err))?;
+        if bytes.len() > limit {
+            return Err(InputError::unreadable(
+                file,
+                format!("more than {limit} bytes"),
+            ));
+        }
+        Ok(Arc::from(bytes))
     }
 
     /// [`std::fs::canonicalize`], or `None` when the path has no canonical
@@ -2385,6 +2444,12 @@ impl<Io: LoaderIo> LoaderIo for MappedLoaderIo<Io> {
         self.read_file_text(file).map(|text| text.shared())
     }
 
+    fn read_bytes(&self, file: &Path, limit: usize) -> Result<Arc<[u8]>, InputError> {
+        // Binary media reads stay with the inner provider: mapping is a text
+        // generation policy and an image is never a text generation.
+        self.inner.read_bytes(file, limit)
+    }
+
     /// The one method this decorator exists for: publish a mapped generation
     /// when the policy allows it, an owned one otherwise.
     ///
@@ -2744,6 +2809,10 @@ impl LoaderIo for SharedLoaderIo<'_> {
         self.io.read_text(file)
     }
 
+    fn read_bytes(&self, file: &Path, limit: usize) -> Result<Arc<[u8]>, InputError> {
+        self.io.read_bytes(file, limit)
+    }
+
     fn read_file_text(&self, file: &Path) -> Result<FileText, InputError> {
         self.io.read_file_text(file)
     }
@@ -2868,20 +2937,37 @@ impl InputView for SharedView<'_> {
 /// One recorded provider call.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LoadOp {
-    ReadText { path: PathBuf, ok: bool },
-    ReadDir { path: PathBuf, ok: bool },
+    ReadText {
+        path: PathBuf,
+        ok: bool,
+    },
+    /// One bounded binary read (`LoaderIo::read_bytes`) — the media-preview
+    /// read. A separate op from `ReadText` so a fixture can still pin exactly
+    /// which text inputs a load read while acknowledging the image reads.
+    ReadBytes {
+        path: PathBuf,
+        ok: bool,
+    },
+    ReadDir {
+        path: PathBuf,
+        ok: bool,
+    },
 }
 
 impl LoadOp {
     pub fn path(&self) -> &Path {
         match self {
-            LoadOp::ReadText { path, .. } | LoadOp::ReadDir { path, .. } => path,
+            LoadOp::ReadText { path, .. }
+            | LoadOp::ReadBytes { path, .. }
+            | LoadOp::ReadDir { path, .. } => path,
         }
     }
 
     pub fn ok(&self) -> bool {
         match self {
-            LoadOp::ReadText { ok, .. } | LoadOp::ReadDir { ok, .. } => *ok,
+            LoadOp::ReadText { ok, .. }
+            | LoadOp::ReadBytes { ok, .. }
+            | LoadOp::ReadDir { ok, .. } => *ok,
         }
     }
 }
@@ -2915,6 +3001,10 @@ pub struct MemLoaderIo {
 #[derive(Debug, Default)]
 struct MemState {
     files: BTreeMap<PathBuf, Arc<str>>,
+    /// Files registered as raw bytes ([`MemLoaderIo::add_bytes`]) — the
+    /// binary media a text map cannot hold. A path lives in at most one of
+    /// this map and `files`.
+    binary_files: BTreeMap<PathBuf, Arc<[u8]>>,
     dirs: BTreeMap<PathBuf, DirListing>,
     failures: BTreeMap<PathBuf, String>,
     log: Vec<LoadOp>,
@@ -2939,7 +3029,27 @@ impl MemLoaderIo {
         ensure_dir(&mut state.dirs, path.parent().unwrap_or(Path::new("/")));
         attach(&mut state.dirs, &path, EntryKind::File);
         state.failures.remove(&path);
+        state.binary_files.remove(&path);
         state.files.insert(path, Arc::from(text.into().as_str()));
+        self
+    }
+
+    /// Register raw bytes as the content of `file` (and create missing
+    /// parents).
+    ///
+    /// This is how a fixture publishes a media resource whose bytes are not
+    /// UTF-8 — a PNG is the obvious case — so `LoaderIo::read_bytes` can
+    /// answer a preview. It publishes into the same directory listing as
+    /// [`add_file`](Self::add_file), and a path registered here is a file for
+    /// the existence questions exactly as a text file is.
+    pub fn add_bytes(&self, file: impl Into<PathBuf>, bytes: impl Into<Vec<u8>>) -> &MemLoaderIo {
+        let mut state = self.state.lock().expect("memory io lock");
+        let path = path_key(&file.into());
+        ensure_dir(&mut state.dirs, path.parent().unwrap_or(Path::new("/")));
+        attach(&mut state.dirs, &path, EntryKind::File);
+        state.failures.remove(&path);
+        state.files.remove(&path);
+        state.binary_files.insert(path, Arc::from(bytes.into()));
         self
     }
 
@@ -2947,9 +3057,10 @@ impl MemLoaderIo {
     pub fn set_text(&self, file: impl Into<PathBuf>, text: impl Into<String>) -> bool {
         let mut state = self.state.lock().expect("memory io lock");
         let path = path_key(&file.into());
-        if !state.files.contains_key(&path) {
+        if !state.files.contains_key(&path) && !state.binary_files.contains_key(&path) {
             return false;
         }
+        state.binary_files.remove(&path);
         state.files.insert(path, Arc::from(text.into().as_str()));
         true
     }
@@ -2958,7 +3069,9 @@ impl MemLoaderIo {
     pub fn remove(&self, path: impl Into<PathBuf>) -> bool {
         let mut state = self.state.lock().expect("memory io lock");
         let path = path_key(&path.into());
-        let removed = state.files.remove(&path).is_some() | state.dirs.remove(&path).is_some();
+        let removed = state.files.remove(&path).is_some()
+            | state.binary_files.remove(&path).is_some()
+            | state.dirs.remove(&path).is_some();
         state.failures.remove(&path);
         if let Some(parent) = path.parent() {
             detach(&mut state.dirs, parent, &path);
@@ -2990,7 +3103,19 @@ impl MemLoaderIo {
             .into_iter()
             .filter_map(|op| match op {
                 LoadOp::ReadText { path, .. } => Some(path),
-                LoadOp::ReadDir { .. } => None,
+                LoadOp::ReadBytes { .. } | LoadOp::ReadDir { .. } => None,
+            })
+            .collect()
+    }
+
+    /// The paths whose bytes were read through the bounded binary read, in
+    /// call order.
+    pub fn byte_reads(&self) -> Vec<PathBuf> {
+        self.log()
+            .into_iter()
+            .filter_map(|op| match op {
+                LoadOp::ReadBytes { path, .. } => Some(path),
+                LoadOp::ReadText { .. } | LoadOp::ReadDir { .. } => None,
             })
             .collect()
     }
@@ -3001,7 +3126,7 @@ impl MemLoaderIo {
             .into_iter()
             .filter_map(|op| match op {
                 LoadOp::ReadDir { path, .. } => Some(path),
-                LoadOp::ReadText { .. } => None,
+                LoadOp::ReadText { .. } | LoadOp::ReadBytes { .. } => None,
             })
             .collect()
     }
@@ -3015,20 +3140,26 @@ impl LoaderIo for MemLoaderIo {
     fn file_version(&self, file: &Path) -> Option<[u8; 32]> {
         use sha2::{Digest, Sha256};
         let state = self.state.lock().expect("memory io lock");
-        let text = read_text_from(&state, &path_key(file)).ok()?;
+        let key = path_key(file);
+        if let Some(bytes) = state.binary_files.get(&key) {
+            return Some(Sha256::digest(bytes).into());
+        }
+        let text = read_text_from(&state, &key).ok()?;
         Some(Sha256::digest(text.as_bytes()).into())
     }
 
-    /// The registered text's length, answered without a content read; a
-    /// directory, a missing path and a path registered with
+    /// The registered text's or bytes' length, answered without a content
+    /// read; a directory, a missing path and a path registered with
     /// [`fail`](Self::fail) answer `None` — the read (or its injected failure)
     /// is what reports what the path is.
     fn file_size(&self, file: &Path) -> Option<u64> {
         let state = self.state.lock().expect("memory io lock");
+        let key = path_key(file);
         state
-            .files
-            .get(&path_key(file))
-            .map(|text| text.len() as u64)
+            .binary_files
+            .get(&key)
+            .map(|bytes| bytes.len() as u64)
+            .or_else(|| state.files.get(&key).map(|text| text.len() as u64))
     }
 
     fn read_text(&self, file: &Path) -> Result<Arc<str>, InputError> {
@@ -3036,6 +3167,17 @@ impl LoaderIo for MemLoaderIo {
         let key = path_key(file);
         let outcome = read_text_from(&state, &key);
         state.log.push(LoadOp::ReadText {
+            path: key.clone(),
+            ok: outcome.is_ok(),
+        });
+        outcome
+    }
+
+    fn read_bytes(&self, file: &Path, limit: usize) -> Result<Arc<[u8]>, InputError> {
+        let mut state = self.state.lock().expect("memory io lock");
+        let key = path_key(file);
+        let outcome = read_bytes_from(&state, &key, limit);
+        state.log.push(LoadOp::ReadBytes {
             path: key.clone(),
             ok: outcome.is_ok(),
         });
@@ -3066,9 +3208,45 @@ impl LoaderIo for MemLoaderIo {
     }
 }
 
+fn read_bytes_from(state: &MemState, key: &Path, limit: usize) -> Result<Arc<[u8]>, InputError> {
+    if let Some(message) = state.failures.get(key) {
+        return Err(InputError::unreadable(key, message.clone()));
+    }
+    if let Some(bytes) = state.binary_files.get(key) {
+        if bytes.len() > limit {
+            return Err(InputError::unreadable(
+                key,
+                format!("{} bytes exceeds the {limit}-byte read bound", bytes.len()),
+            ));
+        }
+        return Ok(bytes.clone());
+    }
+    match state.files.get(key) {
+        Some(text) if text.len() > limit => Err(InputError::unreadable(
+            key,
+            format!("{} bytes exceeds the {limit}-byte read bound", text.len()),
+        )),
+        Some(text) => Ok(Arc::from(text.as_bytes())),
+        None if state.dirs.contains_key(key) => Err(InputError::unreadable(key, "is a directory")),
+        None => Err(InputError::not_found(key)),
+    }
+}
+
 fn read_text_from(state: &MemState, key: &Path) -> Result<Arc<str>, InputError> {
     if let Some(message) = state.failures.get(key) {
         return Err(InputError::unreadable(key, message.clone()));
+    }
+    if let Some(bytes) = state.binary_files.get(key) {
+        return match std::str::from_utf8(bytes) {
+            Ok(_) if !within_input_limit(bytes.len() as u64) => {
+                Err(InputError::oversized(key, bytes.len() as u64))
+            }
+            Ok(text) => Ok(Arc::from(text)),
+            Err(err) => Err(InputError::unreadable(
+                key,
+                format!("not valid UTF-8: {err}"),
+            )),
+        };
     }
     match state.files.get(key) {
         // The seam's size contract, enforced where the production provider
@@ -3235,6 +3413,13 @@ pub struct SeamMemo {
     /// the file and directory budgets as deltas of
     /// [`text_calls`](Self::text_calls) and [`dir_pages`](Self::dir_pages).
     bytes: AtomicUsize,
+    /// Bounded binary preview reads the loader performed. They are file reads
+    /// like text reads: they spend the same per-batch/per-load file and byte
+    /// budgets and appear in [`provider_files`](crate::analysis::loader::LoadReport)
+    /// through [`text_calls`](Self::text_calls). The bytes themselves live in
+    /// the loader's preview map and the published inputs, not in this memo.
+    preview_reads: AtomicUsize,
+    preview_bytes: AtomicUsize,
 }
 
 /// The memo's directory state and its candidate accounting, under one lock so a
@@ -3373,6 +3558,8 @@ impl SeamMemo {
             misses: AtomicUsize::new(0),
             pages: AtomicUsize::new(0),
             bytes: AtomicUsize::new(0),
+            preview_reads: AtomicUsize::new(0),
+            preview_bytes: AtomicUsize::new(0),
         }
     }
 
@@ -3887,6 +4074,20 @@ impl SeamMemo {
     pub fn text_calls(&self) -> usize {
         self.texts.lock().expect("seam memo lock").len()
             + self.text_failures.lock().expect("seam memo lock").len()
+            + self.preview_reads.load(Ordering::Relaxed)
+    }
+
+    /// Record one bounded binary preview read the loader performed.
+    ///
+    /// The read bypasses the text memo (an image is not text) but must still
+    /// spend the loader's file and byte budgets: the batch checks and the load
+    /// report read those budgets from [`text_calls`](Self::text_calls) and
+    /// [`text_bytes`](Self::text_bytes). This notes one attempted provider
+    /// read and the bytes it materialised.
+    pub fn note_preview_read(&self, bytes: usize) {
+        self.preview_reads.fetch_add(1, Ordering::Relaxed);
+        self.preview_bytes.fetch_add(bytes, Ordering::Relaxed);
+        self.misses.fetch_add(1, Ordering::Relaxed);
     }
 
     /// Directory **listings** that reached the provider: successes *and*
@@ -3904,7 +4105,7 @@ impl SeamMemo {
     /// measured as a delta of this value prices exactly the new text one batch
     /// pulled in.
     pub fn text_bytes(&self) -> usize {
-        self.bytes.load(Ordering::Relaxed)
+        self.bytes.load(Ordering::Relaxed) + self.preview_bytes.load(Ordering::Relaxed)
     }
 
     /// Whether `file`'s text, or the failure reading it, is already memoized:

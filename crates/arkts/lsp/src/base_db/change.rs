@@ -36,6 +36,15 @@ pub enum InputChange {
         source_root: Option<SourceRootId>,
         language: Option<LanguageKind>,
     },
+    /// Set or withdraw a file's media-preview bytes (a bounded binary read of
+    /// an image the resource loader published). This is not a text input: the
+    /// path keeps no `FileInput`, and `None` is the explicit observation
+    /// "visited, but not previewable" — it removes a previous generation's
+    /// preview rather than leaving it displayed.
+    SetFilePreview {
+        path: PathBuf,
+        bytes: Option<Arc<[u8]>>,
+    },
     /// Set one directory listing.
     SetDir {
         path: PathBuf,
@@ -65,6 +74,7 @@ impl InputChange {
         match self {
             InputChange::SetFile { path, .. }
             | InputChange::SetFileText { path, .. }
+            | InputChange::SetFilePreview { path, .. }
             | InputChange::SetDir { path, .. }
             | InputChange::SetAbsentFile { path }
             | InputChange::SetAbsentDir { path }
@@ -116,6 +126,19 @@ impl InputTransaction {
             text,
             source_root,
             language,
+        });
+        self
+    }
+
+    /// Add a media-preview byte change.
+    pub fn set_file_preview(
+        &mut self,
+        path: impl Into<PathBuf>,
+        bytes: Option<Arc<[u8]>>,
+    ) -> &mut InputTransaction {
+        self.changes.push(InputChange::SetFilePreview {
+            path: path.into(),
+            bytes,
         });
         self
     }
@@ -209,6 +232,11 @@ impl InputTransaction {
                     language,
                 } => {
                     if inputs.set_file_text(path, text.clone(), *source_root, *language) {
+                        changed_files.push(path.clone());
+                    }
+                }
+                InputChange::SetFilePreview { path, bytes } => {
+                    if inputs.set_file_preview(path, bytes.clone()) {
                         changed_files.push(path.clone());
                     }
                 }

@@ -106,7 +106,7 @@ use crate::resolution::sdk::SdkModel;
 use crate::resources::sys_table::{SysTableLimits, SysTableLoad, SysTablePlan};
 use crate::resources::{
     ResourceDependencies, ResourceIndex, ResourceInputs, ResourceLimits, ResourceRoot,
-    ResourceScope, app_scope_resource_root, build_index, module_resource_root,
+    ResourceScope, app_scope_resource_root, module_resource_root,
 };
 use crate::syntax::incremental::{IncrementalCounters, ReparseStats};
 use crate::text::document::Document;
@@ -1852,8 +1852,17 @@ impl AnalysisHost {
                 }
             }
         }
+        let previews: BTreeMap<PathBuf, Arc<[u8]>> = files
+            .keys()
+            .filter_map(|path| {
+                snapshot
+                    .inputs()
+                    .preview(path)
+                    .map(|bytes| (path.clone(), Arc::clone(bytes)))
+            })
+            .collect();
         (
-            build_index(
+            crate::resources::build_index_with_previews(
                 &ResourceInputs {
                     roots,
                     files,
@@ -1867,6 +1876,7 @@ impl AnalysisHost {
                     // `resources::sys_raw` already ships.
                     sys: self.sys_table.as_ref().and_then(|load| load.inputs.clone()),
                 },
+                &previews,
                 &ResourceLimits::default(),
             ),
             dependencies.clone(),
@@ -2510,6 +2520,7 @@ impl AnalysisHost {
             let path: &Path = match change {
                 InputChange::SetFile { path, .. }
                 | InputChange::SetFileText { path, .. }
+                | InputChange::SetFilePreview { path, .. }
                 | InputChange::SetDir { path, .. }
                 | InputChange::SetAbsentFile { path }
                 | InputChange::SetAbsentDir { path }
@@ -2535,6 +2546,9 @@ impl AnalysisHost {
                     language,
                 } => {
                     kept.set_file_text(path.clone(), text.clone(), *source_root, *language);
+                }
+                InputChange::SetFilePreview { path, bytes } => {
+                    kept.set_file_preview(path.clone(), bytes.clone());
                 }
                 InputChange::SetDir { path, listing } => {
                     kept.set_dir(path.clone(), listing.clone());
@@ -3047,7 +3061,10 @@ impl AnalysisHost {
             // A declared language is not an observation of the filesystem: it
             // publishes no file, listing or absence, so it neither adds a check
             // target the enumeration missed nor withdraws one it recorded.
-            InputChange::SetDeclaredLanguage { .. } => false,
+            // Preview bytes are equally not a file observation: the listing is
+            // what names media files, and a preview is an optional attachment
+            // to one it already names.
+            InputChange::SetDeclaredLanguage { .. } | InputChange::SetFilePreview { .. } => false,
         });
         if contradicted {
             self.withdraw_input_completeness();
@@ -3245,8 +3262,7 @@ impl AnalysisHost {
         // budget cut, or one whose walk lost a path, can never be the whole
         // project, so that attempt settles `Failed`; anything else settles
         // `Ready` and **clears** an earlier `Failed`, because that state
-        // described the previous load and not this one (B3: `Failed` is not a
-        // latch).
+        // described the previous load and not this one (`Failed` is not a latch).
         //
         // The attempt runs to completion rather than stepping: a rename/code
         // action gate is one bounded attempt inside a request, and refusing to
@@ -3817,7 +3833,7 @@ impl AnalysisHost {
         // It is set unconditionally rather than only when it differs from
         // `Ready`. That is what makes `Failed` and `Cancelled` describe **one
         // load** instead of latching: a later load that fits its budget settles
-        // `Ready` again, however far the previous one had fallen (B3).
+        // `Ready` again, however far the previous one had fallen.
         if self.load_generation != generation {
             self.load_generation = generation;
             moved = true;
@@ -4281,7 +4297,13 @@ impl AnalysisHost {
                 self.refresh_parent(loader, path);
                 WatchedPlan::Overlay
             }
-            // A present file: read it and the imports it now spells.
+            // A present file: read it and the imports it now spells. A
+            // previewable image is not text and has no imports: its bounded
+            // preview bytes are the observation the resource hover needs.
+            (_, WatchedTarget::File) if loader.load_media_preview(path) => {
+                self.refresh_parent(loader, path);
+                WatchedPlan::Observed
+            }
             (_, WatchedTarget::File) => {
                 loader.load_reachable(&[path.to_path_buf()]);
                 self.refresh_parent(loader, path);

@@ -184,20 +184,34 @@ pub fn path_to_uri(path: &Path) -> String {
             Err(_) => path,
         }
     };
-    let mut uri = String::from("file://");
     #[cfg(windows)]
     {
-        // `C:\` -> `/C:/`
-        let raw = normalized.to_string_lossy().replace('\\', "/");
-        if !raw.starts_with('/') {
-            uri.push('/');
-        }
-        uri.push_str(&raw);
+        return windows_file_uri(&normalized.to_string_lossy());
     }
     #[cfg(not(windows))]
     {
+        let mut uri = String::from("file://");
         uri.push_str(&normalized.to_string_lossy());
+        percent_encode_path(&mut uri);
+        uri
     }
+}
+
+/// Assemble the `file://` URI for an already-normalized Windows path spelling.
+///
+/// `C:\` becomes `/C:/` (a drive letter is a URI path segment, not a scheme),
+/// a backslash separator becomes `/`, and the shared path encoder escapes
+/// spaces, `#`, `?`, `%` and non-ASCII bytes. Split out of [`path_to_uri`] so
+/// this Windows spelling is exercised by tests on every host rather than only
+/// on a Windows CI run.
+#[cfg(any(windows, test))]
+fn windows_file_uri(normalized: &str) -> String {
+    let raw = normalized.replace('\\', "/");
+    let mut uri = String::from("file://");
+    if !raw.starts_with('/') {
+        uri.push('/');
+    }
+    uri.push_str(&raw);
     percent_encode_path(&mut uri);
     uri
 }
@@ -541,6 +555,29 @@ mod tests {
         assert!(uri.starts_with("file:///"));
         assert!(uri.contains("%20"));
         assert_eq!(uri_to_path(&uri).unwrap(), root);
+    }
+
+    /// The Windows path-to-URI spelling is text, so it is pinned on every
+    /// host — not only where `path_to_uri` compiles its `cfg(windows)` branch.
+    /// The same builder that branch calls must turn a drive path into a rooted
+    /// `file:///C:/...` and escape the bytes a Markdown destination cannot
+    /// carry literally.
+    #[test]
+    fn windows_drive_paths_become_rooted_encoded_file_uris() {
+        assert_eq!(
+            windows_file_uri(r"C:\work\a b\icon.png"),
+            "file:///C:/work/a%20b/icon.png"
+        );
+        assert_eq!(
+            windows_file_uri(r"C:\work\a b\#q?%100\icon (1).png"),
+            "file:///C:/work/a%20b/%23q%3F%25100/icon%20(1).png"
+        );
+        assert_eq!(
+            windows_file_uri(r"C:\项目\icon.png"),
+            "file:///C:/%E9%A1%B9%E7%9B%AE/icon.png"
+        );
+        // A rooted path without a drive must not borrow the current drive.
+        assert_eq!(windows_file_uri("/p/a.ets"), "file:///p/a.ets");
     }
 
     #[cfg(windows)]

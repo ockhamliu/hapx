@@ -969,6 +969,7 @@ const QUERY_ENTRY_POINTS: &[&str] = &[
     "config_definitions",
     "config_document_diagnostics",
     "config_hover",
+    "config_hover_as",
     "config_options",
     "config_pull_diagnostics",
     "definition",
@@ -1076,6 +1077,7 @@ const QUERY_ENTRY_POINTS: &[&str] = &[
     "resource_definitions",
     "resource_diagnostics",
     "resource_hover",
+    "resource_hover_as",
     // The references/rename projection walks the same green tree
     // through `r_calls_in` and the frozen index, so its four entries run over
     // the deep input like the rest of this ledger.
@@ -2201,6 +2203,19 @@ fn query_answers(
         ),
     );
     run(
+        "config_hover_as",
+        format!(
+            "{:?}",
+            features::config::config_hover_as(
+                snapshot,
+                uri,
+                position,
+                lsp_types::MarkupKind::PlainText
+            )
+            .is_some()
+        ),
+    );
+    run(
         "config_pull_diagnostics",
         format!(
             "{:?}",
@@ -2249,6 +2264,19 @@ fn query_answers(
         format!(
             "{:?}",
             features::resource::resource_hover(snapshot, uri, position).is_some()
+        ),
+    );
+    run(
+        "resource_hover_as",
+        format!(
+            "{:?}",
+            features::resource::resource_hover_as(
+                snapshot,
+                uri,
+                position,
+                lsp_types::MarkupKind::PlainText
+            )
+            .is_some()
         ),
     );
     run(
@@ -2584,7 +2612,7 @@ fn the_guarded_entry_points_are_every_feature_entry_point() {
     );
     assert_eq!(
         QUERY_ENTRY_POINTS.len(),
-        93,
+        95,
         "the ledger's size is a literal, so growing it is an explicit edit"
     );
 }

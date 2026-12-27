@@ -34,7 +34,7 @@
 //! from the caller having chosen a budget.
 
 use crate::config_lang::{ConfigDiagnostic, DiagnosticSeverity};
-use crate::text::{TextPosition, TextRange};
+use crate::text::{TextPosition, TextRange, path_to_uri};
 
 use super::ets::{DecodedLiteral, RCall, ResourceRefParse, decode_literal};
 use super::index::{
@@ -406,6 +406,13 @@ pub fn r_definition(
 /// `degraded`. `visibility` scopes the declarations the same way
 /// [`r_definition`]'s does.
 ///
+/// A media identity appends one preview per visible declaration after that
+/// metadata. Its `data:` payload is bounded separately by
+/// [`preview::MAX_PREVIEW_BYTES`](super::preview::MAX_PREVIEW_BYTES): the loader
+/// read those bytes once at load time and this query only reads the frozen
+/// index, so `max_hover_bytes` truncates the metadata summary and never cuts
+/// an image payload in half.
+///
 /// # Why this bound stays
 ///
 /// The display-truncation cleanup removed the budgets that cut a **parsed
@@ -604,16 +611,22 @@ fn render_hover(
         .copied()
         .unwrap_or(variants[0]);
     let mut markdown = String::new();
-    markdown.push_str(&format!("### {}\n\n", id.display()));
+    markdown.push_str(&format!(
+        "### {}\n\n",
+        super::preview::escape_heading_text(&id.display())
+    ));
     markdown.push_str(&format!("- kind: `{}`\n", id.kind.name()));
     markdown.push_str(&format!("- value kind: `{}`\n", base.value_kind.name()));
     if let Some(value) = declared_value(index, base) {
         markdown.push_str(&format!("- base value: `{value}`\n"));
     }
-    markdown.push_str(&format!("- declared in: `{}`\n", base.file.display()));
+    markdown.push_str(&format!(
+        "- declared in: `{}`\n",
+        super::preview::escape_code_span_text(&base.file.display().to_string())
+    ));
     markdown.push_str(&format!(
         "- variant: {}\n",
-        base.variant.as_deref().unwrap_or("base")
+        super::preview::escape_markdown_text(base.variant.as_deref().unwrap_or("base"))
     ));
     if variants.len() > 1 {
         let mut names: Vec<&str> = variants
@@ -624,7 +637,11 @@ fn render_hover(
         markdown.push_str(&format!(
             "- variants: {} ({})\n",
             variants.len(),
-            names.join(", ")
+            names
+                .iter()
+                .map(|name| super::preview::escape_markdown_text(name))
+                .collect::<Vec<_>>()
+                .join(", ")
         ));
     }
     if markdown.len() > max {
@@ -636,7 +653,83 @@ fn render_hover(
         markdown.push_str("\n\n…");
         return (markdown, true);
     }
+    // The preview section is appended after the metadata it must preserve. It
+    // is not part of the `max` byte budget: an image payload is bounded by the
+    // loader's preview bound, not by the size of a textual summary. A metadata
+    // block that itself spent the budget gets no preview (the truncation above
+    // already reported it).
+    if id.kind == ResourceKind::Media {
+        append_media_previews(index, variants, &mut markdown);
+    }
     (markdown, false)
+}
+
+/// Append one preview per visible media declaration, in the merge order the
+/// metadata above used.
+///
+/// The link destination is the one URI encoder
+/// ([`path_to_uri`](crate::text::path_to_uri)) produces, angle-bracketed so a
+/// path component that is a legal URI byte but ends a Markdown destination
+/// (`(` / `)`) cannot break the link. The image is a `data:` URL because that
+/// is the only image source the hover client's Markdown renders without a file
+/// resolver: a `file:` image destination is silently dropped there. A media
+/// file with no loaded preview bytes — a non-image resource, an image over the
+/// loader's bound, or a provider that could not read it — keeps the textual
+/// resource metadata and names the unavailable preview instead of emitting a
+/// broken image.
+fn append_media_previews(index: &ResourceIndex, variants: &[&ResourceDecl], markdown: &mut String) {
+    use super::preview::{
+        MAX_PREVIEW_HOVER_MARKDOWN_BYTES, bracketed_destination, data_uri, escape_alt_text,
+        image_mime,
+    };
+
+    markdown.push_str("\n#### Preview\n");
+    for declaration in variants {
+        let qualifier = declaration.variant.as_deref().unwrap_or("base");
+        let file_name = declaration
+            .file
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or("media");
+        let uri = path_to_uri(&declaration.file);
+        let destination = bracketed_destination(&uri);
+        let anchor = escape_alt_text(file_name);
+        let alt = escape_alt_text(&format!("{} ({qualifier})", declaration.id.name));
+        let header = format!(
+            "\n**{}** · [{anchor}]({destination})\n",
+            super::preview::escape_markdown_text(qualifier)
+        );
+        let data = data_uri(
+            &declaration.file,
+            index
+                .preview_bytes(&declaration.file)
+                .map_or(&[][..], |bytes| bytes.as_ref()),
+        );
+        let image_line = data
+            .as_ref()
+            .map(|preview| format!("\n![{alt}]({preview})\n"));
+        if let Some(line) = image_line.filter(|line| {
+            markdown.len() + header.len() + line.len() <= MAX_PREVIEW_HOVER_MARKDOWN_BYTES
+        }) {
+            markdown.push_str(&header);
+            markdown.push_str(&line);
+            continue;
+        }
+        markdown.push_str(&header);
+        if data.is_some() {
+            // The bytes are a legitimate preview but the hover has no room
+            // left for them. Say so; never emit a payload the hover client would truncate.
+            markdown.push_str("\nPreview omitted: the hover preview size budget is exhausted.\n");
+        } else {
+            let reason = if image_mime(&declaration.file).is_none() {
+                "not a previewable image format"
+            } else {
+                "image bytes are unavailable in this snapshot \
+                 (over the preview read bound or unreadable)"
+            };
+            markdown.push_str(&format!("\nPreview unavailable: {reason}.\n"));
+        }
+    }
 }
 
 /// The merged answer's incompleteness as observable strings; empty when

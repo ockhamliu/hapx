@@ -415,7 +415,10 @@ pub struct ResourceLimits {
     pub max_diagnostics: usize,
     /// Completion candidates returned by one call.
     pub max_completions: usize,
-    /// Bytes of rendered hover markdown.
+    /// Bytes of the hover's **textual** markdown (metadata and documentation
+    /// summary). A media preview's embedded image data is bounded separately
+    /// by [`super::preview::MAX_PREVIEW_BYTES`] and is appended after this
+    /// summary, so the bound never truncates an image payload.
     pub max_hover_bytes: usize,
     /// Dependency scopes one visibility walk may collect before it stops and
     /// reports itself incomplete.
